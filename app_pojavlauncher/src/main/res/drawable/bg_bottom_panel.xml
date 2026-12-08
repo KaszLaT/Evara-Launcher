@@ -3,14 +3,14 @@
     <item android:gravity="top">
         <shape android:shape="rectangle">
             <size android:height="1dp"/>
-            <solid android:color="#1F1F1F"/>
+            <solid android:color="@color/evara_surface"/>
         </shape>
     </item>
     <item android:top="1dp">
         <shape android:shape="rectangle">
             <gradient
-                android:startColor="#0A0A0A"
-                android:endColor="#050505"
+                android:startColor="@color/evara_obsidian"
+                android:endColor="@color/evara_obsidian"
                 android:angle="90"/>
         </shape>
     </item>

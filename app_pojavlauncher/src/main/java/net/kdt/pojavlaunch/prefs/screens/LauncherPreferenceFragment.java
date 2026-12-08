@@ -574,7 +574,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Miscellaneous":
                 return "Verification, capes, and extra compatibility switches that support special cases.";
             case "Sponsors":
-                return "Official partners who keep CS LAUNCHER PLUS fast, free, and professionally backed.";
+                return "Official partners who keep EVARA fast, free, and professionally backed.";
             case "Performance":
                 return "Live FPS, memory telemetry and low-pause runtime tuning for steadier gameplay.";
             default:
@@ -687,7 +687,7 @@ public class LauncherPreferenceFragment extends Fragment {
                 items.add(new SettingItem("perf_presets_general", SettingItem.TYPE_PRESET_PANEL,
                         "Quick Device Optimizer", "1-Click auto-tuning for your device", null));
                 items.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
-                        "Check for updates", "See if a newer CS Launcher Plus is available", null)
+                        "Check for updates", "See if a newer Evara is available", null)
                         .setAction(() -> net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity())));
                 items.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                         "Animations", "Turn launcher animations on or off", "full")
@@ -703,7 +703,7 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Download server", "Where game files are downloaded from", "default")
                         .setDropdownOptions(new String[]{"Default", "Mirror (China)"}, new String[]{"default", "china"}));
                 items.add(new SettingItem("game_log_display_mode", SettingItem.TYPE_DROPDOWN,
-                        "Game launch logs", "Animated Smart replaces startup spam with CS intro; Full Raw shows all lines", "animated_smart")
+                        "Game launch logs", "Animated Smart replaces startup spam with Evara intro; Full Raw shows all lines", "animated_smart")
                         .setDropdownOptions(new String[]{"Animated Smart Logs (Default)", "Full Raw Logs"},
                                 new String[]{"animated_smart", "full_raw"}));
                 items.add(new SettingItem("force_english", SettingItem.TYPE_SWITCH,
@@ -874,7 +874,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     launcherItems.add(new SettingItem("perf_presets_launcher", SettingItem.TYPE_PRESET_PANEL, "Performance Presets", "", null));
                     launcherItems.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
-                            "Check online for the latest CS LAUNCHER PLUS release",
+                            "Check online for the latest EVARA release",
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
@@ -885,7 +885,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     launcherItems.add(new SettingItem("verifyManifest", SettingItem.TYPE_SWITCH, getString(R.string.preference_verify_manifest_title), getString(R.string.preference_verify_manifest_description), true));
                     launcherItems.add(new SettingItem("game_log_display_mode", SettingItem.TYPE_DROPDOWN,
                             "Game Launch Logs",
-                            "Animated Smart replaces startup spam with the CS CLI intro and keeps important logs; Full Raw shows every line.",
+                            "Animated Smart replaces startup spam with the Evara CLI intro and keeps important logs; Full Raw shows every line.",
                             "animated_smart")
                             .setDropdownOptions(
                                     new String[]{"Animated Smart Logs (Default)", "Full Raw Logs"},
@@ -1018,7 +1018,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     List<SettingItem> advItems = new ArrayList<>();
                     advItems.add(new SettingItem("check_for_update_adv_btn", SettingItem.TYPE_ACTION,
                             "Check for Update",
-                            "Check online for the latest CS LAUNCHER PLUS release",
+                            "Check online for the latest EVARA release",
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
@@ -1095,10 +1095,10 @@ public class LauncherPreferenceFragment extends Fragment {
                     }
                     sponsorItems.add(new SettingItem("infrawire_partner_info", SettingItem.TYPE_INFO,
                             "Infrawire — Official Hosting Partner",
-                            "High-Performance VPS & Cloud Hosting • Official Cloud Hosting Partner of CS LAUNCHER PLUS", null));
+                            "High-Performance VPS & Cloud Hosting • Official Cloud Hosting Partner of EVARA", null));
                     sponsorItems.add(new SettingItem("infrawire_about_info", SettingItem.TYPE_INFO,
                             "Official Sponsor",
-                            "Infrawire powers CS LAUNCHER PLUS with latest-generation VPS & cloud infrastructure — NVMe SSD storage, DDR4 memory, a 10 Gbps independent global network, multi-layer Anti-DDoS protection, hourly billing from €0.007/hour and 24/7 expert support.", null));
+                            "Infrawire powers EVARA with latest-generation VPS & cloud infrastructure — NVMe SSD storage, DDR4 memory, a 10 Gbps independent global network, multi-layer Anti-DDoS protection, hourly billing from €0.007/hour and 24/7 expert support.", null));
                     sponsorItems.add(new SettingItem("infrawire_view_partner_page", SettingItem.TYPE_ACTION,
                             "View Partner Page", "Plans, benefits, and promotions — inside the launcher", null)
                             .setAction(() -> Tools.swapFragment(requireActivity(),
@@ -1251,7 +1251,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private void refreshFavoriteStar(@NonNull android.widget.ImageButton star, @NonNull String key) {
         boolean fav = net.kdt.pojavlaunch.prefs.SettingsMetaStore.isFavorite(star.getContext(), key);
         star.setImageResource(fav ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline);
-        star.setColorFilter(fav ? 0xFFFFFFFF : 0xFF6B7280);
+        star.setColorFilter(fav ? 0xFFFFFFFF : 0xFF726E66);
     }
 
     // ══ Focus-jump: open a page and softly flash the target row ══
@@ -1932,7 +1932,7 @@ public class LauncherPreferenceFragment extends Fragment {
                         }
                     });
 
-                    // O9 (CS Launcher interaction): tapping the value chip (e.g.
+                    // O9 (Evara interaction): tapping the value chip (e.g.
                     // "4096 MB") opens a dialog to type an exact number, clamped
                     // to the slider's min/max — no more dragging through steps.
                     tvVal.setClickable(true);
@@ -2649,7 +2649,7 @@ public class LauncherPreferenceFragment extends Fragment {
                 android.widget.ImageView glyph = card.findViewById(R.id.pin_card_glyph);
                 glyph.setImageResource(isFavorite
                         ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_recent);
-                glyph.setColorFilter(isFavorite ? 0xFFFFFFFF : 0xFF9CA3AF);
+                glyph.setColorFilter(isFavorite ? 0xFFFFFFFF : 0xFFA19C92);
 
                 View remove = card.findViewById(R.id.pin_card_remove);
                 if (isFavorite) {

@@ -153,14 +153,14 @@ public class CustomToggleView extends View {
 
         // Off track: deep neutral graphite
         mPaint.setStyle(Paint.Style.FILL);
-        mPaint.setColor(0xFF141519);
+        mPaint.setColor(0xFF0B0D12);
         canvas.drawRoundRect(mTrackRect, radius, radius, mPaint);
 
         // On track: horizontal light-silver to steel-grey gradient beam fading in
         if (cp > 0.001f) {
             if (mOnTrackShader == null || mOnTrackShaderWidth != w) {
                 mOnTrackShader = new android.graphics.LinearGradient(0, 0, w, 0,
-                        0xFFE2E5EB, 0xFF8A909C, android.graphics.Shader.TileMode.CLAMP);
+                        0xFFE2E5EB, 0xFFA19C92, android.graphics.Shader.TileMode.CLAMP);
                 mOnTrackShaderWidth = w;
             }
             mPaint.setShader(mOnTrackShader);
@@ -198,7 +198,7 @@ public class CustomToggleView extends View {
         }
 
         // Graphite thumb body (dim grey knob -> bright silver when on)
-        mPaint.setColor(blendColors(0xFF7A808C, 0xFFFFFFFF, cp));
+        mPaint.setColor(blendColors(0xFF726E66, 0xFFFFFFFF, cp));
         canvas.drawOval(mThumbRect, mPaint);
 
         // Thumb rim

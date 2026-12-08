@@ -23,8 +23,8 @@ import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 /**
  * Premium launch button used by profile cards / FastClient home.
  *
- * Idle: platinum capsule + a slow diagonal sheen.
- * Launching: horizontal progress wave, violet edge glow, particle burst and a
+ * Idle: dawn-gold capsule + a slow diagonal sheen.
+ * Launching: horizontal gold→coral wave, warm edge glow, particle burst and a
  * subtle morph pulse — visually distinct from the normal "download" spinner.
  *
  * Perf notes:
@@ -111,13 +111,13 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
 
         mBaseGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFFFAFAFC, 0xFFFFFFFF, 0xFFBFC1CB},
+                new int[]{0xFFF6C177, 0xFFF0B35E, 0xFFC98A3C},
                 new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
         mSheenGradient = new LinearGradient(0, 0, w * 0.32f, h,
-                new int[]{0x00FFFFFF, 0x7FFFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFF4E6, 0x66FFF4E6, 0x00FFF4E6},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
-                new int[]{0x00FFFFFF, 0x66FFFFFF, 0xCCD0D0D0, 0x66FFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFF4E6, 0x66FFF4E6, 0xCCF0B35E, 0x66E8756F, 0x00E8756F},
                 new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP);
         mBasePaint.setShader(mBaseGradient);
         mSheenPaint.setShader(mSheenGradient);
@@ -145,7 +145,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         postDelayed(mFailsafeReset, FAILSAFE_MS);
     }
 
-    /** Return to the idle platinum state. */
+    /** Return to the idle dawn-gold state. */
     public void reset() {
         mExplicitLaunch = false;
         setStopMode(false);
@@ -172,7 +172,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             android.widget.ImageView icon = (android.widget.ImageView) getChildAt(0);
             icon.setImageResource(stop ? net.kdt.pojavlaunch.R.drawable.ic_stop_square
                     : net.kdt.pojavlaunch.R.drawable.ic_play_arrow);
-            icon.setColorFilter(stop ? 0xFFFFFFFF : 0xFF0E0E11);
+            icon.setColorFilter(stop ? 0xFFFFF4E6 : 0xFF1A1206);
         }
         invalidate();
     }
@@ -311,7 +311,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         canvas.clipPath(mRoundPath);
         if (mStopMode) {
             mBasePaint.setShader(null);
-            mBasePaint.setColor(0xFFE53945);
+            mBasePaint.setColor(0xFFE8756F);
         }
         canvas.drawPath(mRoundPath, mBasePaint);
         if (mStopMode) mBasePaint.setShader(mBaseGradient);
@@ -339,11 +339,11 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         // Glow + edge highlight above content.
         if (mLaunching) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor(0x55D0D0D0);
+            mStrokePaint.setColor(0x55F0B35E);
             mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.3f));
             canvas.drawPath(mRoundPath, mStrokePaint);
         }
-        mStrokePaint.setColor(mStopMode ? 0xFFFFA0A7 : mLaunching ? 0x99F3F3F7 : 0x66FFFFFF);
+        mStrokePaint.setColor(mStopMode ? 0xFFFFC9C4 : mLaunching ? 0xCCF6C177 : 0x66F0B35E);
         mStrokePaint.setStrokeWidth(dp(1.15f));
         canvas.drawPath(mRoundPath, mStrokePaint);
 
@@ -379,7 +379,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             int life = mPLife[i];
             if (life <= 0) continue;
             int alpha = Math.min(220, life * 9);
-            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xD0D0D0 : 0xFFFFFF));
+            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xE8756F : 0xF0B35E));
             canvas.drawCircle(mPX[i], mPY[i], dp(i % 4 == 0 ? 1.7f : 1.1f), mParticlePaint);
         }
     }

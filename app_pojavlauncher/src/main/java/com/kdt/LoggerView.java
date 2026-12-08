@@ -143,7 +143,7 @@ public class LoggerView extends ConstraintLayout {
                                 startCliIntro();
                             } else {
                                 mAdapter.appendLine(new LogLineAdapter.LogLine(
-                                        tinted("› Waiting for game output…", 0xFF6B7280),
+                                        tinted("› Waiting for game output…", 0xFF726E66),
                                         "› Waiting for game output…"));
                             }
                         }
@@ -309,10 +309,10 @@ public class LoggerView extends ConstraintLayout {
         mPaused = !mPaused;
         if (!mPaused) scheduleFlush(); // drain everything buffered while paused
         if (mLiveDot != null) {
-            mLiveDot.getBackground().setTint(mPaused ? 0xFFE8C989 : 0xFFD2D6DE);
+            mLiveDot.getBackground().setTint(mPaused ? 0xFFF0B35E : 0xFFCFC9BE);
         }
         ImageButton pause = findViewById(R.id.log_btn_pause);
-        if (pause != null) pause.setColorFilter(mPaused ? 0xFFFFB020 : 0xFFFFFFFF);
+        if (pause != null) pause.setColorFilter(mPaused ? 0xFFF0B35E : 0xFFFFFFFF);
         updateStatus();
     }
 
@@ -338,7 +338,7 @@ public class LoggerView extends ConstraintLayout {
         }
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_SUBJECT, "CS LAUNCHER PLUS — Game Log");
+        send.putExtra(Intent.EXTRA_SUBJECT, "EVARA — Game Log");
         send.putExtra(Intent.EXTRA_TEXT, text);
         try {
             getContext().startActivity(Intent.createChooser(send,
@@ -597,7 +597,7 @@ public class LoggerView extends ConstraintLayout {
         if (mCliIntroFinished) return;
         mCliIntroFinished = true;
         if (mCliAnimationRunnable != null) removeCallbacks(mCliAnimationRunnable);
-        appendSmartImportant("[SYSTEM] CS LAUNCHER PLUS bootstrap complete");
+        appendSmartImportant("[SYSTEM] EVARA bootstrap complete");
         while (!mSmartImportantBuffer.isEmpty()) {
             appendSmartImportant(mSmartImportantBuffer.poll());
         }
@@ -644,8 +644,8 @@ public class LoggerView extends ConstraintLayout {
             tagEnd += stamp.length();
             String tag = important.substring(0, important.indexOf(']') + 1).toUpperCase(java.util.Locale.US);
             int color = tag.contains("ERROR") ? 0xFFFF6B74
-                    : tag.contains("WARN") ? 0xFFFFB020
-                    : tag.contains("READY") ? 0xFFD2D6DE
+                    : tag.contains("WARN") ? 0xFFF0B35E
+                    : tag.contains("READY") ? 0xFFCFC9BE
                     : tag.contains("MOD") ? 0xFFB8A7E8
                     : tag.contains("GRAPHICS") ? 0xFF91B7D9
                     : 0xFFB9BBC4;
@@ -853,22 +853,22 @@ public class LoggerView extends ConstraintLayout {
 
     /** Severity highlighting: error → red, warn → amber, success → green, info → silver. */
     private CharSequence colorizeLine(String line) {
-        int color = 0xFFD0D0D0; // default body tone
+        int color = 0xFFCFC9BE; // default body tone
         String up = line.toUpperCase(java.util.Locale.US);
         if (up.contains("ERROR") || up.contains("FATAL") || up.contains("EXCEPTION")
                 || up.contains("CAUSED BY") || up.contains("FAILED")) {
             color = 0xFFFF6B74; // error red
         } else if (up.contains("WARN")) {
-            color = 0xFFFFB020; // warning amber
+            color = 0xFFF0B35E; // warning amber
         } else if (up.startsWith("[READY]") || up.contains("SUCCESS")
                 || up.contains("DONE!") || up.contains("DONE ")
                 || up.contains("FINISHED") || up.contains("STARTED SERVER")
                 || up.contains("SUCCESSFULLY")) {
-            color = 0xFFD2D6DE; // success — silver (no green in the graphite theme)
+            color = 0xFFCFC9BE; // success — silver (no green in the graphite theme)
         } else if (up.startsWith("[INFO]") || up.contains(" INFO ")) {
             color = 0xFFFFFFFF; // silver
         } else if (up.contains("DEBUG")) {
-            color = 0xFF6B7280; // dim
+            color = 0xFF726E66; // dim
         }
         return tinted(line, color);
     }

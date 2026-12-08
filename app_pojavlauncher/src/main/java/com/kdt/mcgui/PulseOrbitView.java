@@ -46,7 +46,7 @@ public class PulseOrbitView extends View {
     private static final int ACCENT_TRACE = 0x26FFFFFF; // 15% echo trail
     private static final int TRACK        = 0x3326262E; // 20% neutral track
     private static final int CORE         = 0xFF2D2D35; // idle core
-    private static final int COMPLETE     = 0xFF9FD6AC; // muted premium success
+    private static final int COMPLETE     = 0xFF6FD6A8; // muted premium success
 
     private final Paint mTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mArcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

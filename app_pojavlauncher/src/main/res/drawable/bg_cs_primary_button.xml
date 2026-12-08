@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- PRIMARY BUTTON (SAVE/APPLY) — platinum silver gradient (the CS Launcher
      PLAY-button identity) with dark bold text + built-in ripple.
-     WCAG: #0D0D0D on #D9DAE0+ ≈ 12:1 contrast. -->
+     WCAG: @color/evara_obsidian on @color/evara_ivory_dim+ ≈ 12:1 contrast. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33000000">
+    android:color="#3307080B">
     <item android:id="@android:id/background">
         <selector>
             <item android:state_enabled="false">
                 <shape android:shape="rectangle">
                     <corners android:radius="16dp" />
-                    <solid android:color="#2A2A2A" />
+                    <solid android:color="@color/evara_line" />
                 </shape>
             </item>
             <item android:state_pressed="true">
@@ -17,8 +17,8 @@
                     <corners android:radius="16dp" />
                     <gradient
                         android:angle="135"
-                        android:startColor="#FFFFFF"
-                        android:endColor="#D0D0D0" />
+                        android:startColor="@color/evara_gold_soft"
+                        android:endColor="@color/evara_gold_deep" />
                 </shape>
             </item>
             <item>
@@ -26,8 +26,8 @@
                     <corners android:radius="16dp" />
                     <gradient
                         android:angle="135"
-                        android:startColor="#F4F4F8"
-                        android:endColor="#D9DAE0" />
+                        android:startColor="@color/evara_gold_soft"
+                        android:endColor="@color/evara_gold_deep" />
                 </shape>
             </item>
         </selector>

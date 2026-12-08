@@ -57,7 +57,7 @@
             android:contentDescription="@android:string/cancel"
             android:padding="6dp"
             android:src="@drawable/ic_rb_close"
-            app:tint="#C9CED8" />
+            app:tint="@color/evara_ivory_dim" />
     </LinearLayout>
 
     <View
@@ -688,7 +688,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:hint="Tint #FF5555"
+                android:hint="Tint @color/evara_coral"
                 android:imeOptions="flagNoExtractUi"
                 android:inputType="textNoSuggestions|textCapCharacters"
                 android:maxLength="9"

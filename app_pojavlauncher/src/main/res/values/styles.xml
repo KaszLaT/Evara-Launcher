@@ -1,7 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- ── Default (Dark) ───────────────────────────────────── -->
+    <!-- ═══ EVARA "First Light" type & control styles ═══ -->
+    <style name="EvaraDisplay">
+        <item name="android:textColor">@color/evara_ivory</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="EvaraTitle">
+        <item name="android:textColor">@color/evara_ivory</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="EvaraEyebrow">
+        <item name="android:textColor">@color/evara_gold</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="EvaraBody">
+        <item name="android:textColor">@color/evara_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="EvaraCaption">
+        <item name="android:textColor">@color/evara_muted_dim</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="EvaraPrimaryButton">
+        <item name="android:background">@drawable/bg_evara_pill_primary</item>
+        <item name="android:textColor">@color/evara_on_gold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">24dp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="EvaraGhostButton">
+        <item name="android:background">@drawable/bg_evara_pill_ghost</item>
+        <item name="android:textColor">@color/evara_ivory</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="EvaraChip">
+        <item name="android:background">@drawable/bg_evara_chip</item>
+        <item name="android:textColor">@color/evara_gold_pale</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+
+    <!-- ── Evara "First Light" (default) ───────────────────── -->
     <style name="AppTheme" parent="@style/Theme.Material3.Dark.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
@@ -11,40 +86,42 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
-        <item name="colorBgApp">#0B0B0E</item>
-        <item name="colorBgBottomBar">#0B0B0E</item>
-        <item name="colorBgStatusBar">#0B0B0E</item>
-        <item name="colorDivider">#1AFFFFFF</item>
-        <item name="themeAccent">@color/premium_cyan</item>
-        <item name="colorTextPrimary">@color/text_primary_white</item>
-        <item name="colorTextSecondary">@color/text_secondary_light</item>
-        <item name="bgMainDrawable">@drawable/bg_premium_cosmic_gradient</item>
-        <item name="android:windowBackground">@drawable/bg_premium_cosmic_gradient</item>
-        <!-- Explicit Material 3 palette: blocks its built-in #D0BCFF lavender fallback. -->
-        <item name="colorPrimary">#FFFFFF</item>
-        <item name="colorOnPrimary">#0D0D0D</item>
-        <item name="colorPrimaryContainer">#FFFFFF</item>
-        <item name="colorOnPrimaryContainer">#0D0D0D</item>
-        <item name="colorSecondary">#D0D0D0</item>
-        <item name="colorOnSecondary">#0D0D0D</item>
-        <item name="colorSecondaryContainer">#25262D</item>
-        <item name="colorOnSecondaryContainer">#FFFFFF</item>
-        <item name="colorTertiary">#B8B8B8</item>
-        <item name="colorOnTertiary">#0D0D0D</item>
-        <item name="colorAccent">#D0D0D0</item>
-        <item name="colorOnSurface">@color/text_primary_white</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
-        <item name="colorSurface">#141419</item>
-        <item name="colorSurfaceVariant">#1B1B22</item>
+        <item name="colorBgApp">@color/evara_obsidian</item>
+        <item name="colorBgBottomBar">@color/evara_ink</item>
+        <item name="colorBgStatusBar">@color/evara_ink</item>
+        <item name="colorDivider">@color/evara_line</item>
+        <item name="themeAccent">@color/evara_gold</item>
+        <item name="colorTextPrimary">@color/evara_ivory</item>
+        <item name="colorTextSecondary">@color/evara_muted</item>
+        <item name="bgMainDrawable">@drawable/bg_evara_dawn</item>
+        <item name="android:windowBackground">@drawable/bg_evara_dawn</item>
+        <!-- Explicit Material 3 palette: no inherited lavender fallbacks. -->
+        <item name="colorPrimary">@color/evara_gold</item>
+        <item name="colorOnPrimary">@color/evara_on_gold</item>
+        <item name="colorPrimaryContainer">@color/evara_gold_soft</item>
+        <item name="colorOnPrimaryContainer">@color/evara_on_gold</item>
+        <item name="colorSecondary">@color/evara_coral</item>
+        <item name="colorOnSecondary">@color/evara_on_gold</item>
+        <item name="colorSecondaryContainer">@color/evara_surface_high</item>
+        <item name="colorOnSecondaryContainer">@color/evara_ivory</item>
+        <item name="colorTertiary">@color/evara_gold_pale</item>
+        <item name="colorOnTertiary">@color/evara_on_gold</item>
+        <item name="colorAccent">@color/evara_gold</item>
+        <item name="colorOnSurface">@color/evara_ivory</item>
+        <item name="colorOnSurfaceVariant">@color/evara_muted</item>
+        <item name="colorSurface">@color/evara_ink</item>
+        <item name="colorSurfaceVariant">@color/evara_surface</item>
     </style>
     <style name="AppTheme.Gradient">
-        <item name="bgMainDrawable">@drawable/bg_gradient_default</item>
-        <item name="android:windowBackground">@drawable/bg_gradient_default</item>
-        <item name="colorBgBottomBar">@color/cu_bg_bottom_bar</item>
-        <item name="colorBgStatusBar">@color/cu_bg_status_bar</item>
-        <item name="colorAccent">#FFFFFF</item>
+        <item name="bgMainDrawable">@drawable/bg_evara_dawn</item>
+        <item name="android:windowBackground">@drawable/bg_evara_dawn</item>
+        <item name="colorBgBottomBar">@color/evara_ink</item>
+        <item name="colorBgStatusBar">@color/evara_obsidian</item>
+        <item name="colorAccent">@color/evara_gold</item>
     </style>
 
     <!-- ── Dialogs ─────────────────────────────────────────── -->
@@ -60,14 +137,14 @@
     </style>
 
     <style name="CsAlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
-        <item name="android:windowBackground">@drawable/bg_cs_dialog</item>
+        <item name="android:windowBackground">@drawable/bg_evara_dialog</item>
         <item name="android:windowAnimationStyle">@style/DialogFadeScale</item>
-        <item name="android:colorBackground">#15161B</item>
-        <item name="colorSurface">#15161B</item>
-        <item name="android:textColorPrimary">#F2F3F6</item>
-        <item name="android:textColorSecondary">#B9BEC9</item>
-        <item name="colorPrimary">#E6E8EE</item>
-        <item name="colorAccent">#E6E8EE</item>
+        <item name="android:colorBackground">@color/evara_surface</item>
+        <item name="colorSurface">@color/evara_surface</item>
+        <item name="android:textColorPrimary">@color/evara_ivory</item>
+        <item name="android:textColorSecondary">@color/evara_muted</item>
+        <item name="colorPrimary">@color/evara_gold</item>
+        <item name="colorAccent">@color/evara_gold</item>
     </style>
 
     <style name="DialogFadeScale" parent="@android:style/Animation.Dialog">
@@ -88,21 +165,21 @@
 
     <!-- ── Midnight Blue ────────────────────────────────────── -->
     <style name="AppTheme.MidnightBlue">
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="colorBgApp">#121212</item>
-        <item name="colorBgBottomBar">#121212</item>
-        <item name="colorBgStatusBar">#121212</item>
+        <item name="android:statusBarColor">@color/evara_obsidian</item>
+        <item name="android:navigationBarColor">@color/evara_obsidian</item>
+        <item name="colorBgApp">@color/evara_obsidian</item>
+        <item name="colorBgBottomBar">@color/evara_obsidian</item>
+        <item name="colorBgStatusBar">@color/evara_obsidian</item>
         <item name="colorDivider">#464646</item>
         <item name="themeAccent">@color/mb_accent</item>
         <item name="colorTextPrimary">@color/mb_text_primary</item>
         <item name="colorTextSecondary">@color/mb_text_secondary</item>
-        <item name="bgMainDrawable">#121212</item>
-        <item name="android:windowBackground">#121212</item>
-        <item name="colorAccent">#D0D0D0</item>
+        <item name="bgMainDrawable">@color/evara_obsidian</item>
+        <item name="android:windowBackground">@color/evara_obsidian</item>
+        <item name="colorAccent">@color/evara_ivory_dim</item>
         <item name="colorOnSurface">@color/mb_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/mb_text_secondary</item>
-        <item name="colorSurface">#121212</item>
+        <item name="colorSurface">@color/evara_obsidian</item>
         <item name="colorSurfaceVariant">#1E1E1E</item>
     </style>
     <style name="AppTheme.MidnightBlue.Gradient">
@@ -112,26 +189,26 @@
         <item name="android:windowBackground">@drawable/bg_gradient_midnight_blue</item>
         <item name="colorBgBottomBar">@color/mb_bg_bottom_bar</item>
         <item name="colorBgStatusBar">@color/mb_bg_status_bar</item>
-        <item name="colorAccent">#D0D0D0</item>
+        <item name="colorAccent">@color/evara_ivory_dim</item>
     </style>
 
     <!-- ── Forest Green ─────────────────────────────────────── -->
     <style name="AppTheme.ForestGreen">
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="colorBgApp">#121212</item>
-        <item name="colorBgBottomBar">#121212</item>
-        <item name="colorBgStatusBar">#121212</item>
+        <item name="android:statusBarColor">@color/evara_obsidian</item>
+        <item name="android:navigationBarColor">@color/evara_obsidian</item>
+        <item name="colorBgApp">@color/evara_obsidian</item>
+        <item name="colorBgBottomBar">@color/evara_obsidian</item>
+        <item name="colorBgStatusBar">@color/evara_obsidian</item>
         <item name="colorDivider">#464646</item>
         <item name="themeAccent">@color/fg_accent</item>
         <item name="colorTextPrimary">@color/fg_text_primary</item>
         <item name="colorTextSecondary">@color/fg_text_secondary</item>
-        <item name="bgMainDrawable">#121212</item>
-        <item name="android:windowBackground">#121212</item>
+        <item name="bgMainDrawable">@color/evara_obsidian</item>
+        <item name="android:windowBackground">@color/evara_obsidian</item>
         <item name="colorAccent">#4CAF50</item>
         <item name="colorOnSurface">@color/fg_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/fg_text_secondary</item>
-        <item name="colorSurface">#121212</item>
+        <item name="colorSurface">@color/evara_obsidian</item>
         <item name="colorSurfaceVariant">#1E1E1E</item>
     </style>
     <style name="AppTheme.ForestGreen.Gradient">
@@ -146,21 +223,21 @@
 
     <!-- ── Crimson ───────────────────────────────────────────── -->
     <style name="AppTheme.Crimson">
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="colorBgApp">#121212</item>
-        <item name="colorBgBottomBar">#121212</item>
-        <item name="colorBgStatusBar">#121212</item>
+        <item name="android:statusBarColor">@color/evara_obsidian</item>
+        <item name="android:navigationBarColor">@color/evara_obsidian</item>
+        <item name="colorBgApp">@color/evara_obsidian</item>
+        <item name="colorBgBottomBar">@color/evara_obsidian</item>
+        <item name="colorBgStatusBar">@color/evara_obsidian</item>
         <item name="colorDivider">#464646</item>
         <item name="themeAccent">@color/cr_accent</item>
         <item name="colorTextPrimary">@color/cr_text_primary</item>
         <item name="colorTextSecondary">@color/cr_text_secondary</item>
-        <item name="bgMainDrawable">#121212</item>
-        <item name="android:windowBackground">#121212</item>
-        <item name="colorAccent">#E53935</item>
+        <item name="bgMainDrawable">@color/evara_obsidian</item>
+        <item name="android:windowBackground">@color/evara_obsidian</item>
+        <item name="colorAccent">@color/evara_coral</item>
         <item name="colorOnSurface">@color/cr_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/cr_text_secondary</item>
-        <item name="colorSurface">#121212</item>
+        <item name="colorSurface">@color/evara_obsidian</item>
         <item name="colorSurfaceVariant">#1E1E1E</item>
     </style>
     <style name="AppTheme.Crimson.Gradient">
@@ -170,26 +247,26 @@
         <item name="android:windowBackground">@drawable/bg_gradient_crimson</item>
         <item name="colorBgBottomBar">@color/cr_bg_bottom_bar</item>
         <item name="colorBgStatusBar">@color/cr_bg_status_bar</item>
-        <item name="colorAccent">#E53935</item>
+        <item name="colorAccent">@color/evara_coral</item>
     </style>
 
     <!-- ── Amethyst ──────────────────────────────────────────── -->
     <style name="AppTheme.Amethyst">
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="colorBgApp">#121212</item>
-        <item name="colorBgBottomBar">#121212</item>
-        <item name="colorBgStatusBar">#121212</item>
+        <item name="android:statusBarColor">@color/evara_obsidian</item>
+        <item name="android:navigationBarColor">@color/evara_obsidian</item>
+        <item name="colorBgApp">@color/evara_obsidian</item>
+        <item name="colorBgBottomBar">@color/evara_obsidian</item>
+        <item name="colorBgStatusBar">@color/evara_obsidian</item>
         <item name="colorDivider">#464646</item>
         <item name="themeAccent">@color/am_accent</item>
         <item name="colorTextPrimary">@color/am_text_primary</item>
         <item name="colorTextSecondary">@color/am_text_secondary</item>
-        <item name="bgMainDrawable">#121212</item>
-        <item name="android:windowBackground">#121212</item>
-        <item name="colorAccent">#D0D0D0</item>
+        <item name="bgMainDrawable">@color/evara_obsidian</item>
+        <item name="android:windowBackground">@color/evara_obsidian</item>
+        <item name="colorAccent">@color/evara_ivory_dim</item>
         <item name="colorOnSurface">@color/am_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/am_text_secondary</item>
-        <item name="colorSurface">#121212</item>
+        <item name="colorSurface">@color/evara_obsidian</item>
         <item name="colorSurfaceVariant">#1E1E1E</item>
     </style>
     <style name="AppTheme.Amethyst.Gradient">
@@ -199,23 +276,23 @@
         <item name="android:windowBackground">@drawable/bg_gradient_amethyst</item>
         <item name="colorBgBottomBar">@color/am_bg_bottom_bar</item>
         <item name="colorBgStatusBar">@color/am_bg_status_bar</item>
-        <item name="colorAccent">#D0D0D0</item>
+        <item name="colorAccent">@color/evara_ivory_dim</item>
     </style>
 
     <!-- ── Arctic ───────────────────────────────────────────── -->
     <style name="AppTheme.Arctic">
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="colorBgApp">#121212</item>
-        <item name="colorBgBottomBar">#121212</item>
-        <item name="colorBgStatusBar">#121212</item>
+        <item name="android:statusBarColor">@color/evara_obsidian</item>
+        <item name="android:navigationBarColor">@color/evara_obsidian</item>
+        <item name="colorBgApp">@color/evara_obsidian</item>
+        <item name="colorBgBottomBar">@color/evara_obsidian</item>
+        <item name="colorBgStatusBar">@color/evara_obsidian</item>
         <item name="colorDivider">#464646</item>
         <item name="themeAccent">@color/ar_accent</item>
         <item name="colorTextPrimary">@color/ar_text_primary</item>
         <item name="colorTextSecondary">@color/ar_text_secondary</item>
-        <item name="bgMainDrawable">#121212</item>
-        <item name="android:windowBackground">#121212</item>
-        <item name="colorAccent">#D0D0D0</item>
+        <item name="bgMainDrawable">@color/evara_obsidian</item>
+        <item name="android:windowBackground">@color/evara_obsidian</item>
+        <item name="colorAccent">@color/evara_ivory_dim</item>
     </style>
     <style name="AppTheme.Arctic.Gradient">
         <item name="android:statusBarColor">@color/ar_bg_status_bar</item>
@@ -224,10 +301,10 @@
         <item name="android:windowBackground">@drawable/bg_gradient_arctic</item>
         <item name="colorBgBottomBar">@color/ar_bg_bottom_bar</item>
         <item name="colorBgStatusBar">@color/ar_bg_status_bar</item>
-        <item name="colorAccent">#D0D0D0</item>
+        <item name="colorAccent">@color/evara_ivory_dim</item>
         <item name="colorOnSurface">@color/ar_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/ar_text_secondary</item>
-        <item name="colorSurface">#121212</item>
+        <item name="colorSurface">@color/evara_obsidian</item>
         <item name="colorSurfaceVariant">#1E1E1E</item>
     </style>
 
@@ -318,7 +395,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
         <item name="android:fontFamily">monospace</item>
-        <item name="android:textColor">#9AA0AC</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">10.5sp</item>
     </style>
     <style name="Au9Step">
@@ -336,7 +413,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">10dp</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">11sp</item>
     </style>
     <style name="Au9FieldLabel">
@@ -345,7 +422,7 @@
         <item name="android:layout_marginTop">14dp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:letterSpacing">0.14</item>
-        <item name="android:textColor">#6B7180</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">9sp</item>
     </style>
     <!-- About "Build Manifest" (Phase 9) -->
@@ -379,7 +456,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">11.5sp</item>
     </style>
     <style name="AbLinkSub">
@@ -387,7 +464,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:ellipsize">end</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">#6B7180</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">9sp</item>
     </style>
     <style name="AbLinkArrow">
@@ -395,7 +472,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:text">↗</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">12sp</item>
     </style>
     <style name="AbSectionHead">
@@ -412,7 +489,7 @@
         <item name="android:background">@drawable/ab_index</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:gravity">center</item>
-        <item name="android:textColor">#141519</item>
+        <item name="android:textColor">@color/evara_ink</item>
         <item name="android:textSize">10sp</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -421,7 +498,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">10dp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">15sp</item>
     </style>
     <style name="AbRule">
@@ -430,14 +507,14 @@
         <item name="android:layout_marginStart">12dp</item>
         <item name="android:layout_marginEnd">12dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">#2B2F38</item>
+        <item name="android:background">@color/evara_line</item>
     </style>
     <style name="AbSectionMeta">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:letterSpacing">0.12</item>
-        <item name="android:textColor">#5C6068</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">8.5sp</item>
     </style>
     <style name="AbTeamTile">
@@ -472,7 +549,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">13sp</item>
     </style>
     <style name="AbTeamRole">
@@ -481,7 +558,7 @@
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:letterSpacing">0.1</item>
-        <item name="android:textColor">#6B7180</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">8.5sp</item>
     </style>
     <style name="AbLineageCard">
@@ -513,7 +590,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">14sp</item>
     </style>
     <style name="AbLineageRole">
@@ -522,7 +599,7 @@
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:letterSpacing">0.1</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">8.5sp</item>
     </style>
     <style name="AbLineageDesc">
@@ -530,7 +607,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">6dp</item>
         <item name="android:lineSpacingMultiplier">1.2</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">10.5sp</item>
     </style>
     <!-- ── Phase 10: welcome popup rows/chips ── -->
@@ -540,7 +617,7 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textColor">#D2D6DE</item>
+        <item name="android:textColor">@color/evara_ivory_dim</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
@@ -561,7 +638,7 @@
         <item name="android:layout_height">40dp</item>
         <item name="android:gravity">center</item>
         <item name="android:fontFamily">@font/minecraftia</item>
-        <item name="android:textColor">#E6E9EF</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">15sp</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:background">@drawable/pw_glyph_well</item>
@@ -576,7 +653,7 @@
     <style name="PwRowTitle">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">14.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:includeFontPadding">false</item>
@@ -585,7 +662,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">3dp</item>
-        <item name="android:textColor">#9AA0AC</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">12.5sp</item>
         <item name="android:lineSpacingExtra">2dp</item>
     </style>
@@ -597,7 +674,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingStart">13dp</item>
         <item name="android:paddingEnd">13dp</item>
-        <item name="android:textColor">#C9CED8</item>
+        <item name="android:textColor">@color/evara_ivory_dim</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:includeFontPadding">false</item>
@@ -623,7 +700,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">@font/minecraftia</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">12sp</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:maxLines">1</item>
@@ -633,7 +710,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">3dp</item>
         <item name="android:letterSpacing">0.14</item>
-        <item name="android:textColor">#6B7180</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">8sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:includeFontPadding">false</item>
@@ -644,7 +721,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">11.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:includeFontPadding">false</item>
@@ -665,7 +742,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:letterSpacing">0.18</item>
-        <item name="android:textColor">#6B7180</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">9.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:includeFontPadding">false</item>
@@ -676,7 +753,7 @@
         <item name="android:layout_marginTop">10dp</item>
         <item name="android:layout_marginBottom">6dp</item>
         <item name="android:letterSpacing">0.14</item>
-        <item name="android:textColor">#5C6068</item>
+        <item name="android:textColor">@color/evara_muted_dim</item>
         <item name="android:textSize">8.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:includeFontPadding">false</item>
@@ -694,13 +771,13 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">12sp</item>
     </style>
     <style name="MdKvValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#F4F6F9</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
@@ -719,7 +796,7 @@
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
         <item name="android:drawableEnd">@drawable/ic_chevron_right</item>
-        <item name="android:textColor">#E6E9EF</item>
+        <item name="android:textColor">@color/evara_ivory</item>
         <item name="android:textSize">12.5sp</item>
         <item name="android:background">@drawable/md_link</item>
         <item name="android:clickable">true</item>
@@ -733,7 +810,7 @@
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:fontFamily">@font/minecraftia</item>
-        <item name="android:textColor">#8A909C</item>
+        <item name="android:textColor">@color/evara_muted</item>
         <item name="android:textSize">8.5sp</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:background">@drawable/md_tab_off</item>

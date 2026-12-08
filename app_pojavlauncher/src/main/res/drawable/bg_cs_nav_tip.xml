@@ -9,7 +9,7 @@
                 android:startColor="#F227272E"
                 android:endColor="#F218181C" />
             <corners android:radius="999dp" />
-            <stroke android:width="1dp" android:color="#3DFFFFFF" />
+            <stroke android:width="1dp" android:color="#3DF7F4EE" />
         </shape>
     </item>
     <!-- violet underglow hairline at the pill's bottom edge -->
@@ -17,9 +17,9 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="0"
-                android:startColor="#00D0D0D0"
-                android:centerColor="#A6D0D0D0"
-                android:endColor="#00D0D0D0" />
+                android:startColor="#00F0B35E"
+                android:centerColor="#A6F7F4EE"
+                android:endColor="#00F0B35E" />
             <corners android:bottomLeftRadius="999dp" android:bottomRightRadius="999dp" />
             <size android:height="2dp" />
         </shape>

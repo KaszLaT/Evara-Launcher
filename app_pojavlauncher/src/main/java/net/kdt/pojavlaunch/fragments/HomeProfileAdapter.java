@@ -229,7 +229,7 @@ public class HomeProfileAdapter extends RecyclerView.Adapter<HomeProfileAdapter.
 
         holder.btnFavorite.setImageResource(profile.favorite
                 ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline);
-        holder.btnFavorite.setColorFilter(profile.favorite ? 0xFFFFD166 : 0xFFA9ABB4);
+        holder.btnFavorite.setColorFilter(profile.favorite ? 0xFFF0B35E : 0xFFA19C92);
         holder.btnFavorite.setContentDescription(profile.favorite
                 ? "Remove profile from favorites" : "Add profile to favorites");
         holder.btnFavorite.setOnClickListener(v -> {
@@ -316,7 +316,7 @@ public class HomeProfileAdapter extends RecyclerView.Adapter<HomeProfileAdapter.
                             : R.drawable.ic_profile_modpack);
         }
 
-        // 4) Absolute safety net: the official CS Launcher logo
+        // 4) Absolute safety net: the official Evara logo
         if (drawable == null) {
             drawable = ContextCompat.getDrawable(target.getContext(), R.drawable.ic_cs_logo_placeholder);
         }

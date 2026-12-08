@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tappable outlined chip for external project links -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+    android:color="#33F7F4EE">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#17171D" />
+            <solid android:color="@color/evara_ink" />
             <stroke
                 android:width="1dp"
-                android:color="#33333C" />
+                android:color="@color/evara_surface_high" />
             <corners android:radius="14dp" />
             <padding
                 android:left="12dp"

@@ -4,14 +4,14 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="4dp" />
-            <solid android:color="#22272F" />
+            <solid android:color="@color/evara_surface" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="4dp" />
-                <gradient android:angle="0" android:startColor="#C9CDD8" android:endColor="#F2F3F6" />
+                <gradient android:angle="0" android:startColor="@color/evara_ivory_dim" android:endColor="@color/evara_ivory" />
             </shape>
         </clip>
     </item>

@@ -4,5 +4,5 @@
     android:shape="oval">
     <size android:width="17dp" android:height="17dp" />
     <solid android:color="#F4F5F8" />
-    <stroke android:width="2dp" android:color="#0C0E11" />
+    <stroke android:width="2dp" android:color="@color/evara_obsidian" />
 </shape>

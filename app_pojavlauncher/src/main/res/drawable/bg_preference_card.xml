@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aurora preference card — deep glass, teal wake on press, 22dp radius. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#2E62D99B">
+    android:color="@color/evara_gold_fill">
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <corners android:radius="22dp" />
-            <solid android:color="#FFFFFF" />
+            <solid android:color="@color/evara_ivory" />
         </shape>
     </item>
     <item>
@@ -13,7 +13,7 @@
             <item android:state_pressed="true">
                 <shape android:shape="rectangle">
                     <corners android:radius="22dp" />
-                    <solid android:color="#1A2B24" />
+                    <solid android:color="@color/evara_surface" />
                     <stroke
                         android:width="1dp"
                         android:color="#4062D99B" />
@@ -24,11 +24,11 @@
                     <corners android:radius="22dp" />
                     <gradient
                         android:angle="315"
-                        android:startColor="#1A202C"
-                        android:endColor="#0F131B" />
+                        android:startColor="@color/evara_surface"
+                        android:endColor="@color/evara_ink" />
                     <stroke
                         android:width="1dp"
-                        android:color="#26303E" />
+                        android:color="@color/evara_surface_high" />
                 </shape>
             </item>
         </selector>

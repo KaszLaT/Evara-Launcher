@@ -104,7 +104,7 @@ public class RuntimeRingView extends View {
         float radius = Math.min(w, h) / 2f - 9f * mDensity;
         mArcRect.set(cx - radius, cy - radius, cx + radius, cy + radius);
         mArcPaint.setShader(new SweepGradient(cx, cy,
-                new int[]{0xFF9AA0AE, 0xFFFFFFFF, 0xFFD5D9E2, 0xFF9AA0AE},
+                new int[]{0xFFA19C92, 0xFFFFFFFF, 0xFFCFC9BE, 0xFFA19C92},
                 new float[]{0f, 0.35f, 0.7f, 1f}));
     }
 

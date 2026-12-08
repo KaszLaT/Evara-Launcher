@@ -43,7 +43,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * CS Launcher Plus — Firebase real-time sync (admin panel driven).
+ * Evara — Firebase real-time sync (admin panel driven).
  *
  * Uses the official Firebase SDK (google-services.json):
  *   • announcements  → /announcements/{id}   (popup / card / page, markdown)
@@ -655,7 +655,7 @@ public final class FirebaseSyncManager {
         if (hasUpdate()) {
             checkForUpdate(act);
         } else {
-            CsPopup.show(act, "✅ CS LAUNCHER PLUS is up to date!");
+            CsPopup.show(act, "✅ EVARA is up to date!");
         }
     }
 }

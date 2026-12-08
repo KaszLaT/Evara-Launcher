@@ -9,7 +9,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="24dp" />
-            <solid android:color="#00C8E0" />
+            <solid android:color="@color/evara_gold" />
         </shape>
     </item>
 </selector>

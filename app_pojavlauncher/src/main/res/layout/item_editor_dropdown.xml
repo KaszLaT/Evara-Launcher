@@ -4,6 +4,6 @@
     android:layout_height="48dp"
     android:gravity="center_vertical"
     android:paddingHorizontal="16dp"
-    android:textColor="#F2F2F4"
+    android:textColor="@color/evara_ivory"
     android:textSize="13sp"
-    android:background="#1A1C2A" />
+    android:background="@color/evara_surface" />

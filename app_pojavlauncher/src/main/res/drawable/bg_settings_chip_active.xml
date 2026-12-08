@@ -6,13 +6,13 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="0"
-                android:startColor="#62D99B"
+                android:startColor="@color/evara_gold"
                 android:centerColor="#54CE90"
                 android:endColor="#3FC080" />
             <corners android:radius="999dp" />
             <stroke
                 android:width="1dp"
-                android:color="#70FFFFFF" />
+                android:color="#70F7F4EE" />
         </shape>
     </item>
 </ripple>

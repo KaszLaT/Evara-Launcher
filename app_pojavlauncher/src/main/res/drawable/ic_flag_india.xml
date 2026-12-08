@@ -11,7 +11,7 @@
     <!-- saffron -->
     <path android:fillColor="#FF9933" android:pathData="M0,0 H30 V6.67 H0 Z" />
     <!-- white -->
-    <path android:fillColor="#FFFFFF" android:pathData="M0,6.67 H30 V13.33 H0 Z" />
+    <path android:fillColor="@color/evara_ivory" android:pathData="M0,6.67 H30 V13.33 H0 Z" />
     <!-- India green -->
     <path android:fillColor="#138808" android:pathData="M0,13.33 H30 V20 H0 Z" />
     <!-- Ashoka Chakra ring -->

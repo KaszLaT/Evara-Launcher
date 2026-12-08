@@ -1,32 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-screen legibility treatment over the instance artwork:
-     1. vertical depth (light top → heavy bottom) for the library band,
-     2. left anchor so the 3D player separates cleanly from the scene,
-     3. soft right veil so the launch cluster stays readable.
-     Atmosphere without competing with the UI. -->
+<!-- Evara stage legibility treatment: gold-warm depth over instance artwork. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270"
-                android:startColor="#660B0713"
-                android:centerColor="#5C0B0713"
-                android:endColor="#F20B0713" />
+                android:startColor="#6607080B"
+                android:centerColor="#5C07080B"
+                android:endColor="#F207080B" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#B00B0713"
-                android:centerColor="#4D0B0713"
-                android:endColor="#140B0713" />
+                android:startColor="#B007080B"
+                android:centerColor="#4D07080B"
+                android:endColor="#1407080B" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="180"
-                android:startColor="#660B0713"
-                android:centerColor="#260B0713"
-                android:endColor="#000B0713" />
+                android:startColor="#6607080B"
+                android:centerColor="#2607080B"
+                android:endColor="#0007080B" />
         </shape>
     </item>
 </layer-list>

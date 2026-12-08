@@ -5,6 +5,6 @@
     <!-- Semi-transparent for glass effect -->
     <solid android:color="#D9121212" />
     <!-- Subtle top border for depth -->
-    <stroke android:width="1dp" android:color="#26FFFFFF" />
+    <stroke android:width="1dp" android:color="#26F7F4EE" />
     <corners android:radius="16dp" />
 </shape>

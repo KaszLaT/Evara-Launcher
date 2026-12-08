@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * CS LAUNCHER PLUS — advanced in-app notification system.
+ * EVARA — advanced in-app notification system.
  *
  * Floating stacked cards (top-end, cutout/status-inset aware) for downloads,
  * game-launch phases, runtime installs, profile operations, account switches,
@@ -333,7 +333,7 @@ public final class CsNotifier {
             head.addView(mTitle, tlp);
 
             mPercent = new TextView(ctx);
-            mPercent.setTextColor(0xFFC9C4D8);
+            mPercent.setTextColor(0xFFF0B35E);
             mPercent.setTextSize(11.5f);
             mPercent.setTypeface(Typeface.DEFAULT_BOLD);
             mPercent.setIncludeFontPadding(false);
@@ -375,7 +375,7 @@ public final class CsNotifier {
             if (actionLabel != null && action != null && mType == TYPE_ERROR) {
                 mAction = new TextView(ctx);
                 mAction.setText(actionLabel);
-                mAction.setTextColor(0xFFC4B5FD);
+                mAction.setTextColor(0xFFF0B35E);
                 mAction.setTextSize(11f);
                 mAction.setTypeface(Typeface.DEFAULT_BOLD);
                 mAction.setIncludeFontPadding(false);
@@ -412,7 +412,7 @@ public final class CsNotifier {
         void becomeSuccess(String title, String text) {
             mType = TYPE_SUCCESS;
             mIcon.setImageResource(R.drawable.ic_check);
-            mIcon.setColorFilter(0xFF8FEBBC);
+            mIcon.setColorFilter(0xFF6FD6A8);
             mTitle.setText(title);
             mTitle.setTextColor(0xFFDDF3E6);
             mText.setText(text == null ? "" : text);
@@ -466,10 +466,10 @@ public final class CsNotifier {
 
         static int accentFor(int type) {
             switch (type) {
-                case TYPE_SUCCESS: return 0xFF8FEBBC;
+                case TYPE_SUCCESS: return 0xFF6FD6A8;
                 case TYPE_ERROR: return 0xFFFF8A9B;
                 case TYPE_PROGRESS: return 0xFFB39DF0;
-                default: return 0xFFC9C4D8;
+                default: return 0xFFF0B35E;
             }
         }
     }

@@ -132,7 +132,7 @@ public final class McAtlasPickerDialog {
         rootColumn.setOrientation(LinearLayout.VERTICAL);
         TextView title = new TextView(context);
         title.setText("MINECRAFT SPRITE ATLAS");
-        title.setTextColor(0xFFF0F1F5);
+        title.setTextColor(0xFFF7F4EE);
         title.setTextSize(12);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setLetterSpacing(0.08f);

@@ -132,7 +132,7 @@ public class GifStageView extends TextureView implements TextureView.SurfaceText
         if (mRunning || mMovie == null || !isAvailable()) return;
         mRunning = true;
         mStartMs = SystemClock.uptimeMillis();
-        mDrawThread = new Thread(this::drawLoop, "CS-GifStage");
+        mDrawThread = new Thread(this::drawLoop, "Evara-GifStage");
         mDrawThread.setDaemon(true);
         mDrawThread.start();
     }

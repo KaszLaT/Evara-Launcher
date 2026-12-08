@@ -74,7 +74,7 @@ public final class FrameSampleCollector {
         String mode = policy != null ? policy.mode.key : PerformanceMode.NORMAL.key;
         if (sSession == null) sSession = new Session(rendererId, mode, versionId);
         if (sThread == null) {
-            sThread = new HandlerThread("CS-FrameStats", Process.THREAD_PRIORITY_BACKGROUND);
+            sThread = new HandlerThread("Evara-FrameStats", Process.THREAD_PRIORITY_BACKGROUND);
             sThread.start();
             sHandler = new Handler(sThread.getLooper());
         }

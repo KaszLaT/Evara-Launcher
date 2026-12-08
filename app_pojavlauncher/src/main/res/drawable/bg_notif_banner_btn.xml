@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40F7F4EE">
     <item>
         <shape>
             <gradient
                 android:angle="90"
                 android:endColor="#2FE0A2"
-                android:startColor="#22C9CB" />
+                android:startColor="@color/evara_gold" />
             <corners android:radius="10dp" />
         </shape>
     </item>

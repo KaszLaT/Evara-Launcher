@@ -153,7 +153,7 @@ public final class DeviceCapability {
                     sBuilding = false;
                 }
             }
-        }, "CS-DeviceCap").start();
+        }, "Evara-DeviceCap").start();
     }
 
     private DeviceCapability withLiveMemory(Context app) {

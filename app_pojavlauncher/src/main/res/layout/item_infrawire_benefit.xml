@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Benefit"
-            android:textColor="#F0F0F3"
+            android:textColor="@color/evara_ivory"
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Sub"
-            android:textColor="#7C7C88"
+            android:textColor="@color/evara_muted_dim"
             android:textSize="10sp"
             android:layout_marginTop="1dp" />
     </LinearLayout>

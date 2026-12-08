@@ -16,7 +16,7 @@
             android:type="sweep"
             android:useLevel="false"
             android:startColor="#00FFFFFF"
-            android:centerColor="#40FFFFFF"
-            android:endColor="#F2FFFFFF" />
+            android:centerColor="#40F7F4EE"
+            android:endColor="#F2F7F4EE" />
     </shape>
 </rotate>

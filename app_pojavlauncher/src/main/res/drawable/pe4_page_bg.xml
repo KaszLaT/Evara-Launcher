@@ -4,8 +4,8 @@
     android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:startColor="#141821"
-        android:centerColor="#0D1016"
-        android:endColor="#080A0F"
+        android:startColor="@color/evara_surface"
+        android:centerColor="@color/evara_ink"
+        android:endColor="@color/evara_obsidian"
         android:centerY="0.28" />
 </shape>

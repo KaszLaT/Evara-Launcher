@@ -21,7 +21,7 @@ import net.kdt.pojavlaunch.R;
 import java.util.Map;
 
 /**
- * CS Launcher Plus — Firebase Cloud Messaging (FCM) push notifications service.
+ * Evara — Firebase Cloud Messaging (FCM) push notifications service.
  *
  * Handles registration token acquisition, automatic topic subscriptions
  * ("launcher_updates", "launcher_announcements", "server_news", "maintenance"),
@@ -56,7 +56,7 @@ public class CsFirebaseMessagingService extends FirebaseMessagingService {
                     "Launcher Updates",
                     NotificationManager.IMPORTANCE_HIGH
             );
-            updatesChannel.setDescription("Notifications for CS LAUNCHER PLUS application updates");
+            updatesChannel.setDescription("Notifications for EVARA application updates");
 
             NotificationChannel announcementsChannel = new NotificationChannel(
                     CHANNEL_ANNOUNCEMENTS_ID,
@@ -219,7 +219,7 @@ public class CsFirebaseMessagingService extends FirebaseMessagingService {
             message = notif.getBody();
         }
         if (title == null || title.trim().isEmpty()) {
-            title = "CS LAUNCHER PLUS";
+            title = "EVARA";
         }
         if (message == null) {
             message = "";

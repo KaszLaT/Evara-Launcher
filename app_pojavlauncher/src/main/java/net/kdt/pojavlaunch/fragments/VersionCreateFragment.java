@@ -169,7 +169,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
                 mJarUri = uri;
                 mJarName = jarDisplayName(uri);
                 mLoaderVersionValue.setText(mJarName);
-                mLoaderVersionValue.setTextColor(0xFFD2D6DE);
+                mLoaderVersionValue.setTextColor(0xFFCFC9BE);
                 Anime.pop(mLoaderVersionValue);
                 applyAutoName(true);
                 updateDockStatus();
@@ -250,7 +250,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         applyLoaderSelection(LDR_VANILLA, true);
         if (mMinecraftVersionValue != null) {
             mMinecraftVersionValue.setText(MinecraftProfile.DEFAULT_VERSION + "  \u00b7  default");
-            mMinecraftVersionValue.setTextColor(0xFFF2F3F5);
+            mMinecraftVersionValue.setTextColor(0xFFF7F4EE);
         }
         applyAutoName(false);
         updateDockStatus();
@@ -481,7 +481,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             boolean wasActive = Boolean.TRUE.equals(chip.getTag());
             chip.setTag(active);
             chip.setBackgroundResource(active ? R.drawable.bg_loader_chip_active : R.drawable.bg_loader_chip);
-            chip.setTextColor(active ? 0xFF0E0E11 : 0xFFB9BEC7);
+            chip.setTextColor(active ? 0xFF0E0E11 : 0xFFCFC9BE);
             if (active && !wasActive) Anime.pulse(chip);
         }
 
@@ -495,13 +495,13 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         mJarLooksLikePlainMod = false;
         mJarUserChose = false;
         mLoaderVersionValue.setText("Select loader version");
-        mLoaderVersionValue.setTextColor(0xFF5C6068);
+        mLoaderVersionValue.setTextColor(0xFF726E66);
         if (keptMc != null) {
             mMinecraftVersionValue.setText(keptMc);
-            mMinecraftVersionValue.setTextColor(0xFFF2F3F5);
+            mMinecraftVersionValue.setTextColor(0xFFF7F4EE);
         } else {
             mMinecraftVersionValue.setText("Select version");
-            mMinecraftVersionValue.setTextColor(0xFF5C6068);
+            mMinecraftVersionValue.setTextColor(0xFF726E66);
         }
 
         boolean none = index == LDR_NONE;
@@ -556,7 +556,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         }
         if (index == LDR_JAR) {
             mLoaderVersionValue.setText(mJarName != null ? mJarName : "Choose a .jar file");
-            mLoaderVersionValue.setTextColor(mJarName != null ? 0xFFD2D6DE : 0xFF5C6068);
+            mLoaderVersionValue.setTextColor(mJarName != null ? 0xFFCFC9BE : 0xFF726E66);
         } else if (none) {
             mLoaderVersionValue.setText("Any loader build  ·  auto-selects its loader");
         } else {
@@ -633,7 +633,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         mMinecraftField.setAlpha(alpha);
         if (mMinecraftVersion == null) {
             mMinecraftVersionValue.setText(placeholder);
-            mMinecraftVersionValue.setTextColor(0xFF5C6068);
+            mMinecraftVersionValue.setTextColor(0xFF726E66);
         }
     }
 
@@ -701,7 +701,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             mMinecraftVersionValue.setText(res.minecraftVersion
                     + "  \u00b7  read from the jar  \u00b7  "
                     + (have ? "already installed" : "will be downloaded"));
-            mMinecraftVersionValue.setTextColor(0xFFD2D6DE);
+            mMinecraftVersionValue.setTextColor(0xFFCFC9BE);
             if (mHint != null && res.evidence != null && !res.evidence.isEmpty()) {
                 mHint.setText("The jar names its own target (" + res.evidence
                         + "). Tap the version row to override it.");
@@ -718,7 +718,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         mMinecraftVersionValue.setText(res.candidates.isEmpty()
                 ? "Tap to choose the version"
                 : "Tap to confirm  \u00b7  " + res.candidates.iterator().next());
-        mMinecraftVersionValue.setTextColor(0xFFE8C989);
+        mMinecraftVersionValue.setTextColor(0xFFF0B35E);
         if (mHint != null) {
             mHint.setText(res.evidence == null || res.evidence.isEmpty()
                     ? "The launcher could not tell which Minecraft version this jar needs, so "
@@ -954,7 +954,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
                 applyLoaderSelection(loader, mMinecraftVersion != null);
                 mLoaderVersion = build;
                 mLoaderVersionValue.setText(build);
-                mLoaderVersionValue.setTextColor(0xFFF2F3F5);
+                mLoaderVersionValue.setTextColor(0xFFF7F4EE);
                 Anime.pop(mLoaderVersionValue);
                 if (impliedMc != null) Anime.pop(mMinecraftVersionValue);
                 Toast.makeText(requireContext(), brand + " selected", Toast.LENGTH_SHORT).show();
@@ -968,13 +968,13 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             mMinecraftVersion = id;
             if (mSelectedLoader == LDR_JAR) mJarUserChose = true;
             mMinecraftVersionValue.setText(id);
-            mMinecraftVersionValue.setTextColor(0xFFF2F3F5);
+            mMinecraftVersionValue.setTextColor(0xFFF7F4EE);
             // The loader version depends on the Minecraft version — re-pick.
             mLoaderVersion = null;
             mLoaderVersionValue.setText(mSelectedLoader == LDR_JAR
                     ? (mJarName != null ? mJarName : "Choose a .jar file")
                     : "Select loader version");
-            mLoaderVersionValue.setTextColor(0xFF5C6068);
+            mLoaderVersionValue.setTextColor(0xFF726E66);
             // Phase 9: the loader build is chosen for the user — the newest
             // stable build for this Minecraft version lands in the field by
             // itself (still tappable to change).
@@ -983,7 +983,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             mAutoLoaderToken++; // a manual pick wins over any auto-resolve in flight
             mLoaderVersion = value;
             mLoaderVersionValue.setText(value);
-            mLoaderVersionValue.setTextColor(0xFFF2F3F5);
+            mLoaderVersionValue.setTextColor(0xFFF7F4EE);
             Anime.pop(mLoaderVersionValue);
         }
         if (purpose == PURPOSE_MC_VERSION) Anime.pop(mMinecraftVersionValue);
@@ -1006,7 +1006,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         if (loader != LDR_FABRIC && loader != LDR_QUILT && loader != LDR_FORGE && loader != LDR_NEOFORGE && loader != LDR_OPTIFINE) return;
         final int token = ++mAutoLoaderToken;
         mLoaderVersionValue.setText("Finding the newest loader build\u2026");
-        mLoaderVersionValue.setTextColor(0xFF8A909C);
+        mLoaderVersionValue.setTextColor(0xFFA19C92);
         PojavApplication.sExecutorService.execute(() -> {
             String pick = null;
             try {
@@ -1018,12 +1018,12 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
                 if (mSelectedLoader != loader || !mc.equals(mMinecraftVersion)) return;
                 if (found == null) {
                     mLoaderVersionValue.setText("Select loader version");
-                    mLoaderVersionValue.setTextColor(0xFF5C6068);
+                    mLoaderVersionValue.setTextColor(0xFF726E66);
                     return;
                 }
                 mLoaderVersion = found;
                 mLoaderVersionValue.setText(found + "  \u00b7  auto");
-                mLoaderVersionValue.setTextColor(0xFFF2F3F5);
+                mLoaderVersionValue.setTextColor(0xFFF7F4EE);
                 Anime.pop(mLoaderVersionValue);
                 applyAutoName(true);
                 updateDockStatus();
@@ -1097,7 +1097,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
     private void autoSetMcVersion(String mc) {
         mMinecraftVersion = mc;
         mMinecraftVersionValue.setText(mc + "  (from loader)");
-        mMinecraftVersionValue.setTextColor(0xFFD2D6DE);
+        mMinecraftVersionValue.setTextColor(0xFFCFC9BE);
         Anime.pop(mMinecraftVersionValue);
         applyAutoName(true);
     }
@@ -1418,7 +1418,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         Tools.showErrorRemote(exception);
     }
 
-    /** The user's cropped icon, else the CS Launcher logo (null only if encoding failed). */
+    /** The user's cropped icon, else the Evara logo (null only if encoding failed). */
     @Nullable
     private String effectiveIcon() {
         if (mEncodedIcon != null) return mEncodedIcon;

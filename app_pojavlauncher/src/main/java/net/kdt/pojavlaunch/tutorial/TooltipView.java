@@ -35,8 +35,8 @@ public final class TooltipView extends LinearLayout {
     private static final int STROKE_COLOR    = 0xFF4A4268;
     private static final int TEXT_MAIN       = 0xFFFFFFFF;
     private static final int TEXT_SUB        = 0xFFD8D2EB;
-    private static final int ACCENT_COLOR    = 0xFF8B5CF6;
-    private static final int ACCENT_STROKE   = 0xFFA78BFA;
+    private static final int ACCENT_COLOR    = 0xFFF0B35E;
+    private static final int ACCENT_STROKE   = 0xFFF6C177;
     private static final int SKIP_COLOR      = 0xFFA89EC8;
     private static final float CORNER_RADIUS = 10f;
     private static final float ARROW_SIZE    = 8f;

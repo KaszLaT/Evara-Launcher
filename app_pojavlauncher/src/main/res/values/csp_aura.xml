@@ -1,40 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════════
-     CS LAUNCHER PLUS — "graphite" design tokens, shared by the Control
-     Customisation drawer, the Button inspector sheet, the Skin Wardrobe and
-     the Runtime page.
+     EVARA — shared "Aura" tokens used by Control Customisation, the button
+     inspector, the Skin Wardrobe and Runtime pages.
 
-     One language: dark graphite + grey, contrast carried by elevation and
-     hairlines rather than colour. A single neutral light accent is reserved
-     for the state the user is actually acting on (selected / progress /
-     primary action); errors get one muted red and nothing else is saturated.
+     Graphite ground, warm ivory type, with a single dawn-gold accent for
+     the state the user is acting on. Semantic red is reserved for danger.
      ═══════════════════════════════════════════════════════════════════════ -->
 <resources>
-    <!-- accent: near-white neutral, NOT a hue -->
-    <color name="au_accent">#E6E9ED</color>
-    <color name="au_accent_deep">#AEB6C0</color>
-    <color name="au_accent_fill">#14E6E9ED</color>
-    <color name="au_accent_line">#59E6E9ED</color>
+    <!-- accent: dawn gold -->
+    <color name="au_accent">@color/evara_gold</color>
+    <color name="au_accent_deep">@color/evara_gold_deep</color>
+    <color name="au_accent_fill">@color/evara_gold_fill</color>
+    <color name="au_accent_line">@color/evara_line_gold</color>
 
     <!-- ground -->
-    <color name="au_page">#FF0A0B0D</color>
-    <color name="au_page_glow">#10FFFFFF</color>
-    <color name="au_surface">#F5121417</color>
+    <color name="au_page">@color/evara_obsidian</color>
+    <color name="au_page_glow">#14F0B35E</color>
+    <color name="au_surface">#F511141A</color>
 
-    <!-- elevations (translucent white over the page = grey, never tinted) -->
-    <color name="au_tile">#14FFFFFF</color>
-    <color name="au_tile_press">#24FFFFFF</color>
-    <color name="au_inset">#0AFFFFFF</color>
-    <color name="au_line">#1EFFFFFF</color>
-    <color name="au_line_strong">#3DFFFFFF</color>
+    <!-- elevations -->
+    <color name="au_tile">#14F7F4EE</color>
+    <color name="au_tile_press">#24F7F4EE</color>
+    <color name="au_inset">#0AF7F4EE</color>
+    <color name="au_line">@color/evara_line</color>
+    <color name="au_line_strong">@color/evara_line_strong</color>
 
     <!-- type -->
-    <color name="au_text">#FFF2F3F5</color>
-    <color name="au_text_mid">#FFBAC0C8</color>
-    <color name="au_text_dim">#FF868D97</color>
-    <color name="au_text_faint">#FF5F666F</color>
-    <color name="au_on_accent">#FF101318</color>
+    <color name="au_text">@color/evara_ivory</color>
+    <color name="au_text_mid">@color/evara_ivory_dim</color>
+    <color name="au_text_dim">@color/evara_muted</color>
+    <color name="au_text_faint">@color/evara_muted_dim</color>
+    <color name="au_on_accent">@color/evara_on_gold</color>
 
-    <!-- the only saturated colour on any of these screens, used once per state -->
-    <color name="au_danger">#FFE09A96</color>
+    <color name="au_danger">@color/evara_danger</color>
 </resources>

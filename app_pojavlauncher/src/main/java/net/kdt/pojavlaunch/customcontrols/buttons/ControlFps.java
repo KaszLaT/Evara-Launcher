@@ -78,7 +78,7 @@ public class ControlFps extends ControlButton {
         setGravity(Gravity.CENTER);
         setSingleLine(true);
         setIncludeFontPadding(false);
-        setTextColor(0xFFF2F3F5);
+        setTextColor(0xFFF7F4EE);
         // A counter changes width every tick; monospace digits keep the chip from
         // breathing left and right.
         setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));

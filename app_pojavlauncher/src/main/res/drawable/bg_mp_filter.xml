@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- MP FILTER BUTTON — ghost capsule -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26F7F4EE">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="999dp" />
-            <solid android:color="#12FFFFFF" />
-            <stroke android:width="1dp" android:color="#2AFFFFFF" />
+            <solid android:color="#12F7F4EE" />
+            <stroke android:width="1dp" android:color="#2AF7F4EE" />
         </shape>
     </item>
 </ripple>

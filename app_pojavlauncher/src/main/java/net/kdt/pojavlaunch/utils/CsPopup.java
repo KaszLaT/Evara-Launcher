@@ -61,7 +61,7 @@ public final class CsPopup {
             if (iconRes != null) {
                 ImageView icon = new ImageView(context);
                 icon.setImageResource(iconRes);
-                icon.setColorFilter(0xFF8FEBBC);
+                icon.setColorFilter(0xFF6FD6A8);
                 int s = (int) (18 * density);
                 LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(s, s);
                 ilp.setMarginEnd((int) (10 * density));

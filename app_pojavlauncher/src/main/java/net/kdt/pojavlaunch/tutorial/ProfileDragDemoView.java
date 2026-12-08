@@ -59,10 +59,10 @@ import net.kdt.pojavlaunch.R;
  */
 public final class ProfileDragDemoView extends FrameLayout {
 
-    private static final int   FINGER_COLOR     = 0xFF8B5CF6;
-    private static final int   FINGER_HIGHLIGHT = 0xFFA78BFA;
+    private static final int   FINGER_COLOR     = 0xFFF0B35E;
+    private static final int   FINGER_HIGHLIGHT = 0xFFF6C177;
     private static final int   FINGER_SHADOW    = 0x446B3FC6;
-    private static final int   FINGER_BORDER    = 0xFFC4B5FD;
+    private static final int   FINGER_BORDER    = 0xFFF0B35E;
     private static final float FINGER_SIZE_DP   = 46f;
 
     private static final int   GLOW_COLOR  = 0x3D8B5CF6;

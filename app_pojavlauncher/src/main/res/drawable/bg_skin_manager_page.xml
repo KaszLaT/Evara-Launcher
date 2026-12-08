@@ -4,18 +4,18 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="135"
-                android:startColor="#0B0B0E"
-                android:centerColor="#141419"
-                android:endColor="#0D0D11" />
+                android:startColor="@color/evara_obsidian"
+                android:centerColor="@color/evara_ink"
+                android:endColor="@color/evara_obsidian" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#14D0D0D0"
-                android:centerColor="#00000000"
-                android:endColor="#10FFFFFF" />
+                android:startColor="#14F0B35E"
+                android:centerColor="#0007080B"
+                android:endColor="#10F7F4EE" />
         </shape>
     </item>
 </layer-list>

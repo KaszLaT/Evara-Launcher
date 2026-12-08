@@ -101,14 +101,14 @@ public final class CsConfirmDialog {
         icon.setImageResource(mIcon);
         if (mDanger) {
             well.setBackgroundResource(R.drawable.cfm_icon_ring);
-            icon.setColorFilter(0xFFF08A92);
+            icon.setColorFilter(0xFFE8756F);
             confirm.setBackgroundResource(R.drawable.cfm_btn_danger);
             confirm.setTextColor(0xFFFFFFFF);
         } else {
             well.setBackgroundResource(R.drawable.cfm_icon_ring_neutral);
-            icon.setColorFilter(0xFFD2D6DE);
+            icon.setColorFilter(0xFFCFC9BE);
             confirm.setBackgroundResource(R.drawable.cfm_btn_primary);
-            confirm.setTextColor(0xFF141519);
+            confirm.setTextColor(0xFF0B0D12);
         }
 
         UiMotion.pressFeedback(cancel, confirm);

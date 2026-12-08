@@ -61,7 +61,7 @@ public final class LaunchDiagnostics {
 
     static String build(Context ctx, Map<String, String> env, PerformancePolicy policy) {
         StringBuilder sb = new StringBuilder(768);
-        sb.append("=== CS presentation chain ===\n");
+        sb.append("=== Evara presentation chain ===\n");
         sb.append("mode=")
                 .append(policy == null ? "unresolved" : policy.mode.key)
                 .append("  device=")

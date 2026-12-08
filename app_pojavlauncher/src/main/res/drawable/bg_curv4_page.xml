@@ -3,19 +3,19 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#0B0E1B" android:centerColor="#121430" android:endColor="#090B14"/>
+            <gradient android:angle="270" android:startColor="@color/evara_ink" android:centerColor="@color/evara_surface_high" android:endColor="@color/evara_ink"/>
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
             <gradient android:type="radial" android:centerX="0.12" android:centerY="0.02"
-                android:gradientRadius="330dp" android:startColor="#1F3DC2FF" android:endColor="#003DC2FF"/>
+                android:gradientRadius="330dp" android:startColor="#1FE8756F" android:endColor="#00E8756F"/>
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
             <gradient android:type="radial" android:centerX="0.92" android:centerY="0.88"
-                android:gradientRadius="390dp" android:startColor="#1F7C5CFF" android:endColor="#007C5CFF"/>
+                android:gradientRadius="390dp" android:startColor="#1FF0B35E" android:endColor="#00F0B35E"/>
         </shape>
     </item>
 </layer-list>

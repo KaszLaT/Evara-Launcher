@@ -97,7 +97,7 @@
                     android:includeFontPadding="false"
                     android:letterSpacing="0.14"
                     android:maxLines="1"
-                    android:textColor="#C9CED8"
+                    android:textColor="@color/evara_ivory_dim"
                     android:textSize="9.5sp"
                     android:textStyle="bold"
                     tools:text="SODIUM" />
@@ -144,10 +144,10 @@
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
                         android:maxLines="2"
-                        android:shadowColor="#CC000000"
+                        android:shadowColor="#CC07080B"
                         android:shadowDy="1"
                         android:shadowRadius="6"
-                        android:textColor="#F4F6F9"
+                        android:textColor="@color/evara_ivory"
                         android:textSize="17sp"
                         android:textStyle="bold"
                         tools:text="Sodium" />
@@ -160,10 +160,10 @@
                         android:ellipsize="end"
                         android:includeFontPadding="false"
                         android:maxLines="1"
-                        android:shadowColor="#CC000000"
+                        android:shadowColor="#CC07080B"
                         android:shadowDy="1"
                         android:shadowRadius="4"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/evara_ivory_dim"
                         android:textSize="11sp"
                         android:visibility="gone"
                         tools:text="by jellysquid3"
@@ -183,7 +183,7 @@
                         android:paddingTop="5dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
-                        android:textColor="#E6E9EF"
+                        android:textColor="@color/evara_ivory"
                         android:textSize="9sp"
                         tools:text="mc1.21-0.6.0" />
                 </LinearLayout>
@@ -267,7 +267,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:letterSpacing="0.06"
-                android:textColor="#141519"
+                android:textColor="@color/evara_ink"
                 android:textSize="13.5sp"
                 android:textStyle="bold"
                 tools:text="INSTALL MOD" />
@@ -335,7 +335,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="4dp"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/evara_ivory_dim"
                         android:textSize="13sp"
                         tools:text="Sodium is a modern rendering engine for Minecraft which greatly improves frame rates and reduces stuttering." />
                 </LinearLayout>
@@ -458,7 +458,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="3dp"
-                        android:textColor="#C9CED8"
+                        android:textColor="@color/evara_ivory_dim"
                         android:textSize="12.5sp"
                         tools:text="Requires 1 mod · 1 optional" />
                 </LinearLayout>
@@ -477,7 +477,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="3dp"
-                        android:textColor="#9AA0AC"
+                        android:textColor="@color/evara_muted"
                         android:textSize="11.5sp"
                         tools:text="- fixed things" />
                 </LinearLayout>

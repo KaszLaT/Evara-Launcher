@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evara app ground: obsidian with a dawn glow (gold top-left, coral bottom-right). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/evara_obsidian" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.14"
+                android:centerY="0.04"
+                android:gradientRadius="760dp"
+                android:startColor="#38F0B35E"
+                android:centerColor="#14F0B35E"
+                android:endColor="#00F0B35E" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.92"
+                android:centerY="0.96"
+                android:gradientRadius="680dp"
+                android:startColor="#26E8756F"
+                android:centerColor="#0DE8756F"
+                android:endColor="#00E8756F" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#0007080B"
+                android:centerColor="#0A07080B"
+                android:endColor="#6607080B" />
+        </shape>
+    </item>
+</layer-list>

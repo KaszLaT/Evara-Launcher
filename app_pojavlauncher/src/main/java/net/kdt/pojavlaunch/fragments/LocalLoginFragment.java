@@ -165,7 +165,7 @@ public class LocalLoginFragment extends Fragment {
         boolean freeOk = len > 0 && !new File(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json").exists();
         if (mCounter != null) {
             mCounter.setText(len + " / 16");
-            mCounter.setTextColor(len > 16 ? 0xFFE8C989 : lenOk ? 0xFFD2D6DE : 0xFF5C6068);
+            mCounter.setTextColor(len > 16 ? 0xFFF0B35E : lenOk ? 0xFFCFC9BE : 0xFF726E66);
         }
         rule(mRuleLenDot, mRuleLen, lenOk);
         rule(mRuleCharsDot, mRuleChars, charsOk);
@@ -185,7 +185,7 @@ public class LocalLoginFragment extends Fragment {
         if (was == ok && dot.getTag() != null) return;
         dot.setTag(ok);
         dot.setBackgroundResource(ok ? R.drawable.ll_rule_dot_on : R.drawable.ll_rule_dot_off);
-        label.setTextColor(ok ? 0xFFF4F6F9 : 0xFF8A909C);
+        label.setTextColor(ok ? 0xFFF7F4EE : 0xFFA19C92);
         if (ok) net.kdt.pojavlaunch.Anime.pop(dot);
     }
 

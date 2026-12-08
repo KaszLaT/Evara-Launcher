@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ✦ Premium profile card — layered charcoal, GIF banner, ring icon, refined type -->
+<!-- ✦ EVARA instance card — warm graphite, dawn-gold accents, soft glass. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/card_profile_root"
     android:layout_width="match_parent"
@@ -29,7 +29,7 @@
         android:background="@drawable/bg_profile_card_scrim"
         android:visibility="gone" />
 
-    <!-- ✦ Premium MC-version badge, pinned top-right (Req-9) -->
+    <!-- MC-version badge, pinned top-right -->
     <TextView
         android:id="@+id/tv_version_badge"
         android:layout_width="wrap_content"
@@ -39,16 +39,16 @@
         android:layout_marginEnd="10dp"
         android:background="@drawable/bg_cs_version_badge"
         android:elevation="2dp"
-        android:minWidth="54dp"
-        android:maxWidth="82dp"
-        android:gravity="center"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="3dp"
-        android:textColor="#F0F0F2"
-        android:textSize="10sp"
         android:fontFamily="sans-serif-medium"
+        android:gravity="center"
         android:letterSpacing="0.06"
         android:maxLines="1"
+        android:maxWidth="82dp"
+        android:minWidth="54dp"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="3dp"
+        android:textColor="@color/evara_gold_pale"
+        android:textSize="10sp"
         android:visibility="gone" />
 
     <!-- Favorite state is independent from launch selection. -->
@@ -63,7 +63,7 @@
         android:contentDescription="Favorite profile"
         android:padding="7dp"
         android:src="@drawable/ic_csp_star_outline"
-        android:tint="#A9ABB4" />
+        android:tint="@color/evara_muted" />
 
     <!-- Main content -->
     <LinearLayout
@@ -76,22 +76,22 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingStart="12dp"
-            android:paddingEnd="136dp"
             android:paddingTop="13dp"
+            android:paddingEnd="136dp"
             android:paddingBottom="7dp">
 
-            <!-- Profile icon with luminous ring -->
+            <!-- Profile icon with luminous dawn ring -->
             <ImageView
                 android:id="@+id/img_profile_icon"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
                 android:layout_marginEnd="11dp"
+                android:background="@drawable/bg_profile_icon_rounded"
                 android:padding="4dp"
-                android:scaleType="fitCenter"
-                android:background="@drawable/bg_profile_icon_rounded" />
+                android:scaleType="fitCenter" />
 
             <!-- Profile text stack -->
             <LinearLayout
@@ -104,56 +104,56 @@
                     android:id="@+id/tv_profile_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#F4F4F8"
-                    android:textSize="15sp"
+                    android:ellipsize="end"
                     android:fontFamily="@font/minecraftia"
                     android:includeFontPadding="false"
                     android:letterSpacing="0.02"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:textColor="@color/evara_ivory"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tv_profile_version"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#9C9CA8"
-                    android:textSize="10sp"
-                    android:letterSpacing="0.02"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
+                    android:letterSpacing="0.02"
                     android:maxLines="1"
-                    android:layout_marginTop="2dp" />
+                    android:textColor="@color/evara_muted"
+                    android:textSize="10sp" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="3dp">
+                    android:layout_marginTop="3dp"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/tv_profile_mod_count"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/accent_primary"
-                        android:textSize="9.5sp"
-                        android:fontFamily="sans-serif-medium"
                         android:ellipsize="end"
-                        android:maxLines="1" />
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:textColor="@color/evara_gold"
+                        android:textSize="9.5sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="  •  "
-                        android:textColor="#4A4A54"
+                        android:textColor="@color/evara_muted_dim"
                         android:textSize="9.5sp" />
 
                     <TextView
                         android:id="@+id/tv_profile_ram"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#7C7C88"
-                        android:textSize="9.5sp"
                         android:ellipsize="end"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:textColor="@color/evara_muted_dim"
+                        android:textSize="9.5sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -162,15 +162,15 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="0.8dp"
-            android:background="#1FFFFFFF"
-            android:layout_marginHorizontal="12dp" />
+            android:layout_marginHorizontal="12dp"
+            android:background="@color/evara_line" />
 
         <!-- Action row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center"
+            android:orientation="horizontal"
             android:paddingHorizontal="10dp"
             android:paddingTop="8dp"
             android:paddingBottom="10dp">
@@ -182,17 +182,17 @@
                 android:layout_height="36dp"
                 android:layout_marginEnd="5dp"
                 android:background="@drawable/bg_browse_button"
-                android:stateListAnimator="@animator/card_press_anim"
                 android:clickable="true"
+                android:contentDescription="@string/shortcut_add_title"
                 android:focusable="true"
-                android:contentDescription="@string/shortcut_add_title">
+                android:stateListAnimator="@animator/card_press_anim">
 
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_shortcut_add"
-                    android:tint="@color/premium_cyan" />
+                    android:tint="@color/evara_gold" />
             </FrameLayout>
 
             <!-- Dedicated reorder handle. Only this view can start a drag. -->
@@ -211,7 +211,7 @@
                     android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_profile_drag_handle"
-                    android:tint="#B9BBC4" />
+                    android:tint="@color/evara_muted" />
             </FrameLayout>
 
             <!-- Browse Resources -->
@@ -219,28 +219,28 @@
                 android:id="@+id/btn_profile_browse"
                 android:layout_width="0dp"
                 android:layout_height="36dp"
-                android:layout_weight="1"
                 android:layout_marginEnd="5dp"
+                android:layout_weight="1"
                 android:background="@drawable/bg_browse_button"
-                android:stateListAnimator="@animator/card_press_anim"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:stateListAnimator="@animator/card_press_anim">
 
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_profile_download"
-                    android:tint="#D9DAE0" />
+                    android:tint="@color/evara_ivory_dim" />
             </FrameLayout>
 
-            <!-- Play — Phase 3 premium launch morph (wave + glow + particles) -->
+            <!-- Play — dawn-gold launch morph (wave + glow + particles) -->
             <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
                 android:id="@+id/btn_profile_play"
                 android:layout_width="0dp"
                 android:layout_height="36dp"
-                android:layout_weight="1.1"
                 android:layout_marginStart="5dp"
+                android:layout_weight="1.1"
                 android:contentDescription="@string/cs_world_play">
 
                 <ImageView
@@ -248,7 +248,7 @@
                     android:layout_height="17dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_play_arrow"
-                    android:tint="#0E0E11" />
+                    android:tint="@color/evara_on_gold" />
             </net.kdt.pojavlaunch.ui.PremiumPlayButtonView>
         </LinearLayout>
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ════════════════════════════════════════════════════════════════
-     CS LAUNCHER PLUS — first-launch thank-you popup (Phase 10 rebuild).
+     EVARA — first-launch thank-you popup (Phase 10 rebuild).
      Shown exactly once, between the runtime installer and the Home
      tutorial. The old 400dp card crammed a 700-character paragraph
      into 13sp — unreadable. Now: a wide two-pane sheet that fills the
@@ -15,7 +15,7 @@
     android:id="@+id/plus_welcome_dim"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#66000000"
+    android:background="#6607080B"
     android:clickable="true"
     android:focusable="true">
 
@@ -80,7 +80,7 @@
                         android:letterSpacing="0.03"
                         android:maxLines="1"
                         android:text="@string/plus_welcome_title"
-                        android:textColor="#F4F6F9"
+                        android:textColor="@color/evara_ivory"
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
@@ -92,10 +92,10 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="16dp"
+                            android:layout_width="11dp"
                             android:layout_height="11dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_flag_india" />
+                            android:src="@drawable/ic_evara_spark" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -104,7 +104,7 @@
                             android:includeFontPadding="false"
                             android:letterSpacing="0.12"
                             android:text="@string/plus_welcome_subtitle"
-                            android:textColor="#9AA0AC"
+                            android:textColor="@color/evara_muted"
                             android:textSize="9.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -120,7 +120,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:lineSpacingExtra="4dp"
                 android:text="@string/plus_welcome_hero"
-                android:textColor="#F4F6F9"
+                android:textColor="@color/evara_ivory"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -131,7 +131,7 @@
                 android:layout_marginTop="10dp"
                 android:lineSpacingExtra="4dp"
                 android:text="@string/plus_welcome_intro"
-                android:textColor="#C9CED8"
+                android:textColor="@color/evara_ivory_dim"
                 android:textSize="14sp" />
 
             <View
@@ -179,7 +179,7 @@
                     android:layout_weight="1"
                     android:letterSpacing="0.16"
                     android:text="@string/plus_welcome_kicker"
-                    android:textColor="#6B7180"
+                    android:textColor="@color/evara_muted_dim"
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
@@ -193,7 +193,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:text="@string/plus_welcome_cancel_symbol"
-                    android:textColor="#C7CBD4"
+                    android:textColor="@color/evara_ivory_dim"
                     android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -266,7 +266,7 @@
                 android:gravity="center"
                 android:letterSpacing="0.05"
                 android:text="@string/plus_welcome_continue"
-                android:textColor="#0E0E11"
+                android:textColor="@color/evara_obsidian"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -277,7 +277,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/plus_welcome_note"
-                android:textColor="#6E7580"
+                android:textColor="@color/evara_muted_dim"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>

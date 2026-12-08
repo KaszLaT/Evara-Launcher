@@ -433,7 +433,7 @@ public class ModVersionPickerFragment extends Fragment {
             TextView c = mFilterChips.get(i);
             boolean on = i == mChannelFilter;
             c.setBackgroundResource(on ? R.drawable.vp_chip_on : R.drawable.vp_chip_off);
-            c.setTextColor(on ? 0xFF141519 : 0xFFC9CED8);
+            c.setTextColor(on ? 0xFF0B0D12 : 0xFFCFC9BE);
         }
     }
 
@@ -641,7 +641,7 @@ public class ModVersionPickerFragment extends Fragment {
                 } else if (entry.compatible) {
                     holder.compatBadge.setVisibility(View.VISIBLE);
                     holder.compatBadge.setText("✓ Compatible");
-                    holder.compatBadge.setTextColor(0xFF9FD6AC); // muted success
+                    holder.compatBadge.setTextColor(0xFF6FD6A8); // muted success
                     holder.compatBadge.setBackgroundResource(R.drawable.vp_tag_ok);
                     holder.itemView.setAlpha(1f);
                 } else {
@@ -673,13 +673,13 @@ public class ModVersionPickerFragment extends Fragment {
                     case CHANNEL_LATEST:
                         holder.recBadge.setVisibility(View.VISIBLE);
                         holder.recBadge.setText(R.string.mp_channel_latest);
-                        holder.recBadge.setTextColor(0xFFE6E9EF);
+                        holder.recBadge.setTextColor(0xFFF7F4EE);
                         holder.recBadge.setBackgroundResource(R.drawable.vp_tag_recommended);
                         break;
                     case CHANNEL_STABLE:
                         holder.recBadge.setVisibility(View.VISIBLE);
                         holder.recBadge.setText(R.string.mp_channel_stable);
-                        holder.recBadge.setTextColor(0xFFD2D6DE);
+                        holder.recBadge.setTextColor(0xFFCFC9BE);
                         holder.recBadge.setBackgroundResource(R.drawable.vp_tag_channel);
                         break;
                     case CHANNEL_BETA:
@@ -717,7 +717,7 @@ public class ModVersionPickerFragment extends Fragment {
             if (holder.node != null) holder.node.setBackgroundResource(hot ? R.drawable.vp_node_hot : R.drawable.vp_node);
             if (holder.card != null) holder.card.setBackgroundResource(hot ? R.drawable.vp_row_card_hot : R.drawable.vp_row_card);
             if (holder.recBadge.getVisibility() == View.VISIBLE && hot) {
-                holder.recBadge.setTextColor(0xFF141519); // dark label on the light "hot" tag
+                holder.recBadge.setTextColor(0xFF0B0D12); // dark label on the light "hot" tag
             }
             View click = holder.card != null ? holder.card : holder.itemView;
             click.setOnClickListener(v -> openInstallScreen(entry));

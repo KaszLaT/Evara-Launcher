@@ -2,11 +2,11 @@
 <!-- MP BROWSE HEADER — deep glass bar with platinum hairline -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape android:shape="rectangle"><solid android:color="#2AFFFFFF" /></shape>
+        <shape android:shape="rectangle"><solid android:color="#2AF7F4EE" /></shape>
     </item>
     <item android:bottom="1dp">
         <shape android:shape="rectangle">
-            <gradient android:angle="90" android:startColor="#15161C" android:endColor="#0E0F13" />
+            <gradient android:angle="90" android:startColor="@color/evara_ink" android:endColor="@color/evara_obsidian" />
         </shape>
     </item>
 </layer-list>

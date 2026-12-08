@@ -9,7 +9,7 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="3dp" />
-            <solid android:color="#232329" />
+            <solid android:color="@color/evara_surface" />
             <stroke android:width="0.5dp" android:color="#1F2C2C33" />
         </shape>
     </item>
@@ -19,7 +19,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="3dp" />
-                <solid android:color="#35353D" />
+                <solid android:color="@color/evara_surface_high" />
             </shape>
         </clip>
     </item>
@@ -35,8 +35,8 @@
                         <corners android:radius="3dp" />
                         <gradient
                             android:angle="0"
-                            android:startColor="#33D0D0D0"
-                            android:centerColor="#59FFFFFF"
+                            android:startColor="#33F0B35E"
+                            android:centerColor="#59F7F4EE"
                             android:endColor="#80F2F2F5" />
                     </shape>
                 </item>
@@ -47,8 +47,8 @@
                         <corners android:radius="2.5dp" />
                         <gradient
                             android:angle="0"
-                            android:startColor="#A9ABB4"
-                            android:centerColor="#DBDCE1"
+                            android:startColor="@color/evara_muted"
+                            android:centerColor="@color/evara_ivory_dim"
                             android:endColor="#F5F5F7" />
                     </shape>
                 </item>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Primary CTA: premium light gradient + ripple (dark text) (Deploy VPS) -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#66FFFFFF">
+    android:color="#66F7F4EE">
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="0"
-                android:startColor="#F0F0F3"
-                android:endColor="#C3C4CB" />
+                android:startColor="@color/evara_gold_soft"
+                android:endColor="@color/evara_gold_deep" />
             <corners android:radius="14dp" />
         </shape>
     </item>

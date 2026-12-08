@@ -28,7 +28,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="←  BACK"
-            android:textColor="#E6E9EF"
+            android:textColor="@color/evara_ivory"
             android:textSize="10.5sp" />
 
         <FrameLayout
@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="ely.by  ·  account &amp; skins"
-                android:textColor="#F4F6F9"
+                android:textColor="@color/evara_ivory"
                 android:textSize="13sp" />
 
             <TextView
@@ -65,7 +65,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:text="https://ely.by"
-                android:textColor="#5C6068"
+                android:textColor="@color/evara_muted_dim"
                 android:textSize="9.5sp" />
         </LinearLayout>
 
@@ -79,7 +79,7 @@
             android:letterSpacing="0.06"
             android:paddingHorizontal="12dp"
             android:text="↻  RELOAD"
-            android:textColor="#E6E9EF"
+            android:textColor="@color/evara_ivory"
             android:textSize="10.5sp" />
     </LinearLayout>
 

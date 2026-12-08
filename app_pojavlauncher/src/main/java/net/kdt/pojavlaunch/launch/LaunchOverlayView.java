@@ -118,7 +118,7 @@ public final class LaunchOverlayView extends View {
         mScrimPaint.setColor(SCRIM_COLOR);
         mScrimPaint.setStyle(Paint.Style.FILL);
         mCardPaint.setStyle(Paint.Style.FILL);
-        mCardPaint.setColor(0xFF1C1C1C);
+        mCardPaint.setColor(0xFF11141A);
         mCardBorderPaint.setStyle(Paint.Style.STROKE);
         mCardBorderPaint.setStrokeWidth(dp(1.2f));
         mCardBorderPaint.setColor(0x5534343A);
@@ -339,7 +339,7 @@ public final class LaunchOverlayView extends View {
         super.onSizeChanged(w, h, oldw, oldh);
         float beamWidth = Math.min(w - dp(64), dp(260));
         mBeamGradient = new LinearGradient(0, 0, beamWidth, 0,
-                new int[]{0x00FFFFFF, 0x88FFFFFF, 0xFFD0D0D0, 0xFFFFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFFFFF, 0x88FFFFFF, 0xFFCFC9BE, 0xFFFFFFFF, 0x00FFFFFF},
                 new float[]{0f, 0.30f, 0.52f, 0.72f, 1f}, Shader.TileMode.CLAMP);
         mBeamPaint.setShader(mBeamGradient);
         mGlowGradient = new RadialGradient(0, 0, dp(110),

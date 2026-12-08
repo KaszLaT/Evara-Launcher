@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evara monogram: a dawn-lit E with a coral spark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <path
+        android:pathData="M21,17 L21,47 M21,17 L43,17 M23,32 L39,32 M21,47 L43,47"
+        android:strokeColor="@color/evara_gold"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#0007080B" />
+
+    <path
+        android:fillColor="@color/evara_coral"
+        android:pathData="M47.5,14.5 A3.5,3.5 0 1,0 47.51,14.5 Z" />
+</vector>

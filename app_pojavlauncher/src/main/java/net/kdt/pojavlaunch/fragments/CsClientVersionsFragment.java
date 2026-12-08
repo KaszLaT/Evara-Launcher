@@ -19,7 +19,7 @@ import net.kdt.pojavlaunch.csclient.CsClientSelection;
 import java.util.List;
 
 /**
- * CS Client — version picker (Aurora design, CS Launcher Plus V1.0).
+ * Evara Client — version picker (Aurora design, Evara V1.0).
  *
  * <p>Hero brand card + version cards that cascade in with the shared
  * {@code aur_cascade} layout animation; each card uses the new
@@ -76,7 +76,7 @@ public class CsClientVersionsFragment extends Fragment {
                     if (!isAdded()) return;
                     load.setVisibility(View.GONE);
                     Toast.makeText(requireContext(),
-                            "Could not load bundled CS Client versions", Toast.LENGTH_LONG).show();
+                            "Could not load bundled Evara Client versions", Toast.LENGTH_LONG).show();
                 });
             }
         });
@@ -98,7 +98,7 @@ public class CsClientVersionsFragment extends Fragment {
         TextView badge = new TextView(requireContext());
         badge.setBackgroundResource(R.drawable.csc_medallion);
         badge.setGravity(android.view.Gravity.CENTER);
-        badge.setTextColor(0xFFE6E9EF);
+        badge.setTextColor(0xFFF7F4EE);
         badge.setTextSize(15f);
         badge.setTypeface(null, 1);
         badge.setIncludeFontPadding(false);
@@ -115,9 +115,9 @@ public class CsClientVersionsFragment extends Fragment {
         text.setOrientation(LinearLayout.VERTICAL);
         text.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
 
-        TextView tag = t("MINECRAFT  •  FABRIC  •  VERIFIED", 7, 0xFF9AA0AC, true);
-        TextView title = t("Minecraft " + mc, 17, 0xFFF4F6F9, true);
-        TextView sub = t("CS Client " + e.build + " • bundled & verified", 9, 0xFF8A909C, false);
+        TextView tag = t("MINECRAFT  •  FABRIC  •  VERIFIED", 7, 0xFFA19C92, true);
+        TextView title = t("Minecraft " + mc, 17, 0xFFF7F4EE, true);
+        TextView sub = t("Evara Client " + e.build + " • bundled & verified", 9, 0xFFA19C92, false);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
         subLp.topMargin = dp(2);
         text.addView(tag);

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3322C9CB">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33F0B35E">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="0" android:startColor="#FFFFFF" android:endColor="#E8E8E8" />
+            <gradient android:angle="0" android:startColor="@color/evara_gold_soft" android:endColor="@color/evara_gold_deep" />
             <corners android:radius="18dp" />
         </shape>
     </item>

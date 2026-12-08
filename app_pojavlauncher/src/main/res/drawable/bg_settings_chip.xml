@@ -4,11 +4,11 @@
     android:color="#2662D99B">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#151B23" />
+            <solid android:color="@color/evara_surface" />
             <corners android:radius="999dp" />
             <stroke
                 android:width="1dp"
-                android:color="#333E4E" />
+                android:color="@color/evara_line_strong" />
         </shape>
     </item>
 </ripple>

@@ -326,7 +326,7 @@ public class SkinManagerFragment extends Fragment {
             status.setText(active ? "ACTIVE" : filled ? "SAVED" : "EMPTY");
             status.setBackgroundResource(active ? R.drawable.bg_skinv2_pill_on
                     : R.drawable.bg_skinv2_pill);
-            status.setTextColor(active ? 0xFF14151A : 0xFF9AA0AE);
+            status.setTextColor(active ? 0xFF0B0D12 : 0xFFA19C92);
 
             TextView check = card.findViewById(R.id.skin_slot_check);
             if (check != null) {
@@ -352,7 +352,7 @@ public class SkinManagerFragment extends Fragment {
             action.setText(!filled ? "ADD" : active ? "ACTIVE" : "USE");
             action.setBackgroundResource(!filled || active
                     ? R.drawable.bg_skinv2_action_ghost : R.drawable.bg_skinv2_action);
-            action.setTextColor(!filled || active ? 0xFFC9CDD8 : 0xFF14151A);
+            action.setTextColor(!filled || active ? 0xFFCFC9BE : 0xFF0B0D12);
 
             card.setOnClickListener(v -> selectSkinSlot(slotIndex));
             action.setOnClickListener(v -> {
@@ -732,7 +732,7 @@ public class SkinManagerFragment extends Fragment {
         if (view == null) return;
         view.setText(text);
         view.setBackgroundResource(active ? R.drawable.bg_skin_status_chip_active : R.drawable.bg_skin_status_chip_inactive);
-        view.setTextColor(active ? 0xFF14151A : 0xFF9AA0AE);
+        view.setTextColor(active ? 0xFF0B0D12 : 0xFFA19C92);
     }
 
     /** Pixel-alpha based Steve/Alex detection (64x64 vs legacy 64x32 safe). */
@@ -974,7 +974,7 @@ public class SkinManagerFragment extends Fragment {
         mFlatShown = flat;
         if (toggleChip && mFlatToggle != null) {
             mFlatToggle.setText(flat ? "3D" : "2D");
-            mFlatToggle.setTextColor(flat ? 0xFF82F3F4 : 0xFFC9CDD8);
+            mFlatToggle.setTextColor(flat ? 0xFF82F3F4 : 0xFFCFC9BE);
         }
         if (mTvPreviewHint != null) {
             mTvPreviewHint.setText(flat

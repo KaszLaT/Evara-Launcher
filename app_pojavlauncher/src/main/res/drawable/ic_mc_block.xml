@@ -17,7 +17,7 @@
 
     <!-- Green grass top (Refined green) -->
     <path
-        android:fillColor="#4CAF50"
+        android:fillColor="@color/evara_success"
         android:pathData="M4,6h20v7h-20z" />
 
     <!-- Right side face (lighter) -->

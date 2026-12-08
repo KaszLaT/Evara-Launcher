@@ -3,7 +3,7 @@
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
             <corners android:radius="16dp" />
-            <solid android:color="#374151" />
+            <solid android:color="@color/evara_surface_high" />
         </shape>
     </item>
     <item android:state_pressed="true">
@@ -11,8 +11,8 @@
             <corners android:radius="16dp" />
             <gradient
                 android:angle="135"
-                android:startColor="#E2E8F0"
-                android:endColor="#94A3B8" />
+                android:startColor="@color/evara_gold_soft"
+                android:endColor="@color/evara_gold_deep" />
         </shape>
     </item>
     <item>
@@ -20,8 +20,8 @@
             <corners android:radius="16dp" />
             <gradient
                 android:angle="135"
-                android:startColor="#FFFFFF"
-                android:endColor="#CBD5E1" />
+                android:startColor="@color/evara_gold_soft"
+                android:endColor="@color/evara_gold_deep" />
         </shape>
     </item>
 </selector>

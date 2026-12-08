@@ -10,7 +10,7 @@
     <item android:id="@android:id/progress">
         <clip>
             <shape>
-                <gradient android:startColor="#9C7BD8" android:endColor="#7A5BC0"
+                <gradient android:startColor="#F0B35E" android:endColor="#7A5BC0"
                     android:angle="0" />
                 <corners android:radius="3dp" />
             </shape>

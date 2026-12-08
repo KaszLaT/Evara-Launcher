@@ -26,7 +26,7 @@
     <!-- DISABLED STATE -->
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
-            <solid android:color="#2A2A2A"/>
+            <solid android:color="@color/evara_line"/>
             <corners android:radius="12dp"/>
         </shape>
     </item>

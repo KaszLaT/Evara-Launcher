@@ -234,7 +234,7 @@ public class CursorCustomizationFragment extends Fragment {
 
         // Color circle preset click listeners
         imgGreen.setOnClickListener(v -> selectGlowColor(0xFFA6FF3D, imgGreen));
-        imgCyan.setOnClickListener(v -> selectGlowColor(0xFFD0D0D0, imgCyan));
+        imgCyan.setOnClickListener(v -> selectGlowColor(0xFFCFC9BE, imgCyan));
         imgPurple.setOnClickListener(v -> selectGlowColor(0xFF22C9CB, imgPurple));
         imgRed.setOnClickListener(v -> selectGlowColor(0xFFFF3D00, imgRed));
         imgYellow.setOnClickListener(v -> selectGlowColor(0xFFFFEA00, imgYellow));
@@ -375,7 +375,7 @@ public class CursorCustomizationFragment extends Fragment {
 
     private void initColorSelection(int color, ImageView... views) {
         ImageView selectView = views[0]; // Default green
-        if (color == 0xFFD0D0D0) selectView = views[1];
+        if (color == 0xFFCFC9BE) selectView = views[1];
         else if (color == 0xFF22C9CB) selectView = views[2];
         else if (color == 0xFFFF3D00) selectView = views[3];
         else if (color == 0xFFFFEA00) selectView = views[4];
@@ -860,7 +860,7 @@ public class CursorCustomizationFragment extends Fragment {
 
         CursorPack(String id, String name, String category, int resId,
                    Integer tint, boolean isClassic, boolean isGamepad, boolean centerHotspot) {
-            this.id = id; this.name = name; this.creator = "CS Studio"; this.category = category;
+            this.id = id; this.name = name; this.creator = "Evara Studio"; this.category = category;
             this.resId = resId; this.tint = tint;
             this.isClassic = isClassic; this.isGamepad = isGamepad; this.centerHotspot = centerHotspot;
         }
@@ -1041,7 +1041,7 @@ public class CursorCustomizationFragment extends Fragment {
             TextView cat = new TextView(requireContext());
             cat.setText(p.category);
             cat.setTextSize(8.5f);
-            cat.setTextColor(0xFF666B7E);
+            cat.setTextColor(0xFF726E66);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             cp.topMargin = (int) (d * 1);
@@ -1052,7 +1052,7 @@ public class CursorCustomizationFragment extends Fragment {
 
             ImageView heart = new ImageView(requireContext());
             heart.setImageResource(fav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-            heart.setColorFilter(fav ? 0xFFFF2D55 : 0xFF666B7E);
+            heart.setColorFilter(fav ? 0xFFE8756F : 0xFF726E66);
             android.widget.FrameLayout.LayoutParams hp = new android.widget.FrameLayout.LayoutParams(
                     (int) (d * 14), (int) (d * 14), Gravity.TOP | Gravity.END);
             hp.topMargin = (int) (d * 6);
@@ -1189,7 +1189,7 @@ public class CursorCustomizationFragment extends Fragment {
                 View heart = card.findViewWithTag("fav_" + mCurrentPack.id);
                 if (heart instanceof ImageView) {
                     ((ImageView) heart).setImageResource(nowFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-                    ((ImageView) heart).setColorFilter(nowFav ? 0xFFFF2D55 : 0xFF666B7E);
+                    ((ImageView) heart).setColorFilter(nowFav ? 0xFFE8756F : 0xFF726E66);
                 }
                 break;
             }
@@ -1207,7 +1207,7 @@ public class CursorCustomizationFragment extends Fragment {
         if (mFavButton == null || mCurrentPack == null || mFavPrefs == null) return;
         boolean fav = mFavPrefs.getBoolean(mCurrentPack.id, false);
         mFavButton.setImageResource(fav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-        mFavButton.setColorFilter(fav ? 0xFFFF2D55 : 0xFFA8ACBF);
+        mFavButton.setColorFilter(fav ? 0xFFE8756F : 0xFFA19C92);
     }
 
     /** Pulse preview loop whose speed follows the Tuning slider. */

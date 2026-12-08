@@ -2,6 +2,6 @@
 <!-- Seamless sweep-gradient ring (cyan -> violet -> cyan) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="ring"
     android:useLevel="false" android:innerRadiusRatio="2.35" android:thicknessRatio="55">
-    <gradient android:type="sweep" android:startColor="#E63DC2FF"
-        android:centerColor="#E67C5CFF" android:endColor="#E63DC2FF"/>
+    <gradient android:type="sweep" android:startColor="#E6E8756F"
+        android:centerColor="#E6F0B35E" android:endColor="#E6E8756F"/>
 </shape>

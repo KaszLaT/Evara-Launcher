@@ -64,7 +64,7 @@ public final class SchedulingPolicy {
     private SchedulingPolicy(Context ctx, PerformancePolicy policy) {
         this.appContext = ctx.getApplicationContext();
         this.policy = policy;
-        this.thread = new HandlerThread("CS-PerfEngine", Process.THREAD_PRIORITY_BACKGROUND);
+        this.thread = new HandlerThread("Evara-PerfEngine", Process.THREAD_PRIORITY_BACKGROUND);
         this.thread.start();
         this.handler = new Handler(thread.getLooper());
     }

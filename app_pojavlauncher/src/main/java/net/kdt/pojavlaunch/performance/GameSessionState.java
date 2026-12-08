@@ -149,7 +149,7 @@ public final class GameSessionState {
 
     private static synchronized Handler background() {
         if (sBackground == null) {
-            HandlerThread t = new HandlerThread("CS-SessionState", Process.THREAD_PRIORITY_BACKGROUND);
+            HandlerThread t = new HandlerThread("Evara-SessionState", Process.THREAD_PRIORITY_BACKGROUND);
             t.start();
             sBackground = new Handler(t.getLooper());
         }

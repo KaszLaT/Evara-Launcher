@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    EVARA — "First Light" design tokens
+    ─────────────────────────────────────────────────────────────────────
+    Obsidian ground, warm ivory type, dawn-gold accent, coral secondary.
+    These are the only brand colours new/rewritten UI should reference.
+    Legacy CS tokens are remapped to these values in colors.xml.
+-->
+<resources>
+
+    <!-- Ground -->
+    <color name="evara_obsidian">#07080B</color>
+    <color name="evara_ink">#0B0D12</color>
+    <color name="evara_surface">#11141A</color>
+    <color name="evara_surface_high">#181C24</color>
+    <color name="evara_surface_higher">#20252F</color>
+
+    <!-- Hairlines -->
+    <color name="evara_line">#22FFFFFF</color>
+    <color name="evara_line_strong">#38FFFFFF</color>
+    <color name="evara_line_gold">#4DF0B35E</color>
+
+    <!-- Type -->
+    <color name="evara_ivory">#F7F4EE</color>
+    <color name="evara_ivory_dim">#CFC9BE</color>
+    <color name="evara_muted">#A19C92</color>
+    <color name="evara_muted_dim">#726E66</color>
+
+    <!-- Accent -->
+    <color name="evara_gold">#F0B35E</color>
+    <color name="evara_gold_soft">#F6C177</color>
+    <color name="evara_gold_pale">#FFD9A0</color>
+    <color name="evara_gold_deep">#C98A3C</color>
+    <color name="evara_gold_fill">#1FF0B35E</color>
+    <color name="evara_coral">#E8756F</color>
+    <color name="evara_coral_fill">#1FE8756F</color>
+    <color name="evara_on_gold">#1A1206</color>
+
+    <!-- Semantic -->
+    <color name="evara_success">#6FD6A8</color>
+    <color name="evara_danger">#F26D6D</color>
+    <color name="evara_warning">#F0B35E</color>
+
+    <!-- Glass fills -->
+    <color name="evara_glass_top">#F0161A21</color>
+    <color name="evara_glass_bottom">#F00B0D12</color>
+    <color name="evara_glass_stroke">#2EFFFFFF</color>
+    <color name="evara_scrim">#F007080B</color>
+
+</resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33000000">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3307080B">
     <item><shape>
-        <solid android:color="#D7D9E0" />
+        <solid android:color="@color/evara_ivory_dim" />
         <corners android:radius="11dp" />
     </shape></item>
 </ripple>

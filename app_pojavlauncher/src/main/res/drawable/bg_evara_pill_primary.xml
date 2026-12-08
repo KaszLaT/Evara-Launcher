@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evara primary action: dawn-gold gradient capsule. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:startColor="@color/evara_gold_soft"
+                android:centerColor="@color/evara_gold"
+                android:endColor="@color/evara_gold_deep" />
+            <corners android:radius="999dp" />
+            <stroke android:width="1dp" android:color="#4DF7F4EE" />
+        </shape>
+    </item>
+</layer-list>

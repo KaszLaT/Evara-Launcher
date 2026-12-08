@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22F7F4EE">
     <item><shape>
-        <gradient android:angle="270" android:startColor="#2A2D36" android:endColor="#191C23" />
-        <stroke android:width="2dp" android:color="#D7D9E0" />
+        <gradient android:angle="270" android:startColor="@color/evara_line" android:endColor="@color/evara_surface" />
+        <stroke android:width="2dp" android:color="@color/evara_ivory_dim" />
         <corners android:radius="16dp" />
     </shape></item>
 </ripple>

@@ -294,8 +294,8 @@ public final class ResourceBrowserDialog extends DialogFragment {
         boolean packs = mType == TYPE_PACKS;
         mTabPacks.setBackgroundResource(packs ? R.drawable.bg_cs_tab_pill_active : R.drawable.bg_cs_tab_pill_idle);
         mTabShaders.setBackgroundResource(packs ? R.drawable.bg_cs_tab_pill_idle : R.drawable.bg_cs_tab_pill_active);
-        mTabPacks.setTextColor(packs ? 0xFF151518 : 0xFFD0D0D0);
-        mTabShaders.setTextColor(packs ? 0xFFD0D0D0 : 0xFF151518);
+        mTabPacks.setTextColor(packs ? 0xFF1A1206 : 0xFFCFC9BE);
+        mTabShaders.setTextColor(packs ? 0xFFCFC9BE : 0xFF1A1206);
     }
 
     // ───────────────────────── Modrinth catalogue ─────────────────────────
@@ -496,7 +496,7 @@ public final class ResourceBrowserDialog extends DialogFragment {
                     h.install.setEnabled(false);
                     h.install.setText(e.progress > 0 ? e.progress + "%" : "…");
                     h.install.setBackgroundResource(R.drawable.bg_cs_tab_pill_idle);
-                    h.install.setTextColor(0xFFD0D0D0);
+                    h.install.setTextColor(0xFFCFC9BE);
                     break;
                 case ST_INSTALLED:
                     h.install.setEnabled(false);
@@ -508,13 +508,13 @@ public final class ResourceBrowserDialog extends DialogFragment {
                     h.install.setEnabled(true);
                     h.install.setText("RETRY");
                     h.install.setBackgroundResource(R.drawable.bg_cs_tab_pill_active);
-                    h.install.setTextColor(0xFF151518);
+                    h.install.setTextColor(0xFF1A1206);
                     break;
                 default:
                     h.install.setEnabled(true);
                     h.install.setText("INSTALL");
                     h.install.setBackgroundResource(R.drawable.bg_cs_tab_pill_active);
-                    h.install.setTextColor(0xFF151518);
+                    h.install.setTextColor(0xFF1A1206);
             }
         }
 

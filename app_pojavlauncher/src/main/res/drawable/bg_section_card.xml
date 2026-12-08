@@ -3,8 +3,8 @@
     android:shape="rectangle">
     <corners android:radius="14dp"/>
     <gradient
-        android:startColor="#121212"
-        android:endColor="#0D0D0D"
+        android:startColor="@color/evara_obsidian"
+        android:endColor="@color/evara_obsidian"
         android:angle="135"/>
-    <stroke android:width="1dp" android:color="#1F1F1F"/>
+    <stroke android:width="1dp" android:color="@color/evara_surface"/>
 </shape>

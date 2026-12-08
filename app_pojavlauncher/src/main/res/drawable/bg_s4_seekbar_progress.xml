@@ -3,7 +3,7 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="999dp" />
-            <solid android:color="#1A2230" />
+            <solid android:color="@color/evara_surface" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
@@ -12,8 +12,8 @@
                 <corners android:radius="999dp" />
                 <gradient
                     android:angle="0"
-                    android:startColor="#62D99B"
-                    android:endColor="#3FBF80" />
+                    android:startColor="@color/evara_gold"
+                    android:endColor="#6FD6A8" />
             </shape>
         </clip>
     </item>

@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 import net.kdt.pojavlaunch.R;
 
 /**
- * CS Launcher Plus — Futuristic Cyber Reactor Client Installation & Download Visualizer.
+ * Evara — Futuristic Cyber Reactor Client Installation & Download Visualizer.
  * Features rotating holographic gyroscope rings, orbital particle trackers, live telemetry HUD,
  * and multi-stage atomic progress rail.
  */
@@ -35,7 +35,7 @@ public final class CsClientInstallView extends View {
     private boolean mIsDone = false;
     private boolean mIsFailed = false;
 
-    private final String[] STAGES = {"LOADER", "RUNTIME", "CS CORE", "MODULES", "OPTIMIZE"};
+    private final String[] STAGES = {"LOADER", "RUNTIME", "EVARA CORE", "MODULES", "OPTIMIZE"};
 
     // Orbital particles
     private static final int PARTICLE_COUNT = 8;
@@ -114,7 +114,7 @@ public final class CsClientInstallView extends View {
 
     private String stageFor(int pct) {
         if (pct < 20) return "RESOLVING FABRIC & LWJGL3";
-        if (pct < 45) return "DEPLOYING CS CLIENT CORE";
+        if (pct < 45) return "DEPLOYING EVARA CLIENT CORE";
         if (pct < 70) return "INJECTING GRAPHICS SHADERS";
         if (pct < 90) return "CONFIGURING OPTIMIZATION PATCHES";
         return "FINALIZING ATOMIC PROFILE";
@@ -202,7 +202,7 @@ public final class CsClientInstallView extends View {
         mRingRect.set(cx - midRadius, cy - midRadius, cx + midRadius, cy + midRadius);
         mRingPaint.setStrokeWidth(dp(2.5f));
         mRingPaint.setShader(new SweepGradient(cx, cy,
-                new int[]{0x005BD097, 0xFF38BDF8, 0xFF818CF8, 0x005BD097},
+                new int[]{0x005BD097, 0xFFF0B35E, 0xFFE8756F, 0x005BD097},
                 new float[]{0f, 0.45f, 0.85f, 1f}));
 
         canvas.save();
@@ -223,8 +223,8 @@ public final class CsClientInstallView extends View {
 
         // Active Progress Sweep
         float sweep = 360f * (mShownProgress / 100f);
-        int primaryColor = mIsDone ? 0xFF5BD097 : (mIsFailed ? 0xFFFF5A5A : 0xFFE2E8F0);
-        int secondaryColor = mIsDone ? 0xFF38BDF8 : (mIsFailed ? 0xFFB91C1C : 0xFF94A3B8);
+        int primaryColor = mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFF7F4EE);
+        int secondaryColor = mIsDone ? 0xFFF0B35E : (mIsFailed ? 0xFFF26D6D : 0xFFA19C92);
 
         mRingPaint.setStrokeWidth(dp(5.5f));
         mRingPaint.setColor(primaryColor);
@@ -246,7 +246,7 @@ public final class CsClientInstallView extends View {
             float py = cy + (float) Math.sin(pAngle) * pRad;
 
             mGlowPaint.setStyle(Paint.Style.FILL);
-            mGlowPaint.setColor(i % 2 == 0 ? 0xFF38BDF8 : 0xFF5BD097);
+            mGlowPaint.setColor(i % 2 == 0 ? 0xFFF0B35E : 0xFF6FD6A8);
             mGlowPaint.setAlpha((int) (120 + 100 * Math.sin(pAngle + mPhase)));
             canvas.drawCircle(px, py, dp(2f), mGlowPaint);
         }
@@ -279,12 +279,12 @@ public final class CsClientInstallView extends View {
         float textTop = cy + baseRadius + dp(38);
 
         // Main Title Header
-        drawCenteredText(canvas, "CS CLIENT CORE", cx, textTop, dp(20), 0xFFFFFFFF, true);
+        drawCenteredText(canvas, "EVARA CLIENT CORE", cx, textTop, dp(20), 0xFFFFFFFF, true);
 
         // Status Badge Pill
         float badgeY = textTop + dp(22);
         String badgeText = mIsDone ? "READY • VERIFIED" : (mIsFailed ? "ERROR • STOPPED" : mStatus);
-        int badgeColor = mIsDone ? 0xFF5BD097 : (mIsFailed ? 0xFFFF5A5A : 0xFF38BDF8);
+        int badgeColor = mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFF0B35E);
 
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(0x18FFFFFF);
@@ -312,7 +312,7 @@ public final class CsClientInstallView extends View {
         // Percentage Readout (Top Right of Rail)
         String pctStr = Math.round(mShownProgress) + "%";
         drawText(canvas, pctStr, right, railY - dp(8), dp(13), 0xFFFFFFFF, true, Paint.Align.RIGHT);
-        drawText(canvas, "STAGE SYNCHRONIZATION", left, railY - dp(8), dp(9), 0xFF6B7280, true, Paint.Align.LEFT);
+        drawText(canvas, "STAGE SYNCHRONIZATION", left, railY - dp(8), dp(9), 0xFF726E66, true, Paint.Align.LEFT);
 
         // Track Background
         mCardPaint.setStyle(Paint.Style.FILL);
@@ -323,9 +323,9 @@ public final class CsClientInstallView extends View {
         // Active Filled Beam
         float fillRight = left + (right - left) * (mShownProgress / 100f);
         if (fillRight > left) {
-            mCardPaint.setColor(mIsDone ? 0xFF5BD097 : (mIsFailed ? 0xFFFF5A5A : 0xFF38BDF8));
+            mCardPaint.setColor(mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFF0B35E));
             mCardPaint.setShader(new LinearGradient(left, 0, Math.max(left + 1, fillRight), 0,
-                    new int[]{0xFF38BDF8, 0xFF5BD097, 0xFFE2E8F0},
+                    new int[]{0xFFF0B35E, 0xFF6FD6A8, 0xFFF7F4EE},
                     new float[]{0f, 0.75f, 1f}, Shader.TileMode.CLAMP));
             mCardRect.set(left, railY, fillRight, railY + railH);
             canvas.drawRoundRect(mCardRect, dp(3.5f), dp(3.5f), mCardPaint);
@@ -354,7 +354,7 @@ public final class CsClientInstallView extends View {
 
             // Dot
             mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(isCurrent ? 0xFFFFFFFF : (isReached ? 0xFF5BD097 : 0xFF2A2E3D));
+            mPaint.setColor(isCurrent ? 0xFFFFFFFF : (isReached ? 0xFF6FD6A8 : 0xFF20252F));
             canvas.drawCircle(nodeX, railY + railH / 2f, dp(isCurrent ? 4f : 2.5f), mPaint);
 
             if (isCurrent) {
@@ -366,7 +366,7 @@ public final class CsClientInstallView extends View {
 
             // Stage Label
             drawText(canvas, STAGES[i], nodeX, railY + dp(22), dp(8f),
-                    isCurrent ? 0xFFFFFFFF : (isReached ? 0xFFB4BAD0 : 0xFF535868), true, Paint.Align.CENTER);
+                    isCurrent ? 0xFFFFFFFF : (isReached ? 0xFFCFC9BE : 0xFF726E66), true, Paint.Align.CENTER);
         }
 
         // Bottom Footer Guarantee

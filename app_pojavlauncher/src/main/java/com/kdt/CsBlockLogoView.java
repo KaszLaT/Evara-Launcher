@@ -21,20 +21,22 @@ import android.view.animation.LinearInterpolator;
 import androidx.annotation.Nullable;
 
 /**
- * The "CS" mark of the animated launch console.
+ * The Evara mark of the animated launch console — a dawn-lit E with a coral
+ * spark.
  *
- * <p>The letters are real vector geometry — a swept arc for the C and a double-arc spine for the
- * S — stroked with rounded caps. Nothing here depends on a font, which is what broke the previous
- * ASCII-art version: its box-drawing characters were missing from Android's monospace font, fell
- * back to a proportional one and sheared the logo apart.
+ * <p>The letter is real vector geometry (a single contour that draws the top
+ * arm, middle arm and spine in one continuous stroke), so nothing depends on a
+ * font. The spark is a four-point star that blooms in after the E lands.
  *
  * <p>Animation timeline, replayed by {@link #startReveal()}:
  * <ol>
- *   <li><b>Draw-on</b> — each letter is stroked into existence along its own path, C first, S a
- *       beat later, with a bright tip travelling ahead of the ink.</li>
- *   <li><b>Bloom</b> — when a letter lands it flashes a soft halo that settles into a steady glow.</li>
- *   <li><b>Idle</b> — a diagonal light band keeps sweeping across the mark, the glow breathes, and
- *       the whole logo floats by a hair, so the console never looks frozen while the game loads.</li>
+ *   <li><b>Draw-on</b> — the E is stroked into existence with a bright tip
+ *       travelling ahead of the ink.</li>
+ *   <li><b>Bloom</b> — the E flashes a soft gold halo; the coral spark pops in
+ *       a beat later.</li>
+ *   <li><b>Idle</b> — a warm diagonal light band keeps sweeping across the
+ *       mark, the glow breathes, and the whole logo floats by a hair, so the
+ *       console never looks frozen while the game loads.</li>
  * </ol>
  */
 public final class CsBlockLogoView extends View {
@@ -42,24 +44,30 @@ public final class CsBlockLogoView extends View {
     /** Canonical design space; everything is authored here and scaled to the view. */
     private static final float DESIGN_W = 260f;
     private static final float DESIGN_H = 120f;
-    private static final float STROKE = 15f;
+    private static final float STROKE = 14f;
 
-    private static final long DRAW_C_MS = 620L;
-    private static final long DRAW_S_MS = 700L;
-    private static final long S_DELAY_MS = 240L;
+    private static final long DRAW_MARK_MS = 780L;
+    private static final long SPARK_DELAY_MS = 360L;
+    private static final long SPARK_MS = 320L;
     private static final long BLOOM_MS = 420L;
     private static final long IDLE_PERIOD_MS = 3200L;
 
-    private final Path mPathC = new Path();
-    private final Path mPathS = new Path();
-    private final Path mScaledC = new Path();
-    private final Path mScaledS = new Path();
+    /** Spark centre in design coordinates, used for its scale-in. */
+    private static final float SPARK_CX = 192f;
+    private static final float SPARK_CY = 32f;
+
+    private final Path mPathMark = new Path();
+    private final Path mPathSpark = new Path();
+    private final Path mScaledMark = new Path();
+    private final Path mScaledSpark = new Path();
 
     private final Paint mInkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mShinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mTipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mSparkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mSparkGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final PathMeasure mMeasure = new PathMeasure();
     private final Matrix mScaleMatrix = new Matrix();
@@ -70,7 +78,7 @@ public final class CsBlockLogoView extends View {
     private LinearGradient mShineGradient;
     private RadialGradient mHaloGradient;
 
-    private float mLenC, mLenS;
+    private float mMarkLength;
     private float mScale = 1f, mOffsetX, mOffsetY;
 
     private ValueAnimator mAnimator;
@@ -82,7 +90,7 @@ public final class CsBlockLogoView extends View {
     public CsBlockLogoView(Context context, @Nullable AttributeSet attrs) { this(context, attrs, 0); }
     public CsBlockLogoView(Context context, @Nullable AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        buildLetters();
+        buildMark();
 
         mInkPaint.setStyle(Paint.Style.STROKE);
         mInkPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -91,45 +99,56 @@ public final class CsBlockLogoView extends View {
         mGlowPaint.setStyle(Paint.Style.STROKE);
         mGlowPaint.setStrokeCap(Paint.Cap.ROUND);
         mGlowPaint.setStrokeJoin(Paint.Join.ROUND);
-        mGlowPaint.setColor(0xFFFFFFFF);
+        mGlowPaint.setColor(0xFFF0B35E);
 
         mShinePaint.setStyle(Paint.Style.STROKE);
         mShinePaint.setStrokeCap(Paint.Cap.ROUND);
         mShinePaint.setStrokeJoin(Paint.Join.ROUND);
 
         mTipPaint.setStyle(Paint.Style.FILL);
-        mTipPaint.setColor(0xFFFFFFFF);
+        mTipPaint.setColor(0xFFFFF4E6);
 
         mHaloPaint.setStyle(Paint.Style.FILL);
+
+        mSparkPaint.setStyle(Paint.Style.FILL);
+        mSparkPaint.setColor(0xFFE8756F);
+
+        mSparkGlowPaint.setStyle(Paint.Style.FILL);
+        mSparkGlowPaint.setColor(0xFFE8756F);
 
         setLayerType(LAYER_TYPE_HARDWARE, null);
     }
 
     // ───────────────────────── geometry ─────────────────────────
 
-    private void buildLetters() {
-        // Geometry verified by rendering it out before it ever reached a device.
-        // C — one open ring, terminals at the upper and lower right.
-        RectF cRect = new RectF(14f, 12f, 116f, 108f);
-        mPathC.reset();
-        mPathC.addArc(cRect, -48f, -264f);
+    private void buildMark() {
+        // E — one continuous contour: top arm, back to the spine, out along the
+        // middle arm, back again, then down to the bottom arm. Retracing the
+        // middle bar keeps everything in a single contour so the dash-based
+        // draw-on travels smoothly from the first terminal to the last.
+        mPathMark.reset();
+        mPathMark.moveTo(150f, 15f);
+        mPathMark.lineTo(52f, 15f);
+        mPathMark.lineTo(52f, 60f);
+        mPathMark.lineTo(132f, 60f);
+        mPathMark.lineTo(52f, 60f);
+        mPathMark.lineTo(52f, 105f);
+        mPathMark.lineTo(150f, 105f);
 
-        // S — two TANGENT bowls (the top one's bottom edge is the bottom one's top edge), so the
-        // waist is a single shared point and the curve flows without a step. arcTo (not addArc)
-        // keeps it in ONE contour, which is what lets the dash-based draw-on run cleanly from the
-        // first terminal to the last.
-        RectF sTop = new RectF(152f, 6f, 244f, 60f);
-        RectF sBottom = new RectF(152f, 60f, 244f, 114f);
-        mPathS.reset();
-        mPathS.arcTo(sTop, -20f, -250f, true);    // upper bowl: right terminal, over the top, into the waist
-        mPathS.arcTo(sBottom, 270f, 250f, false); // lower bowl: waist, around the right and bottom, to the left terminal
+        // Four-point spark, filled in coral after the E lands.
+        mPathSpark.reset();
+        mPathSpark.moveTo(SPARK_CX, SPARK_CY - 20f);
+        mPathSpark.lineTo(SPARK_CX + 5.5f, SPARK_CY - 5.5f);
+        mPathSpark.lineTo(SPARK_CX + 20f, SPARK_CY);
+        mPathSpark.lineTo(SPARK_CX + 5.5f, SPARK_CY + 5.5f);
+        mPathSpark.lineTo(SPARK_CX, SPARK_CY + 20f);
+        mPathSpark.lineTo(SPARK_CX - 5.5f, SPARK_CY + 5.5f);
+        mPathSpark.lineTo(SPARK_CX - 20f, SPARK_CY);
+        mPathSpark.lineTo(SPARK_CX - 5.5f, SPARK_CY - 5.5f);
+        mPathSpark.close();
 
-        mMeasure.setPath(mPathC, false);
-        mLenC = mMeasure.getLength();
-        mMeasure.setPath(mPathS, false);
-        float total = mMeasure.getLength();
-        while (mMeasure.nextContour()) total += mMeasure.getLength();
-        mLenS = total;
+        mMeasure.setPath(mPathMark, false);
+        mMarkLength = mMeasure.getLength();
     }
 
     // ───────────────────────── public API ─────────────────────────
@@ -195,30 +214,31 @@ public final class CsBlockLogoView extends View {
         mScaleMatrix.reset();
         mScaleMatrix.setScale(mScale, mScale);
         mScaleMatrix.postTranslate(mOffsetX, mOffsetY);
-        mPathC.transform(mScaleMatrix, mScaledC);
-        mPathS.transform(mScaleMatrix, mScaledS);
+        mPathMark.transform(mScaleMatrix, mScaledMark);
+        mPathSpark.transform(mScaleMatrix, mScaledSpark);
 
         float stroke = STROKE * mScale;
         mInkPaint.setStrokeWidth(stroke);
         mGlowPaint.setStrokeWidth(stroke * 1.05f);
         mShinePaint.setStrokeWidth(stroke * 0.9f);
         mGlowPaint.setMaskFilter(new BlurMaskFilter(Math.max(1f, stroke * 0.55f), BlurMaskFilter.Blur.NORMAL));
+        mSparkGlowPaint.setMaskFilter(new BlurMaskFilter(Math.max(1f, stroke * 0.8f), BlurMaskFilter.Blur.NORMAL));
 
         float top = mOffsetY, bottom = mOffsetY + DESIGN_H * mScale;
         mInkGradient = new LinearGradient(0, top, 0, bottom,
-                new int[]{0xFFFFFFFF, 0xFFE3E7EF, 0xFFA8B2C2},
+                new int[]{0xFFFFF4E6, 0xFFF6C177, 0xFFC98A3C},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
         mInkPaint.setShader(mInkGradient);
 
         // Narrow travelling band; its position is animated through a local matrix.
         float band = Math.max(24f, w * 0.28f);
         mShineGradient = new LinearGradient(0, 0, band, 0,
-                new int[]{0x00FFFFFF, 0x66FFFFFF, 0xFFFFFFFF, 0x66FFFFFF, 0x00FFFFFF},
+                new int[]{0x00FFF4E6, 0x66FFF4E6, 0xFFFFF4E6, 0x66FFF4E6, 0x00FFF4E6},
                 new float[]{0f, 0.35f, 0.5f, 0.65f, 1f}, Shader.TileMode.CLAMP);
         mShinePaint.setShader(mShineGradient);
 
-        mHaloGradient = new RadialGradient(w * 0.5f, h * 0.5f, Math.max(1f, Math.min(w, h) * 0.75f),
-                new int[]{0x2EFFFFFF, 0x12FFFFFF, 0x00FFFFFF},
+        mHaloGradient = new RadialGradient(w * 0.5f, h * 0.5f, Math.max(1f, Math.min(w, h) * 0.8f),
+                new int[]{0x2EF6C177, 0x12E8756F, 0x00E8756F},
                 new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
         mHaloPaint.setShader(mHaloGradient);
     }
@@ -230,14 +250,10 @@ public final class CsBlockLogoView extends View {
                 ? Long.MAX_VALUE / 4
                 : SystemClock.uptimeMillis() - mRevealStartedAt;
 
-        float pC = clamp01(elapsed / (float) DRAW_C_MS);
-        float pS = clamp01((elapsed - S_DELAY_MS) / (float) DRAW_S_MS);
-        pC = easeOut(pC);
-        pS = easeOut(pS);
-
-        float bloomC = clamp01((elapsed - DRAW_C_MS) / (float) BLOOM_MS);
-        float bloomS = clamp01((elapsed - S_DELAY_MS - DRAW_S_MS) / (float) BLOOM_MS);
-        boolean settled = pC >= 1f && pS >= 1f;
+        float pMark = easeOut(clamp01(elapsed / (float) DRAW_MARK_MS));
+        float pSpark = easeOut(clamp01((elapsed - SPARK_DELAY_MS) / (float) SPARK_MS));
+        float bloom = clamp01((elapsed - DRAW_MARK_MS) / (float) BLOOM_MS);
+        boolean settled = pMark >= 1f && pSpark >= 1f;
 
         // Gentle breathing + float once the mark has landed.
         float breath = (float) Math.sin(mIdlePhase * Math.PI * 2f) * 0.5f + 0.5f;
@@ -252,40 +268,41 @@ public final class CsBlockLogoView extends View {
             canvas.drawRect(0, 0, getWidth(), getHeight(), mHaloPaint);
         }
 
-        drawLetter(canvas, mScaledC, mLenC * mScale, pC, bloomC, breath, settled);
-        drawLetter(canvas, mScaledS, mLenS * mScale, pS, bloomS, breath, settled);
+        drawMark(canvas, pMark, bloom, breath, settled);
+        drawSpark(canvas, pSpark, breath, settled);
 
         if (settled) drawShine(canvas);
 
         canvas.restore();
     }
 
-    private void drawLetter(Canvas canvas, Path path, float length, float progress,
-                            float bloom, float breath, boolean settled) {
+    private void drawMark(Canvas canvas, float progress, float bloom, float breath, boolean settled) {
+        float length = mMarkLength * mScale;
         if (progress <= 0f || length <= 0f) return;
 
         boolean partial = progress < 1f;
         DashPathEffect effect = null;
         if (partial) {
             // One dash as long as the path, offset so only the drawn part shows.
-            effect = new DashPathEffect(new float[]{length, length}, length * (1f - progress));
+            effect = new DashPathEffect(new float[]{length, length},
+                    length * (1f - progress));
         }
 
         // Glow underlay: strong while the letter lands, then a calm breathing halo.
         float glowAlpha = settled ? 26f + 22f * breath : 30f + 70f * bloom;
         mGlowPaint.setPathEffect(effect);
         mGlowPaint.setAlpha((int) Math.min(255f, glowAlpha));
-        canvas.drawPath(path, mGlowPaint);
+        canvas.drawPath(mScaledMark, mGlowPaint);
 
         mInkPaint.setPathEffect(effect);
         mInkPaint.setAlpha(255);
-        canvas.drawPath(path, mInkPaint);
+        canvas.drawPath(mScaledMark, mInkPaint);
 
         // Bright tip riding ahead of the ink while the letter is being drawn.
         if (partial) {
-            mMeasure.setPath(path, false);
-            float walked = 0f;
             float target = length * progress;
+            mMeasure.setPath(mScaledMark, false);
+            float walked = 0f;
             do {
                 float segment = mMeasure.getLength();
                 if (walked + segment >= target) {
@@ -303,7 +320,24 @@ public final class CsBlockLogoView extends View {
         }
     }
 
-    /** Diagonal light band travelling across both letters. */
+    private void drawSpark(Canvas canvas, float progress, float breath, boolean settled) {
+        if (progress <= 0f) return;
+
+        float alpha = progress * (settled ? 0.92f + 0.08f * breath : 1f);
+        float scale = 0.55f + 0.45f * progress;
+        float cx = mOffsetX + SPARK_CX * mScale;
+        float cy = mOffsetY + SPARK_CY * mScale;
+
+        canvas.save();
+        canvas.scale(scale, scale, cx, cy);
+        mSparkGlowPaint.setAlpha((int) (70 * alpha));
+        canvas.drawPath(mScaledSpark, mSparkGlowPaint);
+        mSparkPaint.setAlpha((int) (255 * alpha));
+        canvas.drawPath(mScaledSpark, mSparkPaint);
+        canvas.restore();
+    }
+
+    /** Diagonal light band travelling across the mark. */
     private void drawShine(Canvas canvas) {
         if (mShineGradient == null) return;
         float w = getWidth();
@@ -315,8 +349,8 @@ public final class CsBlockLogoView extends View {
 
         mShinePaint.setPathEffect(null);
         mShinePaint.setAlpha(150);
-        canvas.drawPath(mScaledC, mShinePaint);
-        canvas.drawPath(mScaledS, mShinePaint);
+        canvas.drawPath(mScaledMark, mShinePaint);
+        canvas.drawPath(mScaledSpark, mShinePaint);
     }
 
     private static float clamp01(float v) { return v < 0f ? 0f : Math.min(v, 1f); }

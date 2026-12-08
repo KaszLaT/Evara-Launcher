@@ -122,8 +122,8 @@ public class CsClientPickerFragment extends Fragment {
 
         LinearLayout textBox=new LinearLayout(requireContext());textBox.setOrientation(LinearLayout.VERTICAL);textBox.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams textLp=new LinearLayout.LayoutParams(0,-1,1);textLp.leftMargin=dp(13);textLp.rightMargin=dp(8);root.addView(textBox,textLp);
-        TextView title=new TextView(requireContext());title.setTextColor(0xFFF4F6F9);title.setTextSize(13);title.setTypeface(null,1);title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setIncludeFontPadding(false);
-        TextView desc=new TextView(requireContext());desc.setText(entry.description);desc.setTextColor(0xFF9AA0AC);desc.setTextSize(10);desc.setMaxLines(2);desc.setEllipsize(android.text.TextUtils.TruncateAt.END);desc.setIncludeFontPadding(false);desc.setLineSpacing(0,1.05f);
+        TextView title=new TextView(requireContext());title.setTextColor(0xFFF7F4EE);title.setTextSize(13);title.setTypeface(null,1);title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setIncludeFontPadding(false);
+        TextView desc=new TextView(requireContext());desc.setText(entry.description);desc.setTextColor(0xFFA19C92);desc.setTextSize(10);desc.setMaxLines(2);desc.setEllipsize(android.text.TextUtils.TruncateAt.END);desc.setIncludeFontPadding(false);desc.setLineSpacing(0,1.05f);
         textBox.addView(title);textBox.addView(desc);
 
         TextView check=new TextView(requireContext());check.setGravity(Gravity.CENTER);check.setTextSize(14);check.setTypeface(null,1);LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(dp(30),dp(30));root.addView(check,clp);
@@ -141,7 +141,7 @@ public class CsClientPickerFragment extends Fragment {
         if(url==null||url.isEmpty())return;view.setTag(url);Bitmap cached=ICONS.get(url);if(cached!=null){view.setPadding(0,0,0,0);view.setImageBitmap(cached);return;}
         PojavApplication.sExecutorService.execute(()->{
             HttpURLConnection connection=null;
-            try{connection=(HttpURLConnection)new URL(url).openConnection();connection.setConnectTimeout(7000);connection.setReadTimeout(9000);connection.setRequestProperty("User-Agent","CS-Launcher-Plus/1.0");
+            try{connection=(HttpURLConnection)new URL(url).openConnection();connection.setConnectTimeout(7000);connection.setReadTimeout(9000);connection.setRequestProperty("User-Agent","Evara/2.0");
                 try(InputStream input=connection.getInputStream()){Bitmap bitmap=BitmapFactory.decodeStream(input);if(bitmap!=null){ICONS.put(url,bitmap);Tools.runOnUiThread(()->{if(isAdded()&&url.equals(view.getTag())){view.setPadding(0,0,0,0);view.setImageBitmap(bitmap);view.setAlpha(0f);view.animate().alpha(1f).setDuration(180).start();}});}}
             }catch(Exception ignored){}finally{if(connection!=null)connection.disconnect();}
         });

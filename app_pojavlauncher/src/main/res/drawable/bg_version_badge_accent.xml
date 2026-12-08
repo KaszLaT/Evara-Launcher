@@ -5,7 +5,7 @@
     <gradient
         android:angle="0"
         android:startColor="#F0F0F4"
-        android:endColor="#C6C7CD"
+        android:endColor="@color/evara_ivory_dim"
         android:type="linear" />
     <corners android:radius="20dp" />
 </shape>

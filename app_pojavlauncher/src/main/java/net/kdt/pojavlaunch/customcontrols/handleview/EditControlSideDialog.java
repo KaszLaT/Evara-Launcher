@@ -528,7 +528,7 @@ public class EditControlSideDialog extends SideDialogView {
 
         if (forcedMessage != null) {
             mCommandStatusView.setText(forcedMessage);
-            mCommandStatusView.setTextColor(0xFFBAC0C8);
+            mCommandStatusView.setTextColor(0xFFCFC9BE);
         } else if (!result.isValid()) {
             mCommandStatusView.setText(ctx.getString(R.string.customctrl_command_error_line,
                     result.errorLine, result.error));
@@ -975,7 +975,7 @@ public class EditControlSideDialog extends SideDialogView {
                     (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard == null) return true;
             if (item.getItemId() == 1) {
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("CS Command Script",
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Evara Command Script",
                         mCommandEditText.getText()));
                 updateCommandStatus(ctx.getString(R.string.customctrl_command_exported));
             } else {

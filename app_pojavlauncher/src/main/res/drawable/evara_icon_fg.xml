@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evara adaptive-icon foreground (108dp canvas, 66dp safe zone). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M42,38 L42,70 M42,38 L68,38 M44,54 L63,54 M42,70 L68,70"
+        android:strokeColor="@color/evara_gold"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#0007080B" />
+
+    <path
+        android:fillColor="@color/evara_coral"
+        android:pathData="M73,34.5 A3.5,3.5 0 1,0 73.01,34.5 Z" />
+</vector>

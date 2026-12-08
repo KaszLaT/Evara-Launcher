@@ -4,7 +4,7 @@
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270"
-                android:startColor="#14231B" android:centerColor="#121E17" android:endColor="#101713" />
+                android:startColor="@color/evara_surface" android:centerColor="@color/evara_ink" android:endColor="@color/evara_ink" />
             <corners android:radius="18dp" />
             <stroke android:width="1.2dp" android:color="#2E7D54" />
         </shape>
@@ -19,9 +19,9 @@
     </item>
     <item android:top="0.8dp" android:left="1dp" android:right="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
+            <solid android:color="#0007080B" />
             <corners android:radius="17dp" />
-            <stroke android:width="0.8dp" android:color="#1EFFFFFF" />
+            <stroke android:width="0.8dp" android:color="#1EF7F4EE" />
         </shape>
     </item>
 </layer-list>

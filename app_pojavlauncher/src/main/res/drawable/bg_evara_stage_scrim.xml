@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evara home-stage legibility scrim: keeps artwork atmospheric, type readable. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#1A07080B"
+                android:centerColor="#6607080B"
+                android:endColor="#F207080B" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:startColor="#B307080B"
+                android:centerColor="#3307080B"
+                android:endColor="#0007080B" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="180"
+                android:startColor="#6607080B"
+                android:centerColor="#1A07080B"
+                android:endColor="#0007080B" />
+        </shape>
+    </item>
+</layer-list>

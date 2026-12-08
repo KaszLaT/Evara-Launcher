@@ -83,7 +83,7 @@ public class BootLogOverlay extends FrameLayout {
             long total = FpsCounter.getTotalPresents();
             if (mPresentBaseline < 0) mPresentBaseline = total;
             if (total > mPresentBaseline && total > 0) {
-                appendStyled(colour("› world presented — enjoy", 0xFFD2D6DE));
+                appendStyled(colour("› world presented — enjoy", 0xFFCFC9BE));
                 mHandler.postDelayed(() -> dismiss(true), 900L);
                 return;
             }
@@ -129,28 +129,28 @@ public class BootLogOverlay extends FrameLayout {
         mDot = new View(getContext());
         android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
         dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        dot.setColor(0xFFD2D6DE);
+        dot.setColor(0xFFCFC9BE);
         mDot.setBackground(dot);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (8 * d), (int) (8 * d));
         dlp.setMarginEnd((int) (9 * d));
         header.addView(mDot, dlp);
 
-        mTitle = mono("BOOT LOG", 10.5f, 0xFF9AA0AC);
+        mTitle = mono("BOOT LOG", 10.5f, 0xFFA19C92);
         mTitle.setLetterSpacing(0.16f);
         mTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         header.addView(mTitle, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        mCounter = mono("", 10f, 0xFF6B7280);
+        mCounter = mono("", 10f, 0xFF726E66);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         cl.setMarginStart((int) (8 * d));
         header.addView(mCounter, cl);
 
-        mExpand = mono("EXPAND ›", 10f, 0xFF141519);
+        mExpand = mono("EXPAND ›", 10f, 0xFF0B0D12);
         mExpand.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         mExpand.setLetterSpacing(0.1f);
         mExpand.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
         android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFFE6E9EF, 0xFFC9CED8});
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFFF7F4EE, 0xFFCFC9BE});
         pill.setCornerRadius(20 * d);
         mExpand.setBackground(pill);
         mExpand.setClickable(true);
@@ -203,8 +203,8 @@ public class BootLogOverlay extends FrameLayout {
         setTranslationX(-24f * getResources().getDisplayMetrics().density);
         animate().alpha(1f).translationX(0f).setDuration(420)
                 .setInterpolator(new DecelerateInterpolator(1.8f)).start();
-        appendStyled(colour("› cs launcher plus · boot log", 0xFF9AA0AC));
-        appendStyled(colour("› starting java runtime…", 0xFFD2D6DE));
+        appendStyled(colour("› cs launcher plus · boot log", 0xFFA19C92));
+        appendStyled(colour("› starting java runtime…", 0xFFCFC9BE));
         Logger.addLogListener(mListener);
         mPresentBaseline = FpsCounter.getTotalPresents();
         mHandler.postDelayed(mFirstFramePoll, FIRST_FRAME_POLL_MS);
@@ -236,7 +236,7 @@ public class BootLogOverlay extends FrameLayout {
     /** Phase 10: the host saw the world (first frame / first game touch) — leave now. */
     public void onGameVisible() {
         if (mDismissed || !mStarted) return;
-        appendStyled(colour("\u203a world presented \u2014 enjoy", 0xFFD2D6DE));
+        appendStyled(colour("\u203a world presented \u2014 enjoy", 0xFFCFC9BE));
         mHandler.removeCallbacks(mFirstFramePoll);
         mHandler.postDelayed(() -> dismiss(true), 600L);
     }
@@ -260,7 +260,7 @@ public class BootLogOverlay extends FrameLayout {
         int from = Math.max(0, batch.size() - MAX_LINES);
         for (int i = from; i < batch.size(); i++) appendStyled(style(batch.get(i)));
         mCounter.setText(String.format(Locale.US, "%d err · %d warn", mErrors, mWarnings));
-        mCounter.setTextColor(mErrors > 0 ? 0xFFE8A0A6 : mWarnings > 0 ? 0xFFE8C989 : 0xFF6B7280);
+        mCounter.setTextColor(mErrors > 0 ? 0xFFE8A0A6 : mWarnings > 0 ? 0xFFF0B35E : 0xFF726E66);
     }
 
     private CharSequence style(String raw) {
@@ -270,13 +270,13 @@ public class BootLogOverlay extends FrameLayout {
         if (up.contains("FATAL") || up.contains("ERROR") || up.contains("EXCEPTION") || up.contains("CRASH")) {
             color = 0xFFE8A0A6; mErrors++;
         } else if (up.contains("WARN")) {
-            color = 0xFFE8C989; mWarnings++;
+            color = 0xFFF0B35E; mWarnings++;
         } else if (up.contains("DEBUG") || up.contains("TRACE") || up.startsWith("[")) {
-            color = 0xFF8A909C;
+            color = 0xFFA19C92;
         } else if (up.contains("INFO") || up.contains("LOADING") || up.contains("STARTING")) {
-            color = 0xFFD2D6DE;
+            color = 0xFFCFC9BE;
         } else {
-            color = 0xFFB9BEC7;
+            color = 0xFFCFC9BE;
         }
         return colour(line, color);
     }
@@ -294,7 +294,7 @@ public class BootLogOverlay extends FrameLayout {
         while (mBuffer.size() > MAX_LINES) mBuffer.pollFirst();
         // Reuse views: the oldest row scrolls away, the newest slides in.
         if (mLines.getChildCount() >= MAX_LINES) mLines.removeViewAt(0);
-        TextView row = mono("", 11.5f, 0xFFB9BEC7);
+        TextView row = mono("", 11.5f, 0xFFCFC9BE);
         row.setText(styled);
         row.setSingleLine(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

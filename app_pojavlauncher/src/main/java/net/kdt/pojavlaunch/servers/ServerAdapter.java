@@ -92,7 +92,7 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             h.ping.setTextColor(pingColor(e.pingMs));
         } else {
             h.ping.setText("connecting\u2026");
-            h.ping.setTextColor(0xFFFFD166);
+            h.ping.setTextColor(0xFFF0B35E);
         }
 
         if (e.versionName != null && !e.versionName.isEmpty()) {
@@ -222,10 +222,10 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             h.ping.setTextColor(0xFF9AA3B2);
             h.offlineText.setVisibility(View.GONE);
             int bars = getBars(e.pingMs);
-            int filledColor = 0xFF62D99B;
+            int filledColor = 0xFF6FD6A8;
             int emptyColor = 0xFF3A404C;
-            if (bars <= 2) filledColor = 0xFFFF6B6B;
-            else if (bars <= 3) filledColor = 0xFFFFD166;
+            if (bars <= 2) filledColor = 0xFFF26D6D;
+            else if (bars <= 3) filledColor = 0xFFF0B35E;
             for (int i=0;i<5;i++) {
                 View bar = h.itemView.findViewById(barIds[i]);
                 if (bar != null) bar.setBackgroundColor(i < bars ? filledColor : emptyColor);
@@ -234,7 +234,7 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             h.btnJoin.setText("PLAY");
         } else {
             h.ping.setText("Offline");
-            h.ping.setTextColor(0xFFFF6B6B);
+            h.ping.setTextColor(0xFFF26D6D);
             for (int id : barIds) {
                 View bar = h.itemView.findViewById(id);
                 if (bar != null) bar.setBackgroundColor(0xFF3A404C);

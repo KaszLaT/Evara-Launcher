@@ -4,6 +4,6 @@
     android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:startColor="#2A3D55"
+        android:startColor="@color/evara_line_strong"
         android:endColor="#00101319" />
 </shape>
