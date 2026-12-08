@@ -151,9 +151,13 @@ android {
 
     ndkVersion = "27.3.13750724"
 
-    externalNativeBuild {
-        ndkBuild {
-            path file('src/main/jni/Android.mk')
+    // Termux/ARM hosts can't run the NDK's x86-64 host toolchain. Build a
+    // UI-only APK there with: sh gradlew assembleDebug -Pevara.noNative
+    if (!project.hasProperty('evara.noNative')) {
+        externalNativeBuild {
+            ndkBuild {
+                path file('src/main/jni/Android.mk')
+            }
         }
     }
 
@@ -179,7 +183,7 @@ android {
     }
 
     buildFeatures {
-        prefab true
+        prefab !project.hasProperty('evara.noNative')
         buildConfig true
     }
 

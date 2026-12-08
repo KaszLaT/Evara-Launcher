@@ -253,7 +253,7 @@
     <string name="modpack_download_downloading_mods">Sťahujú sa módy (%.2f MB / %.2f MB)</string>
     <string name="modpack_download_downloading_mods_fc">Sťahujú sa módy (Súbor %d z %d)</string>
     <string name="modpack_download_applying_overrides">Aplikovanie overridov (%d/%d)</string>
-    <string name="modpack_install_notification_title">Pojav inštalátor modpackov</string>
+    <string name="modpack_install_notification_title">Evara inštalátor modpackov</string>
     <string name="modpack_install_notification_success">Ťuknite sem na dokončenie inštalácie modpacku</string>
     <string name="modpack_install_notification_data_not_available">Nebolo možné stiahnuť informácie o mod loaderi</string>
     <string name="modpack_install_modloader_download_failed">Nebolo možné stiahnuť súbory mod loaderu</string>

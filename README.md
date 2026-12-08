@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/readme/logo.png" alt="CS Launcher Plus" width="140">
+<img src="assets/readme/logo.png" alt="Evara" width="140">
 
-# CS Launcher Plus
+# Evara
 
 **Minecraft: Java Edition on Android — fast, modern, and now with two engines.**
 
-<sub>by CRAFT STUDIO</sub>
+<sub>EVARA · FIRST LIGHT</sub>
 
 <br>
 
@@ -30,22 +30,22 @@
 
 <br><br>
 
-<img src="assets/readme/screenshots/home.png" alt="CS Launcher Plus — home" width="100%">
+<img src="assets/readme/screenshots/home.png" alt="Evara — home" width="100%">
 
 </div>
 
 ---
 
-## What is CS Launcher Plus?
+## What is Evara?
 
-CS Launcher Plus lets you play **Minecraft: Java Edition** on your Android phone or tablet — every
+Evara lets you play **Minecraft: Java Edition** on your Android phone or tablet — every
 version from the earliest alphas to the newest **26.x** snapshots, with Forge, Fabric, NeoForge, Quilt,
 OptiFine, shaders, resource packs and modpacks from Modrinth and CurseForge.
 
 Version **1.6** is the biggest update so far: a second game engine written in Rust, a built-in friends
 system, one-tap multiplayer hosting and voice chat — all inside the launcher you already know.
 
-> You need your own Minecraft: Java Edition account to play online. CS Launcher Plus is not affiliated
+> You need your own Minecraft: Java Edition account to play online. Evara is not affiliated
 > with Mojang Studios or Microsoft and ships none of their code or assets.
 
 ---
@@ -131,7 +131,7 @@ A friends system that lives in the launcher **and** in the game.
 
 ## Install
 
-1. Download `CS-Launcher-Plus-release.apk` from the
+1. Download the latest release APK from the
    [latest release](https://github.com/craftstudioteam/CS-LAUNCHER-PLUS/releases/latest).
 2. Allow installs from your browser / file manager if Android asks.
 3. Open the launcher, accept the terms, add an account (local is fine) and press **PLAY**.
@@ -168,7 +168,7 @@ A friends system that lives in the launcher **and** in the game.
 
 ## License and credits
 
-CS Launcher Plus is free software under the **GNU LGPL v3**, a fork of the
+Evara is free software under the **GNU LGPL v3**, a fork of **CS Launcher Plus** and of the
 [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) family
 ([Amethyst](https://github.com/AngelAuraMC/Amethyst-Android)).
 **CS Rust Edition** is **MIT** licensed, derived from [Horizon](https://github.com/horizon-rust/horizon)
@@ -181,11 +181,11 @@ notices**, and in `NOTICE` / `assets/licenses` in this repository. Highlights: O
 LWJGL (BSD-3), GLFW / SDL3 (zlib), Holy GL4ES, Mesa/Zink (MIT), LTW (LGPL-3), MobileGlues / CSGE (LGPL-2.1),
 wgpu, winit, e4mc (MIT/Apache-2.0), authlib-injector (AGPL-3, separate program).
 
-Minecraft is a trademark of Mojang Synergies AB / Microsoft. "Craft Studio", "CS Launcher Plus",
-"CS Engine" and "CS Rust Edition" are Craft Studio's. Privacy policy: in the app (About › Privacy
+Minecraft is a trademark of Mojang Synergies AB / Microsoft. "Craft Studio", "CS Engine"
+and "CS Rust Edition" are Craft Studio's; Evara is an independent rebrand of CS Launcher Plus. Privacy policy: in the app (About › Privacy
 policy) and in `PRIVACY_POLICY_en` / `PRIVACY_POLICY_hi`.
 
 <div align="center">
 <br>
-<sub>Made with ❤ by CRAFT STUDIO and the open source community.</sub>
+<sub>Made with ❤ by the Evara project and the open source community.</sub>
 </div>

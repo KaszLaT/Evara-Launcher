@@ -284,7 +284,7 @@
     <string name="modpack_download_downloading_mods">מוריד מודים (%.2f MB / %.2f MB)</string>
     <string name="modpack_download_downloading_mods_fc">מוריד מודים (קובץ %d מתוך %d)</string>
     <string name="modpack_download_applying_overrides">החלת עקיפות (%d/%d)</string>
-    <string name="modpack_install_notification_title">מתקין modpack של pojav</string>
+    <string name="modpack_install_notification_title">מתקין modpack של Evara</string>
     <string name="modpack_install_notification_success">לחץ כאן כדי לסיים את התקנת ה modpack</string>
     <string name="modpack_install_notification_data_not_available">נכשל בהורדת מידע על mod loader</string>
     <string name="modpack_install_modloader_download_failed">נכשל בהורדת קבצי mod</string>

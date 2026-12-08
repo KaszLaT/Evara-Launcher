@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CS Client graphite neutral chip (version medallions / count pills). -->
+<!-- Evara Client graphite neutral chip (version medallions / count pills). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="14dp" />
     <solid android:color="@color/evara_surface" />

@@ -298,7 +298,7 @@
     <string name="modpack_download_downloading_mods">Pobieranie modyfikacji (%.2f MB / %.2f MB)</string>
     <string name="modpack_download_downloading_mods_fc">Pobieranie modyfikacji (%d z %d)</string>
     <string name="modpack_download_applying_overrides">Zastosowywanie nadpisów (%d/%d)</string>
-    <string name="modpack_install_notification_title">Instalator paczek modów Pojav</string>
+    <string name="modpack_install_notification_title">Instalator paczek modów Evara</string>
     <string name="modpack_install_notification_success">Kliknij tutaj, aby zakończyć instalację paczki modów</string>
     <string name="modpack_install_notification_data_not_available">Nie udało się pobrać informacji o module ładującym modyfikacje</string>
     <string name="modpack_install_modloader_download_failed">Nie udało się pobrać plików modułu ładującego modyfikacje</string>

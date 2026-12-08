@@ -296,7 +296,7 @@
     <string name="modpack_download_downloading_mods">Memuat turun mod (%.2f MB / %.2f MB)</string>
     <string name="modpack_download_downloading_mods_fc">Memuat turun mod (Fail %d daripada %d)</string>
     <string name="modpack_download_applying_overrides">Menerapkan penggantian (%d/%d)</string>
-    <string name="modpack_install_notification_title">Pemasang Pek Mod Pojav</string>
+    <string name="modpack_install_notification_title">Pemasang Pek Mod Evara</string>
     <string name="modpack_install_notification_success">Klik di sini untuk menyelesaikan pemasangan pek mod</string>
     <string name="modpack_install_notification_data_not_available">Gagal memuat turun maklumat pemuat mod</string>
     <string name="modpack_install_modloader_download_failed">Gagal memuat turun fail pemuat mod</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PRIMARY BUTTON (SAVE/APPLY) — platinum silver gradient (the CS Launcher
+<!-- PRIMARY BUTTON (SAVE/APPLY) — dawn-gold gradient (the Evara
      PLAY-button identity) with dark bold text + built-in ripple.
-     WCAG: @color/evara_obsidian on @color/evara_ivory_dim+ ≈ 12:1 contrast. -->
+     WCAG: @color/evara_on_gold on @color/evara_gold_soft ≈ 11:1 contrast. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#3307080B">
     <item android:id="@android:id/background">

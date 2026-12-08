@@ -296,7 +296,7 @@
     <string name="modpack_download_downloading_mods">Stahování módů (%.2f MB / %.2f MB)</string>
     <string name="modpack_download_downloading_mods_fc">Stahování módů (Soubor %d z %d)</string>
     <string name="modpack_download_applying_overrides">Provádení přepisů (%d/%d)</string>
-    <string name="modpack_install_notification_title">Instalátor Modpacků Pojavu</string>
+    <string name="modpack_install_notification_title">Instalátor Modpacků Evara</string>
     <string name="modpack_install_notification_success">Klikněte zde k dokončení instalace modpacku</string>
     <string name="modpack_install_notification_data_not_available">Stahování informací načítače módů selhalo</string>
     <string name="modpack_install_modloader_download_failed">Stahování souborů načítače módů selhalo</string>

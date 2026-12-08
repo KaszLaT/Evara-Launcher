@@ -43,7 +43,7 @@ public class AboutFragment extends Fragment {
         // Version chip
         TextView versionChip = view.findViewById(R.id.about_version_chip);
         if (versionChip != null) {
-            versionChip.setText("v1.0.0");
+            versionChip.setText(BuildConfig.VERSION_NAME);
             // Temporary debug/testing feature: tap version chip 20 times to unlock & view FCM token
             versionChip.setOnClickListener(new View.OnClickListener() {
                 private int clicks = 0;
