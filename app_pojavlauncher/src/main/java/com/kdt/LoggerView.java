@@ -309,10 +309,10 @@ public class LoggerView extends ConstraintLayout {
         mPaused = !mPaused;
         if (!mPaused) scheduleFlush(); // drain everything buffered while paused
         if (mLiveDot != null) {
-            mLiveDot.getBackground().setTint(mPaused ? 0xFFF0B35E : 0xFFCFC9BE);
+            mLiveDot.getBackground().setTint(mPaused ? 0xFFC8CBD0 : 0xFFCFC9BE);
         }
         ImageButton pause = findViewById(R.id.log_btn_pause);
-        if (pause != null) pause.setColorFilter(mPaused ? 0xFFF0B35E : 0xFFFFFFFF);
+        if (pause != null) pause.setColorFilter(mPaused ? 0xFFC8CBD0 : 0xFFFFFFFF);
         updateStatus();
     }
 
@@ -644,7 +644,7 @@ public class LoggerView extends ConstraintLayout {
             tagEnd += stamp.length();
             String tag = important.substring(0, important.indexOf(']') + 1).toUpperCase(java.util.Locale.US);
             int color = tag.contains("ERROR") ? 0xFFFF6B74
-                    : tag.contains("WARN") ? 0xFFF0B35E
+                    : tag.contains("WARN") ? 0xFFC8CBD0
                     : tag.contains("READY") ? 0xFFCFC9BE
                     : tag.contains("MOD") ? 0xFFB8A7E8
                     : tag.contains("GRAPHICS") ? 0xFF91B7D9
@@ -859,7 +859,7 @@ public class LoggerView extends ConstraintLayout {
                 || up.contains("CAUSED BY") || up.contains("FAILED")) {
             color = 0xFFFF6B74; // error red
         } else if (up.contains("WARN")) {
-            color = 0xFFF0B35E; // warning amber
+            color = 0xFFC8CBD0; // warning amber
         } else if (up.startsWith("[READY]") || up.contains("SUCCESS")
                 || up.contains("DONE!") || up.contains("DONE ")
                 || up.contains("FINISHED") || up.contains("STARTED SERVER")

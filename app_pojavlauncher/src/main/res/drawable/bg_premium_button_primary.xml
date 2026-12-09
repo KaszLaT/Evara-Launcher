@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#40F0B35E">
+    android:color="#40C8CBD0">
     <item>
         <shape>
             <solid android:color="@color/evara_gold" />

@@ -12,7 +12,7 @@
     <item android:gravity="top">
         <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#00F0B35E" android:centerColor="#8CF7F4EE" android:endColor="#00F0B35E" />
+                android:startColor="#00C8CBD0" android:centerColor="#8CF7F4EE" android:endColor="#00C8CBD0" />
             <size android:height="2dp" />
             <corners android:topLeftRadius="18dp" android:topRightRadius="18dp" />
         </shape>

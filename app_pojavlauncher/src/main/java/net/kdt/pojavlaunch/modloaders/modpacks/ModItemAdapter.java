@@ -663,9 +663,9 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                 .hasJarMatchingTitle(mInstallContentDir, item.title)) {
                         mInstallStatePill.setVisibility(View.VISIBLE);
                         mInstallStatePill.setBackgroundResource(R.drawable.bg_cs_installed_pill);
-                        mInstallStateIcon.setColorFilter(Color.parseColor("#FFC46B"));
+                        mInstallStateIcon.setColorFilter(Color.parseColor("#D9DCE1"));
                         mInstallStateText.setText("IN FOLDER");
-                        mInstallStateText.setTextColor(Color.parseColor("#F5D9A8"));
+                        mInstallStateText.setTextColor(Color.parseColor("#EBEEF3"));
                         showInstallAction(false);
                         break;
                     }
@@ -683,7 +683,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             if (mInstallButton instanceof TextView) {
                 TextView label = (TextView) mInstallButton;
                 label.setText(update ? "UPDATE" : "INSTALL");
-                label.setTextColor(Color.parseColor(update ? "#FFD07A" : "#F1F1F4"));
+                label.setTextColor(Color.parseColor(update ? "#E3E6EB" : "#F1F1F4"));
             }
         }
 

@@ -491,7 +491,7 @@ public class ModVersionSheet extends DialogFragment {
         state.setIncludeFontPadding(false);
         state.setGravity(Gravity.CENTER);
         state.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        state.setTextColor(ok ? 0xFFCFC9BE : 0xFFF0B35E);
+        state.setTextColor(ok ? 0xFFCFC9BE : 0xFFC8CBD0);
         state.setBackgroundResource(ok ? R.drawable.mvs_state_ok : R.drawable.mvs_state_warn);
         state.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
@@ -566,7 +566,7 @@ public class ModVersionSheet extends DialogFragment {
         mSelectedName.setText(mNames[mSelected] != null ? mNames[mSelected] : "File " + (mSelected + 1));
         String meta = mMeta[mSelected] != null ? mMeta[mSelected] : "";
         mSelectedMeta.setText(mOk[mSelected] ? meta : (meta.isEmpty() ? "May not work on this profile" : meta + "  ·  may not work"));
-        mSelectedMeta.setTextColor(mOk[mSelected] ? 0xFFA19C92 : 0xFFF0B35E);
+        mSelectedMeta.setTextColor(mOk[mSelected] ? 0xFFA19C92 : 0xFFC8CBD0);
         mUse.setEnabled(true);
         mUse.setAlpha(1f);
         mUse.setText(mOk[mSelected] ? "USE THIS FILE" : "USE ANYWAY");

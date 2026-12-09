@@ -229,7 +229,7 @@ public class HomeProfileAdapter extends RecyclerView.Adapter<HomeProfileAdapter.
 
         holder.btnFavorite.setImageResource(profile.favorite
                 ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline);
-        holder.btnFavorite.setColorFilter(profile.favorite ? 0xFFF0B35E : 0xFFA19C92);
+        holder.btnFavorite.setColorFilter(profile.favorite ? 0xFFC8CBD0 : 0xFFA19C92);
         holder.btnFavorite.setContentDescription(profile.favorite
                 ? "Remove profile from favorites" : "Add profile to favorites");
         holder.btnFavorite.setOnClickListener(v -> {

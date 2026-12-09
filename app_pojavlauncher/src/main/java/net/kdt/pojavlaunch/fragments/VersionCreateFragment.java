@@ -718,7 +718,7 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
         mMinecraftVersionValue.setText(res.candidates.isEmpty()
                 ? "Tap to choose the version"
                 : "Tap to confirm  \u00b7  " + res.candidates.iterator().next());
-        mMinecraftVersionValue.setTextColor(0xFFF0B35E);
+        mMinecraftVersionValue.setTextColor(0xFFC8CBD0);
         if (mHint != null) {
             mHint.setText(res.evidence == null || res.evidence.isEmpty()
                     ? "The launcher could not tell which Minecraft version this jar needs, so "

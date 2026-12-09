@@ -686,13 +686,13 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         if (mSelectedState != null) {
             boolean installed = isAlreadyInstalled(index);
             mSelectedState.setText(installed ? "INSTALLED" : ok ? "COMPATIBLE" : "MISMATCH");
-            mSelectedState.setTextColor(installed ? 0xFFCFC9BE : ok ? 0xFFCFC9BE : 0xFFF0B35E);
+            mSelectedState.setTextColor(installed ? 0xFFCFC9BE : ok ? 0xFFCFC9BE : 0xFFC8CBD0);
             if (!auto) Anime.pop(mSelectedState);
         }
         if (mSelectedCheck != null) {
             mSelectedCheck.setText(ok ? "✓" : "!");
             mSelectedCheck.setBackgroundResource(ok ? R.drawable.rd_pill_silver : R.drawable.rd_warn);
-            mSelectedCheck.setTextColor(ok ? 0xFF0B0D12 : 0xFFF0B35E);
+            mSelectedCheck.setTextColor(ok ? 0xFF0B0D12 : 0xFFC8CBD0);
             if (!auto) Anime.pop(mSelectedCheck);
         }
         if (mSelectedRow != null) {
@@ -1168,7 +1168,7 @@ public class ModDetailFragment extends Fragment implements ModVersionSheet.Liste
         status.setIncludeFontPadding(false);
         status.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         status.setGravity(Gravity.CENTER);
-        status.setTextColor(ok ? 0xFFCFC9BE : 0xFFF0B35E);
+        status.setTextColor(ok ? 0xFFCFC9BE : 0xFFC8CBD0);
         status.setBackgroundResource(R.drawable.rd_pill);
         status.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(

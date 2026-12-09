@@ -11,7 +11,7 @@
     <item android:gravity="center">
         <shape android:shape="oval">
             <gradient android:type="radial" android:gradientRadius="130dp"
-                android:startColor="#26F0B35E" android:endColor="#00F0B35E" />
+                android:startColor="#26C8CBD0" android:endColor="#00C8CBD0" />
             <size android:width="190dp" android:height="190dp" />
         </shape>
     </item>

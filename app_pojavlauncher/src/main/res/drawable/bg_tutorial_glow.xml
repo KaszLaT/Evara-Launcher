@@ -8,8 +8,8 @@
         android:gradientRadius="84dp"
         android:centerX="0.5"
         android:centerY="0.5"
-        android:startColor="#2EF0B35E"
-        android:centerColor="#14F0B35E"
+        android:startColor="#2EC8CBD0"
+        android:centerColor="#14C8CBD0"
         android:endColor="#0007080B" />
     <corners android:radius="24dp" />
 </shape>

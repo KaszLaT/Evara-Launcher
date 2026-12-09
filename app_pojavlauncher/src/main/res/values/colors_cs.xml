@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ═══════════════════════════════════════════════════════════════════
-     EVARA — Premium Design System ("First Light")
+     EVARA — Premium Design System ("Silver Light")
 
      Master palette:
-       • Obsidian ground        #07080B
-       • Graphite surfaces      #11141A → #20252F
-       • Accent dawn gold       #F0B35E / #F6C177
-       • Secondary coral        #E8756F
-       • Warm ivory type        #F7F4EE
+       • Obsidian ground        #060608
+       • Graphite surfaces      #101013 → #1E1E22
+       • Accent silver          #C9CCD3 / #E4E6EA
+       • Secondary silver       #D8DBE1
+       • White type             #F5F5F7
        • Hairlines              #22FFFFFF family
 
      Legacy CS token names are retained so all existing layouts keep
@@ -46,7 +46,7 @@
     <color name="cs_danger_deep">#D65A5A</color>
     <color name="cs_danger_soft">#26F26D6D</color>
     <color name="cs_warning">@color/evara_warning</color>
-    <color name="cs_warning_soft">#26F0B35E</color>
+    <color name="cs_warning_soft">#26C8CBD0</color>
 
     <!-- Text -->
     <color name="cs_text_primary">@color/evara_ivory</color>

@@ -47,6 +47,7 @@ import net.kdt.pojavlaunch.performance.SessionStats;
 import net.kdt.pojavlaunch.performance.ThermalGovernor;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
+import net.kdt.pojavlaunch.discord.DiscordPresenceManager;
 import net.kdt.pojavlaunch.fragments.GamepadMapperFragment;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.fragments.RightPaneHomeFragment;
@@ -878,6 +879,25 @@ public class LauncherPreferenceFragment extends Fragment {
                             null).setAction(() -> {
                         net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
                     }));
+                    launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_ENABLED, SettingItem.TYPE_SWITCH,
+                            "Discord Rich Presence",
+                            "Show what you're doing in Evara on your Discord profile. Needs the Discord app signed in, or a local RPC bridge running.",
+                            false));
+                    launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_CLIENT_ID, SettingItem.TYPE_INPUT,
+                            "Discord Application ID",
+                            "Create an app at discord.com/developers/applications, then paste its Application ID here. Its name becomes the presence title.",
+                            ""));
+                    launcherItems.add(new SettingItem("discord_rpc_portal", SettingItem.TYPE_ACTION,
+                            "Open Discord Developer Portal",
+                            "Create an application, copy its Application ID, then paste it above.",
+                            null).setAction(() -> Tools.openURL(requireActivity(),
+                                    "https://discord.com/developers/applications")));
+                    launcherItems.add(new SettingItem("discord_rpc_test", SettingItem.TYPE_ACTION,
+                            "Test Discord Connection",
+                            "Checks whether a local Discord RPC server answers on ports 6463-6472.",
+                            null).setAction(() -> DiscordPresenceManager.get(requireContext()).testConnection(
+                                    requireActivity(),
+                                    mDraftPrefs.getString(DiscordPresenceManager.PREF_CLIENT_ID, ""))));
                     launcherItems.add(new SettingItem("force_english", SettingItem.TYPE_SWITCH, getString(R.string.preference_force_english_title), getString(R.string.preference_force_english_description), false));
                     launcherItems.add(new SettingItem("notification_permission_request", SettingItem.TYPE_SWITCH, getString(R.string.preference_ask_for_notification_title), getString(R.string.preference_ask_for_notification_description), false));
                     launcherItems.add(new SettingItem("microphone_permission_request", SettingItem.TYPE_SWITCH, getString(R.string.preference_ask_for_microphone_title), getString(R.string.preference_ask_for_microphone_description), false));
@@ -1888,6 +1908,23 @@ public class LauncherPreferenceFragment extends Fragment {
                             mPrefs.edit().putBoolean(item.key, checkedVal).apply();
                             net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, checkedVal);
                             markDirty();
+                            if (DiscordPresenceManager.PREF_ENABLED.equals(item.key)) {
+                                String id = mDraftPrefs.getString(
+                                        DiscordPresenceManager.PREF_CLIENT_ID, "");
+                                if (!checkedVal) {
+                                    Toast.makeText(requireContext(),
+                                            "Discord Rich Presence disabled",
+                                            Toast.LENGTH_SHORT).show();
+                                } else if (id == null || !id.trim().matches("\\d{15,25}")) {
+                                    Toast.makeText(requireContext(),
+                                            "Add your Discord Application ID below",
+                                            Toast.LENGTH_LONG).show();
+                                } else {
+                                    Toast.makeText(requireContext(),
+                                            "Connecting to Discord…",
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }
                         }
 
                         if (item.key.equals("enableGyro") || item.key.equals("disableGestures")

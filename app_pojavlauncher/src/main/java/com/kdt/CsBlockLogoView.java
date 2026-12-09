@@ -99,7 +99,7 @@ public final class CsBlockLogoView extends View {
         mGlowPaint.setStyle(Paint.Style.STROKE);
         mGlowPaint.setStrokeCap(Paint.Cap.ROUND);
         mGlowPaint.setStrokeJoin(Paint.Join.ROUND);
-        mGlowPaint.setColor(0xFFF0B35E);
+        mGlowPaint.setColor(0xFFC8CBD0);
 
         mShinePaint.setStyle(Paint.Style.STROKE);
         mShinePaint.setStrokeCap(Paint.Cap.ROUND);
@@ -111,10 +111,10 @@ public final class CsBlockLogoView extends View {
         mHaloPaint.setStyle(Paint.Style.FILL);
 
         mSparkPaint.setStyle(Paint.Style.FILL);
-        mSparkPaint.setColor(0xFFE8756F);
+        mSparkPaint.setColor(0xFFD8DBE1);
 
         mSparkGlowPaint.setStyle(Paint.Style.FILL);
-        mSparkGlowPaint.setColor(0xFFE8756F);
+        mSparkGlowPaint.setColor(0xFFD8DBE1);
 
         setLayerType(LAYER_TYPE_HARDWARE, null);
     }
@@ -226,7 +226,7 @@ public final class CsBlockLogoView extends View {
 
         float top = mOffsetY, bottom = mOffsetY + DESIGN_H * mScale;
         mInkGradient = new LinearGradient(0, top, 0, bottom,
-                new int[]{0xFFFFF4E6, 0xFFF6C177, 0xFFC98A3C},
+                new int[]{0xFFFFF4E6, 0xFFD6D9DE, 0xFF9FA2A7},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
         mInkPaint.setShader(mInkGradient);
 
@@ -238,7 +238,7 @@ public final class CsBlockLogoView extends View {
         mShinePaint.setShader(mShineGradient);
 
         mHaloGradient = new RadialGradient(w * 0.5f, h * 0.5f, Math.max(1f, Math.min(w, h) * 0.8f),
-                new int[]{0x2EF6C177, 0x12E8756F, 0x00E8756F},
+                new int[]{0x2ED6D9DE, 0x12D8DBE1, 0x00D8DBE1},
                 new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
         mHaloPaint.setShader(mHaloGradient);
     }

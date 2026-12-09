@@ -165,7 +165,7 @@ public class LocalLoginFragment extends Fragment {
         boolean freeOk = len > 0 && !new File(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json").exists();
         if (mCounter != null) {
             mCounter.setText(len + " / 16");
-            mCounter.setTextColor(len > 16 ? 0xFFF0B35E : lenOk ? 0xFFCFC9BE : 0xFF726E66);
+            mCounter.setTextColor(len > 16 ? 0xFFC8CBD0 : lenOk ? 0xFFCFC9BE : 0xFF726E66);
         }
         rule(mRuleLenDot, mRuleLen, lenOk);
         rule(mRuleCharsDot, mRuleChars, charsOk);

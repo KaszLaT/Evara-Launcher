@@ -39,6 +39,7 @@ import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
+import net.kdt.pojavlaunch.discord.DiscordPresenceManager;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
@@ -870,6 +871,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
         bindAccount();
+        DiscordPresenceManager.get(requireContext()).setBrowsing();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
         registerDlListeners();
@@ -1449,7 +1451,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LinearLayout buttons = new LinearLayout(requireContext());
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setGravity(android.view.Gravity.END);
-        TextView cancel = pillButton("CANCEL", 0xFFF0B35E, dp);
+        TextView cancel = pillButton("CANCEL", 0xFFC8CBD0, dp);
         TextView delete = pillButton("DELETE", 0xFFE8756F, dp);
         buttons.addView(cancel);
         buttons.addView(delete);
@@ -1568,7 +1570,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(iconRes);
-        icon.setColorFilter(0xFFF0B35E);
+        icon.setColorFilter(0xFFC8CBD0);
         int size = (int) (18 * dp);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(size, size);
         ilp.rightMargin = (int) (12 * dp);

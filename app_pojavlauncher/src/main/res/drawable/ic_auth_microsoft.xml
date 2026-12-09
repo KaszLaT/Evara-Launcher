@@ -17,6 +17,6 @@
         android:pathData="M2,12.5h9.5v9.5h-9.5z" />
     <!-- Bottom-Right: Yellow -->
     <path
-        android:fillColor="#FFB900"
+        android:fillColor="#C9CCD1"
         android:pathData="M12.5,12.5h9.5v9.5h-9.5z" />
 </vector>

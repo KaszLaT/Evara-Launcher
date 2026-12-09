@@ -26,10 +26,10 @@ import androidx.annotation.NonNull;
  */
 public final class FingerPointerView extends View {
 
-    private static final int FINGER_COLOR     = 0xFFF0B35E;
-    private static final int FINGER_HIGHLIGHT = 0xFFF6C177;
+    private static final int FINGER_COLOR     = 0xFFC8CBD0;
+    private static final int FINGER_HIGHLIGHT = 0xFFD6D9DE;
     private static final int FINGER_SHADOW    = 0x446B3FC6;
-    private static final int FINGER_BORDER    = 0xFFF0B35E;
+    private static final int FINGER_BORDER    = 0xFFC8CBD0;
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);

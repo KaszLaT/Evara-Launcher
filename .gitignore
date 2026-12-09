@@ -27,3 +27,4 @@ fs-manager-udroid/
 
 # Agent local skills
 .agents/
+app_pojavlauncher/src/main/jniLibs-preview/

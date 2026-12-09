@@ -260,7 +260,7 @@ public class BootLogOverlay extends FrameLayout {
         int from = Math.max(0, batch.size() - MAX_LINES);
         for (int i = from; i < batch.size(); i++) appendStyled(style(batch.get(i)));
         mCounter.setText(String.format(Locale.US, "%d err · %d warn", mErrors, mWarnings));
-        mCounter.setTextColor(mErrors > 0 ? 0xFFE8A0A6 : mWarnings > 0 ? 0xFFF0B35E : 0xFF726E66);
+        mCounter.setTextColor(mErrors > 0 ? 0xFFE8A0A6 : mWarnings > 0 ? 0xFFC8CBD0 : 0xFF726E66);
     }
 
     private CharSequence style(String raw) {
@@ -270,7 +270,7 @@ public class BootLogOverlay extends FrameLayout {
         if (up.contains("FATAL") || up.contains("ERROR") || up.contains("EXCEPTION") || up.contains("CRASH")) {
             color = 0xFFE8A0A6; mErrors++;
         } else if (up.contains("WARN")) {
-            color = 0xFFF0B35E; mWarnings++;
+            color = 0xFFC8CBD0; mWarnings++;
         } else if (up.contains("DEBUG") || up.contains("TRACE") || up.startsWith("[")) {
             color = 0xFFA19C92;
         } else if (up.contains("INFO") || up.contains("LOADING") || up.contains("STARTING")) {

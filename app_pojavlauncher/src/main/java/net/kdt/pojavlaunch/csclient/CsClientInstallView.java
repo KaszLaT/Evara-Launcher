@@ -202,7 +202,7 @@ public final class CsClientInstallView extends View {
         mRingRect.set(cx - midRadius, cy - midRadius, cx + midRadius, cy + midRadius);
         mRingPaint.setStrokeWidth(dp(2.5f));
         mRingPaint.setShader(new SweepGradient(cx, cy,
-                new int[]{0x005BD097, 0xFFF0B35E, 0xFFE8756F, 0x005BD097},
+                new int[]{0x005BD097, 0xFFC8CBD0, 0xFFD8DBE1, 0x005BD097},
                 new float[]{0f, 0.45f, 0.85f, 1f}));
 
         canvas.save();
@@ -224,7 +224,7 @@ public final class CsClientInstallView extends View {
         // Active Progress Sweep
         float sweep = 360f * (mShownProgress / 100f);
         int primaryColor = mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFF7F4EE);
-        int secondaryColor = mIsDone ? 0xFFF0B35E : (mIsFailed ? 0xFFF26D6D : 0xFFA19C92);
+        int secondaryColor = mIsDone ? 0xFFC8CBD0 : (mIsFailed ? 0xFFF26D6D : 0xFFA19C92);
 
         mRingPaint.setStrokeWidth(dp(5.5f));
         mRingPaint.setColor(primaryColor);
@@ -246,7 +246,7 @@ public final class CsClientInstallView extends View {
             float py = cy + (float) Math.sin(pAngle) * pRad;
 
             mGlowPaint.setStyle(Paint.Style.FILL);
-            mGlowPaint.setColor(i % 2 == 0 ? 0xFFF0B35E : 0xFF6FD6A8);
+            mGlowPaint.setColor(i % 2 == 0 ? 0xFFC8CBD0 : 0xFF6FD6A8);
             mGlowPaint.setAlpha((int) (120 + 100 * Math.sin(pAngle + mPhase)));
             canvas.drawCircle(px, py, dp(2f), mGlowPaint);
         }
@@ -284,7 +284,7 @@ public final class CsClientInstallView extends View {
         // Status Badge Pill
         float badgeY = textTop + dp(22);
         String badgeText = mIsDone ? "READY • VERIFIED" : (mIsFailed ? "ERROR • STOPPED" : mStatus);
-        int badgeColor = mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFF0B35E);
+        int badgeColor = mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFC8CBD0);
 
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(0x18FFFFFF);
@@ -323,9 +323,9 @@ public final class CsClientInstallView extends View {
         // Active Filled Beam
         float fillRight = left + (right - left) * (mShownProgress / 100f);
         if (fillRight > left) {
-            mCardPaint.setColor(mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFF0B35E));
+            mCardPaint.setColor(mIsDone ? 0xFF6FD6A8 : (mIsFailed ? 0xFFF26D6D : 0xFFC8CBD0));
             mCardPaint.setShader(new LinearGradient(left, 0, Math.max(left + 1, fillRight), 0,
-                    new int[]{0xFFF0B35E, 0xFF6FD6A8, 0xFFF7F4EE},
+                    new int[]{0xFFC8CBD0, 0xFF6FD6A8, 0xFFF7F4EE},
                     new float[]{0f, 0.75f, 1f}, Shader.TileMode.CLAMP));
             mCardRect.set(left, railY, fillRight, railY + railH);
             canvas.drawRoundRect(mCardRect, dp(3.5f), dp(3.5f), mCardPaint);

@@ -153,6 +153,14 @@ android {
 
     // Termux/ARM hosts can't run the NDK's x86-64 host toolchain. Build a
     // UI-only APK there with: sh gradlew assembleDebug -Pevara.noNative
+    // Stub JNI libraries live in jniLibs-preview (local, git-ignored).
+    if (project.hasProperty('evara.noNative')) {
+        sourceSets {
+            main {
+                jniLibs.srcDirs += 'src/main/jniLibs-preview'
+            }
+        }
+    }
     if (!project.hasProperty('evara.noNative')) {
         externalNativeBuild {
             ndkBuild {

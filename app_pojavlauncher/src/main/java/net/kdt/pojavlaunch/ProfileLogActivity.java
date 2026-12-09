@@ -145,7 +145,7 @@ public class ProfileLogActivity extends AppCompatActivity {
             String line = text.substring(start, end).toLowerCase(java.util.Locale.ROOT);
             int color = 0xFFF2F2F2;
             if (line.contains("error") || line.contains("exception") || line.contains("fatal")) color = 0xFFFF737D;
-            else if (line.contains("warn")) color = 0xFFFFC857;
+            else if (line.contains("warn")) color = 0xFFDBDEE3;
             else if (line.contains("debug") || line.contains("trace")) color = 0xFF8A8C92;
             styled.setSpan(new android.text.style.ForegroundColorSpan(color), start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             start = end + 1;

@@ -58,6 +58,7 @@ import net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput;
 import net.kdt.pojavlaunch.customcontrols.mouse.GyroControl;
 import net.kdt.pojavlaunch.customcontrols.mouse.HotbarView;
 import net.kdt.pojavlaunch.customcontrols.mouse.Touchpad;
+import net.kdt.pojavlaunch.discord.DiscordPresenceManager;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import android.content.SharedPreferences;
@@ -152,6 +153,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
 
         minecraftProfile = LauncherProfiles.getCurrentProfile();
+        if (minecraftProfile != null) {
+            DiscordPresenceManager.get(this).setPlaying(
+                    minecraftProfile.name, minecraftProfile.lastVersionId);
+        }
         mLaunchAccountName = getIntent().getStringExtra(EXTRA_ACCOUNT_NAME);
         if (mLaunchAccountName == null || mLaunchAccountName.isEmpty()) {
             mLaunchAccountName = PojavProfile.getCurrentProfileName(this);
@@ -465,6 +470,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        DiscordPresenceManager.get(this).setBrowsing();
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
         Tools.MAIN_HANDLER.removeCallbacks(mFirstFrameWatcher);
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionEnd(this);
@@ -585,8 +591,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (mFpsDot == null) mFpsDot = makeHudDot(chip);
 
         // Colour grade: platinum ≥60, soft amber 30–59, soft red <30.
-        final int color = fps >= 60 ? 0xFFF7F4EE : (fps >= 30 ? 0xFFF0B35E : 0xFFF26D6D);
-        final int dotColor = fps >= 60 ? 0xFF6FD6A8 : (fps >= 30 ? 0xFFF0B35E : 0xFFF26D6D);
+        final int color = fps >= 60 ? 0xFFF7F4EE : (fps >= 30 ? 0xFFC8CBD0 : 0xFFF26D6D);
+        final int dotColor = fps >= 60 ? 0xFF6FD6A8 : (fps >= 30 ? 0xFFC8CBD0 : 0xFFF26D6D);
         mFpsDot.setColor(dotColor);
 
         // ── Rolling odometer: the number glides from the old value to the
@@ -631,8 +637,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             } catch (Throwable ignored) { mDeviceTotalMemMb = 0; }
         }
         float frac = mDeviceTotalMemMb > 0 ? (float) mb / mDeviceTotalMemMb : 0f;
-        int numColor = frac < 0.45f ? 0xFFF7F4EE : (frac < 0.7f ? 0xFFF0B35E : 0xFFF26D6D);
-        mMemDot.setColor(frac < 0.45f ? 0xFF6FD6A8 : (frac < 0.7f ? 0xFFF0B35E : 0xFFF26D6D));
+        int numColor = frac < 0.45f ? 0xFFF7F4EE : (frac < 0.7f ? 0xFFC8CBD0 : 0xFFF26D6D);
+        mMemDot.setColor(frac < 0.45f ? 0xFF6FD6A8 : (frac < 0.7f ? 0xFFC8CBD0 : 0xFFF26D6D));
 
         String num = String.valueOf(mb);
         android.text.SpannableString text = new android.text.SpannableString(num + " MB");

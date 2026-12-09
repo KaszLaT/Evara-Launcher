@@ -111,13 +111,13 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
 
         mBaseGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFFF6C177, 0xFFF0B35E, 0xFFC98A3C},
+                new int[]{0xFFD6D9DE, 0xFFC8CBD0, 0xFF9FA2A7},
                 new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
         mSheenGradient = new LinearGradient(0, 0, w * 0.32f, h,
                 new int[]{0x00FFF4E6, 0x66FFF4E6, 0x00FFF4E6},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
-                new int[]{0x00FFF4E6, 0x66FFF4E6, 0xCCF0B35E, 0x66E8756F, 0x00E8756F},
+                new int[]{0x00FFF4E6, 0x66FFF4E6, 0xCCC8CBD0, 0x66E8756F, 0x00E8756F},
                 new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP);
         mBasePaint.setShader(mBaseGradient);
         mSheenPaint.setShader(mSheenGradient);
@@ -339,11 +339,11 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         // Glow + edge highlight above content.
         if (mLaunching) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor(0x55F0B35E);
+            mStrokePaint.setColor(0x55C8CBD0);
             mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.3f));
             canvas.drawPath(mRoundPath, mStrokePaint);
         }
-        mStrokePaint.setColor(mStopMode ? 0xFFFFC9C4 : mLaunching ? 0xCCF6C177 : 0x66F0B35E);
+        mStrokePaint.setColor(mStopMode ? 0xFFFFC9C4 : mLaunching ? 0xCCD6D9DE : 0x66C8CBD0);
         mStrokePaint.setStrokeWidth(dp(1.15f));
         canvas.drawPath(mRoundPath, mStrokePaint);
 
@@ -379,7 +379,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             int life = mPLife[i];
             if (life <= 0) continue;
             int alpha = Math.min(220, life * 9);
-            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xE8756F : 0xF0B35E));
+            mParticlePaint.setColor((alpha << 24) | (i % 3 == 0 ? 0xE8756F : 0xC8CBD0));
             canvas.drawCircle(mPX[i], mPY[i], dp(i % 4 == 0 ? 1.7f : 1.1f), mParticlePaint);
         }
     }

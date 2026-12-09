@@ -34,9 +34,9 @@ public final class MotdRenderer {
     };
     private static final int[] LEGACY_COLORS = {
             0xFF000000, 0xFF0000AA, 0xFF00AA00, 0xFF00AAAA,
-            0xFFAA0000, 0xFFAA00AA, 0xFFFFAA00, 0xFFAAAAAA,
+            0xFFAA0000, 0xFFAA00AA, 0xFFBEC1C6, 0xFFAAAAAA,
             0xFF555555, 0xFF5555FF, 0xFF55FF55, 0xFF55FFFF,
-            0xFFFF5555, 0xFFFF55FF, 0xFFFFFF55, 0xFFFFFFFF
+            0xFFFF5555, 0xFFFF55FF, 0xFFFCFFFF, 0xFFFFFFFF
     };
     private static final String[] NAMED = {
             "black","dark_blue","dark_green","dark_aqua",

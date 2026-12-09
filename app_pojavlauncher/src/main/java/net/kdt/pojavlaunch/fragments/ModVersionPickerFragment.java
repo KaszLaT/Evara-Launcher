@@ -685,7 +685,7 @@ public class ModVersionPickerFragment extends Fragment {
                     case CHANNEL_BETA:
                         holder.recBadge.setVisibility(View.VISIBLE);
                         holder.recBadge.setText(R.string.mp_channel_beta);
-                        holder.recBadge.setTextColor(0xFFF6C177);
+                        holder.recBadge.setTextColor(0xFFD6D9DE);
                         holder.recBadge.setBackgroundResource(R.drawable.vp_tag_channel);
                         break;
                     case CHANNEL_ALPHA:

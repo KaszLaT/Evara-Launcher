@@ -2,7 +2,7 @@
 <!-- Accent ring + violet wash marking the PRIMARY instance card. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#2EF0B35E" />
+    <solid android:color="#2EC8CBD0" />
     <corners android:radius="18dp" />
-    <stroke android:width="2dp" android:color="#A9F0B35E" />
+    <stroke android:width="2dp" android:color="#A9C8CBD0" />
 </shape>

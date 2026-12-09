@@ -12,7 +12,7 @@
 
     <!-- Body stone face (front) -->
     <path
-        android:fillColor="#7D6B56"
+        android:fillColor="#7A7D82"
         android:pathData="M4,12h20v18h-20z" />
 
     <!-- Green grass top (Refined green) -->
@@ -22,7 +22,7 @@
 
     <!-- Right side face (lighter) -->
     <path
-        android:fillColor="#9E865E"
+        android:fillColor="#95989D"
         android:pathData="M24,6 L30,10 L30,28 L24,24 Z" />
 
     <!-- Top right face -->

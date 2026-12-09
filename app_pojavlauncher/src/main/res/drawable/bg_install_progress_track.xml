@@ -12,9 +12,9 @@
             <shape android:shape="rectangle">
                 <gradient
                     android:angle="0"
-                    android:startColor="#E8DCB4"
+                    android:startColor="#EBEEF3"
                     android:centerColor="@color/evara_gold_pale"
-                    android:endColor="#BFAA76"
+                    android:endColor="#B9BCC1"
                     android:type="linear" />
                 <corners android:radius="999dp" />
             </shape>
@@ -23,7 +23,7 @@
     <item android:id="@android:id/secondaryProgress">
         <clip>
             <shape android:shape="rectangle">
-                <solid android:color="#40D8C79A" />
+                <solid android:color="#40D6D9DE" />
                 <corners android:radius="999dp" />
             </shape>
         </clip>

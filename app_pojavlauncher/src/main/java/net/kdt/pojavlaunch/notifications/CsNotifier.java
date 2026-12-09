@@ -333,7 +333,7 @@ public final class CsNotifier {
             head.addView(mTitle, tlp);
 
             mPercent = new TextView(ctx);
-            mPercent.setTextColor(0xFFF0B35E);
+            mPercent.setTextColor(0xFFC8CBD0);
             mPercent.setTextSize(11.5f);
             mPercent.setTypeface(Typeface.DEFAULT_BOLD);
             mPercent.setIncludeFontPadding(false);
@@ -375,7 +375,7 @@ public final class CsNotifier {
             if (actionLabel != null && action != null && mType == TYPE_ERROR) {
                 mAction = new TextView(ctx);
                 mAction.setText(actionLabel);
-                mAction.setTextColor(0xFFF0B35E);
+                mAction.setTextColor(0xFFC8CBD0);
                 mAction.setTextSize(11f);
                 mAction.setTypeface(Typeface.DEFAULT_BOLD);
                 mAction.setIncludeFontPadding(false);
@@ -469,7 +469,7 @@ public final class CsNotifier {
                 case TYPE_SUCCESS: return 0xFF6FD6A8;
                 case TYPE_ERROR: return 0xFFFF8A9B;
                 case TYPE_PROGRESS: return 0xFFB39DF0;
-                default: return 0xFFF0B35E;
+                default: return 0xFFC8CBD0;
             }
         }
     }

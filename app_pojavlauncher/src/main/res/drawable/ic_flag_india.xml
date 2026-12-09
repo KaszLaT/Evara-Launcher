@@ -9,7 +9,7 @@
     <!-- clip to a rounded rectangle -->
     <clip-path android:pathData="M2,0 H28 A2,2 0 0 1 30,2 V18 A2,2 0 0 1 28,20 H2 A2,2 0 0 1 0,18 V2 A2,2 0 0 1 2,0 Z" />
     <!-- saffron -->
-    <path android:fillColor="#FF9933" android:pathData="M0,0 H30 V6.67 H0 Z" />
+    <path android:fillColor="#B5B8BD" android:pathData="M0,0 H30 V6.67 H0 Z" />
     <!-- white -->
     <path android:fillColor="@color/evara_ivory" android:pathData="M0,6.67 H30 V13.33 H0 Z" />
     <!-- India green -->

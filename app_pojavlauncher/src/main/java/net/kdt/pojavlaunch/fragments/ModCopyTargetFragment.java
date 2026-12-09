@@ -252,7 +252,7 @@ public class ModCopyTargetFragment extends Fragment {
                     // The warning the page was missing: "I copied it and nothing
                     // happened" is almost always this, said out loud.
                     h.meta.append("\n• already contains " + mModFile.getName());
-                    h.meta.setTextColor(0xFFF0B26B);
+                    h.meta.setTextColor(0xFFC9CCD1);
                 }
                 h.itemView.setOnClickListener(v -> copyTo(t));
             }

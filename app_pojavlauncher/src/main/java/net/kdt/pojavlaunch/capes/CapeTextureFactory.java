@@ -26,11 +26,11 @@ public class CapeTextureFactory {
         if (id.contains("minecon_2011") || id.contains("2011")) {
             // Minecon 2011: Red background with Iron Pickaxe
             fillCapeBase(canvas, paint, 0xFF8A1E1E, 0xFF701616);
-            drawPickaxe(canvas, paint, 0xFFCCCCCC, 0xFF7A4A22);
+            drawPickaxe(canvas, paint, 0xFFCCCCCC, 0xFF5D6065);
         } else if (id.contains("minecon_2012") || id.contains("2012")) {
             // Minecon 2012: Deep Blue with Golden Pickaxe
             fillCapeBase(canvas, paint, 0xFF1B2E5C, 0xFF142245);
-            drawPickaxe(canvas, paint, 0xFFF5C518, 0xFF7A4A22);
+            drawPickaxe(canvas, paint, 0xFFD2D5DA, 0xFF5D6065);
         } else if (id.contains("minecon_2013") || id.contains("2013")) {
             // Minecon 2013: Emerald Green with Piston
             fillCapeBase(canvas, paint, 0xFF1F5C26, 0xFF16441C);
@@ -156,7 +156,7 @@ public class CapeTextureFactory {
 
     private static void drawPiston(Canvas canvas, Paint paint) {
         // Wood cap
-        paint.setColor(0xFF8A5A30);
+        paint.setColor(0xFF6D7075);
         canvas.drawRect(3, 3, 9, 5, paint);
         // Iron rod
         paint.setColor(0xFFB0B0B0);
@@ -175,7 +175,7 @@ public class CapeTextureFactory {
         canvas.drawRect(4, 6, 5, 7, paint);
         canvas.drawRect(7, 6, 8, 7, paint);
         // Nose
-        paint.setColor(0xFFA89480);
+        paint.setColor(0xFFA4A7AC);
         canvas.drawRect(5, 7, 7, 10, paint);
     }
 
@@ -216,17 +216,17 @@ public class CapeTextureFactory {
 
     private static void drawVanillaSunset(Canvas canvas, Paint paint) {
         // Sun
-        paint.setColor(0xFFFCD34D);
+        paint.setColor(0xFFE1E4E9);
         canvas.drawRect(5, 3, 7, 5, paint);
         // Mountains
-        paint.setColor(0xFFD97706);
+        paint.setColor(0xFF919499);
         canvas.drawRect(2, 8, 10, 11, paint);
-        paint.setColor(0xFF92400E);
+        paint.setColor(0xFF595C61);
         canvas.drawRect(2, 11, 10, 16, paint);
     }
 
     private static void drawMigratorStar(Canvas canvas, Paint paint) {
-        paint.setColor(0xFFFBBF24);
+        paint.setColor(0xFFCFD2D7);
         // Star cross
         canvas.drawRect(5, 4, 7, 12, paint);
         canvas.drawRect(3, 7, 9, 9, paint);
@@ -257,7 +257,7 @@ public class CapeTextureFactory {
         paint.setColor(0xFFFFFFFF);
         canvas.drawRect(5, 4, 7, 10, paint);
         canvas.drawRect(3, 6, 9, 8, paint);
-        paint.setColor(0xFFFBBF24);
+        paint.setColor(0xFFCFD2D7);
         canvas.drawRect(5, 6, 7, 8, paint);
     }
 
@@ -291,7 +291,7 @@ public class CapeTextureFactory {
         canvas.drawRect(2, 3, 10, 5, paint);
         canvas.drawRect(2, 7, 10, 9, paint);
         canvas.drawRect(2, 11, 10, 13, paint);
-        paint.setColor(0xFFFED7AA);
+        paint.setColor(0xFFECEFF4);
         canvas.drawRect(2, 5, 10, 7, paint);
         canvas.drawRect(2, 9, 10, 11, paint);
     }

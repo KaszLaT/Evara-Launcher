@@ -15,7 +15,7 @@
 
     <!-- ground -->
     <color name="au_page">@color/evara_obsidian</color>
-    <color name="au_page_glow">#14F0B35E</color>
+    <color name="au_page_glow">#14C8CBD0</color>
     <color name="au_surface">#F511141A</color>
 
     <!-- elevations -->

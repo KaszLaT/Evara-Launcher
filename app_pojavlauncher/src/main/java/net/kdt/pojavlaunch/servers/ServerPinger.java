@@ -188,7 +188,7 @@ public class ServerPinger {
     }
 
     private static void writeVarInt(DataOutputStream out, int v) throws Exception {
-        while ((v & 0xFFFFFF80) != 0) { out.writeByte((v & 0x7F) | 0x80); v >>>= 7; }
+        while ((v & 0xFFFCFFFF) != 0) { out.writeByte((v & 0x7F) | 0x80); v >>>= 7; }
         out.writeByte(v);
     }
 

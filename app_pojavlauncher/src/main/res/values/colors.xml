@@ -126,6 +126,6 @@
     <color name="like_active">@color/evara_coral</color>
     <color name="installed_color">@color/evara_success</color>
 
-    <color name="bg_nav_item_active">#33F0B35E</color>
+    <color name="bg_nav_item_active">#33C8CBD0</color>
     <color name="premium_cyan">@color/evara_gold</color>
 </resources>

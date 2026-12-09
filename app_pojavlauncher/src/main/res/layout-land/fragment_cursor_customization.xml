@@ -429,7 +429,7 @@
                         <ImageView android:id="@+id/color_cyan" style="@style/CsColorSwatch" android:backgroundTint="@color/evara_gold" android:contentDescription="@null" />
                         <ImageView android:id="@+id/color_purple" style="@style/CsColorSwatch" android:backgroundTint="@color/evara_gold" android:contentDescription="@null" />
                         <ImageView android:id="@+id/color_red" style="@style/CsColorSwatch" android:backgroundTint="#FF3D00" android:contentDescription="@null" />
-                        <ImageView android:id="@+id/color_yellow" style="@style/CsColorSwatch" android:backgroundTint="#FFEA00" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/color_yellow" style="@style/CsColorSwatch" android:backgroundTint="#EDF0F5" android:contentDescription="@null" />
                         <ImageView android:id="@+id/color_white" style="@style/CsColorSwatch" android:backgroundTint="@color/evara_ivory" android:contentDescription="@null" />
                     </LinearLayout>
                 </HorizontalScrollView>

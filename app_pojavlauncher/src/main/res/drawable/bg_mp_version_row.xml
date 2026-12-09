@@ -13,7 +13,7 @@
             <item android:width="3dp">
                 <shape android:shape="rectangle">
                     <corners android:topLeftRadius="16dp" android:bottomLeftRadius="16dp" />
-                    <gradient android:angle="90" android:startColor="@color/evara_ivory_dim" android:endColor="#33F0B35E" />
+                    <gradient android:angle="90" android:startColor="@color/evara_ivory_dim" android:endColor="#33C8CBD0" />
                 </shape>
             </item>
         </layer-list>

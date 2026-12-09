@@ -56,7 +56,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     private static final int COLOR_TEXT_PRIMARY = 0xFFF0F0F3;
     private static final int COLOR_TEXT_SECONDARY = 0xFFFFFFFF;
     private static final int COLOR_SUCCESS = 0xFF6FD6A8;
-    private static final int COLOR_AMBER = 0xFFD8C79A;
+    private static final int COLOR_AMBER = 0xFFD6D9DE;
 
     public ProgressLayout(@NonNull Context context) {
         super(context);
