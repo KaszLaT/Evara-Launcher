@@ -16,12 +16,23 @@ import java.util.concurrent.Executors;
 /**
  * Keeps the user's Discord Rich Presence in sync with the launcher.
  *
- * <p>Discord only accepts presence updates for a registered application ID, so
- * the user supplies one in Settings → Launcher → Discord Rich Presence. The
- * connection is entirely local (127.0.0.1 ports 6463-6472): the Discord app
- * must be installed and signed in, or a local RPC bridge must be running.</p>
+ * <p>Presence is on by default and uses the Horizon/Evara application ID
+ * baked into the build, so there is nothing to configure. Power users can
+ * still paste a different Application ID in Settings → Launcher → Discord
+ * Rich Presence to override it. The connection is entirely local
+ * (127.0.0.1 ports 6463-6472): the Discord app must be installed and signed
+ * in, or a local RPC bridge must be running.</p>
  */
 public final class DiscordPresenceManager {
+
+    /**
+     * Built-in application ID. CS Launcher's Horizon app is publicly
+     * registered for Rich Presence, so Evara can use it without asking the
+     * user to create a Discord application. The app name/icon shown by
+     * Discord are server-side properties of that application; the activity
+     * title/state and large_text still carry the Evara branding.
+     */
+    public static final String DEFAULT_CLIENT_ID = "1563857609738690560";
 
     public static final String PREF_ENABLED = "discord_rpc_enabled";
     public static final String PREF_CLIENT_ID = "discord_rpc_client_id";
@@ -92,8 +103,8 @@ public final class DiscordPresenceManager {
             playing = false;
             startTimestamp = System.currentTimeMillis() / 1000L;
         }
-        details = "In the launcher";
-        state = "Evara " + BuildConfig.VERSION_NAME;
+        details = "In the Evara launcher";
+        state = "Browsing instances  ·  " + BuildConfig.VERSION_NAME;
         requestSend();
     }
 
@@ -121,20 +132,17 @@ public final class DiscordPresenceManager {
             Toast.makeText(activity, "Connected to Discord already", Toast.LENGTH_SHORT).show();
             return;
         }
-        final String id = clientId == null ? "" : clientId.trim();
+        final String requested = clientId == null ? "" : clientId.trim();
+        final String id = isValidClientId(requested) ? requested : DEFAULT_CLIENT_ID;
         Thread probe = new Thread(() -> {
             String result;
             DiscordRpcClient testClient = null;
             try {
-                if (!isValidClientId(id)) {
-                    result = "Enter a valid Discord Application ID first";
-                } else {
-                    testClient = DiscordRpcClient.connect(id, 400);
-                    if (!testClient.awaitReady(3000)) {
-                        throw new IOException("Discord did not send READY");
-                    }
-                    result = "Connected to Discord on port " + testClient.getPort();
+                testClient = DiscordRpcClient.connect(id, 400);
+                if (!testClient.awaitReady(3000)) {
+                    throw new IOException("Discord did not send READY");
                 }
+                result = "Connected to Discord on port " + testClient.getPort();
             } catch (Exception e) {
                 String reason = e.getMessage() == null ? "" : e.getMessage().toLowerCase();
                 result = reason.contains("closed") || reason.contains("refused")
@@ -250,12 +258,14 @@ public final class DiscordPresenceManager {
     }
 
     private boolean isEnabledNow() {
-        return prefs.getBoolean(PREF_ENABLED, false) && isValidClientId(currentClientId());
+        return prefs.getBoolean(PREF_ENABLED, true) && isValidClientId(currentClientId());
     }
 
+    /** User override when present, otherwise the built-in Evara/Horizon app. */
     private String currentClientId() {
         String value = prefs.getString(PREF_CLIENT_ID, "");
-        return value == null ? "" : value.trim();
+        value = value == null ? "" : value.trim();
+        return isValidClientId(value) ? value : DEFAULT_CLIENT_ID;
     }
 
     private static boolean isValidClientId(String clientId) {

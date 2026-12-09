@@ -128,18 +128,6 @@
                 android:textSize="9sp" />
 
             <LinearLayout
-                android:id="@+id/about_link_discord"
-                style="@style/AbLink">
-
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_discord" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_discord_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_discord_sub" />
-                </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/about_link_website"
                 style="@style/AbLink">
 
@@ -201,57 +189,15 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    style="@style/AbTeamTile"
+                    android:layout_width="match_parent">
 
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_rohit" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="ROHIT_45" />
-                            <TextView style="@style/AbTeamRole" android:text="LEAD DEVELOPER" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_notdanger" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="NOT DANGER" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_mineradi" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="MINER_ADI" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
-                        <FrameLayout style="@style/AbAvatarRing">
-                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_ender" />
-                        </FrameLayout>
-                        <LinearLayout style="@style/AbTeamTextCol">
-                            <TextView style="@style/AbTeamName" android:text="ENDER" />
-                            <TextView style="@style/AbTeamRole" android:text="FOUNDER" />
-                        </LinearLayout>
+                    <FrameLayout style="@style/AbAvatarRing">
+                        <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_szlxsh" />
+                    </FrameLayout>
+                    <LinearLayout style="@style/AbTeamTextCol">
+                        <TextView style="@style/AbTeamName" android:text="SZLXSH" />
+                        <TextView style="@style/AbTeamRole" android:text="MAIN DEVELOPER" />
                     </LinearLayout>
                 </LinearLayout>
 

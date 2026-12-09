@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evara team mark: silver monogram on obsidian. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#0B0D12"
+        android:pathData="M54,2 A52,52 0 1,1 53.99,2 Z" />
+
+    <path
+        android:fillColor="#171A21"
+        android:pathData="M54,8 A46,46 0 1,1 53.99,8 Z" />
+
+    <path
+        android:pathData="M54,14 A40,40 0 1,1 53.99,14 Z"
+        android:strokeColor="#7A7E88"
+        android:strokeWidth="1.2" />
+
+    <path
+        android:pathData="M69,39 C64,31 43,30 41,43 C39,55 69,54 69,68 C69,81 48,82 40,72"
+        android:strokeColor="#E8E8EC"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:pathData="M54,20 A34,34 0 0,1 88,54"
+        android:strokeColor="#B9BCC4"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round" />
+</vector>

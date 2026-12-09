@@ -99,6 +99,22 @@ public final class LaunchTracker {
     /** Hard reset (e.g. activity destroyed mid-launch). */
     public static void idle() { setPhase(Phase.IDLE); }
 
+    /**
+     * Release a download-side sequence that never reached STARTING (user
+     * pressed STOP, the transfer errored before onDownloadFailed, or the
+     * worker thread died). Without this the tracker stayed in DOWNLOADING
+     * forever, so every later PLAY tap was rejected as "tasks ongoing" — the
+     * launcher looked frozen. STARTING/FAILED/IDLE are never touched here.
+     */
+    public static void idleIfStuck() {
+        synchronized (LaunchTracker.class) {
+            if (sPhase == Phase.PREPARING || sPhase == Phase.VERIFYING
+                    || sPhase == Phase.RUNTIME || sPhase == Phase.DOWNLOADING) {
+                setPhase(Phase.IDLE);
+            }
+        }
+    }
+
     @NonNull public static Phase getPhase() { return sPhase; }
     @Nullable public static String getProfileName() { return sProfileName; }
     @Nullable public static String getVersionId() { return sVersionId; }

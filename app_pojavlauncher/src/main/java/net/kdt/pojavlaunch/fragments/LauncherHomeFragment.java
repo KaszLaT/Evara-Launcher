@@ -140,7 +140,16 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private boolean mDlListening = false;
     private android.animation.ValueAnimator mDlIconPulse;
     private android.animation.ValueAnimator mDlShimmer;
+    private android.animation.ValueAnimator mDlBarAnimator;
     private int mDlLastProgress = 0;
+    /**
+     * Download progress arrives ~30x/second. Pushing every tick into the main
+     * thread (text layout + a fresh bar animator each time) starves input on
+     * low-end devices and was a direct cause of the "launcher freezes when a
+     * download starts" reports. Coalesce to a comfortable ~12fps.
+     */
+    private static final long DL_UI_MIN_INTERVAL_MS = 84L;
+    private long mDlLastUiTick = 0L;
 
     public LauncherHomeFragment() {
         super(R.layout.fragment_launcher_home);
@@ -205,26 +214,19 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         mAccountChip.setOnClickListener(v -> switchAccount());
 
-        // ── Brand cluster (top-left, Phase 8): YouTube red / Discord blurple.
-        //    Slides in from the left while the account chip lands on the right;
-        //    the pills pop one after another (anime stagger). ──
+        // ── Brand cluster (top-left): a single silver YouTube pill.
+        //    Slides in from the left while the account chip lands on the right.
+        //    The Discord community entry point is intentionally retired for now. ──
         View brand = view.findViewById(R.id.lh_brand_cluster);
         View yt = view.findViewById(R.id.lh_btn_youtube);
-        View dc = view.findViewById(R.id.lh_btn_discord);
         if (yt != null) yt.setOnClickListener(v -> {
             net.kdt.pojavlaunch.Anime.pop(v);
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
             net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.YOUTUBE);
         });
-        if (dc != null) dc.setOnClickListener(v -> {
-            net.kdt.pojavlaunch.Anime.pop(v);
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.DISCORD);
-        });
         if (brand != null) {
             net.kdt.pojavlaunch.Anime.in(brand, net.kdt.pojavlaunch.Anime.Fx.FADE_RIGHT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
             net.kdt.pojavlaunch.Anime.in(yt, net.kdt.pojavlaunch.Anime.Fx.POP, 420, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
-            net.kdt.pojavlaunch.Anime.in(dc, net.kdt.pojavlaunch.Anime.Fx.POP, 500, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
 
@@ -724,17 +726,23 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
         @Override public void onProgressUpdated(int progress, int resid, Object... va) {
             if (getActivity() == null) return;
+            final long now = android.os.SystemClock.uptimeMillis();
+            if (now - mDlLastUiTick < DL_UI_MIN_INTERVAL_MS) return;
+            mDlLastUiTick = now;
             final String detail = extractDlDetail(va);
             final String title = safeResString(resid);
+            final int shown = Math.max(0, Math.min(100, progress));
             getActivity().runOnUiThread(() -> {
                 showDlPill(true);
-                if (mDlBar != null && progress >= 0) animateBarTo(Math.min(100, progress));
-                if (mDlPercent != null) mDlPercent.setText((progress >= 0 ? progress : 0) + "%");
-                if (mDlTitle != null && title != null) mDlTitle.setText(title);
+                if (mDlBar != null && progress >= 0) animateBarTo(shown);
+                if (mDlPercent != null) mDlPercent.setText(shown + "%");
+                if (mDlTitle != null && title != null && !title.contentEquals(mDlTitle.getText())) {
+                    mDlTitle.setText(title);
+                }
                 if (mDlDetail != null) {
-                    mDlDetail.setText(detail == null ? "" : detail);
-                    mDlDetail.setVisibility(detail == null || detail.isEmpty()
-                            ? View.GONE : View.VISIBLE);
+                    String next = detail == null ? "" : detail;
+                    if (!next.contentEquals(mDlDetail.getText())) mDlDetail.setText(next);
+                    mDlDetail.setVisibility(next.isEmpty() ? View.GONE : View.VISIBLE);
                 }
             });
         }
@@ -768,13 +776,15 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (mDlBar == null) return;
         int from = mDlLastProgress;
         mDlLastProgress = target;
+        if (mDlBarAnimator != null) mDlBarAnimator.cancel();
         if (Math.abs(target - from) <= 1) { mDlBar.setProgress(target); return; }
         android.animation.ValueAnimator va = android.animation.ValueAnimator.ofInt(from, target);
-        va.setDuration(320);
+        va.setDuration(220);
         va.setInterpolator(new android.view.animation.DecelerateInterpolator());
         va.addUpdateListener(a -> {
             if (mDlBar != null) mDlBar.setProgress((int) a.getAnimatedValue());
         });
+        mDlBarAnimator = va;
         va.start();
     }
 
@@ -812,6 +822,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private void stopDlAnimators() {
         if (mDlIconPulse != null) { mDlIconPulse.cancel(); mDlIconPulse = null; }
         if (mDlShimmer != null) { mDlShimmer.cancel(); mDlShimmer = null; }
+        if (mDlBarAnimator != null) { mDlBarAnimator.cancel(); mDlBarAnimator = null; }
         if (mDlIconWrap != null) { mDlIconWrap.setScaleX(1f); mDlIconWrap.setScaleY(1f); }
     }
 

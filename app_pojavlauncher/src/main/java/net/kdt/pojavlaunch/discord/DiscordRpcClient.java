@@ -141,6 +141,15 @@ final class DiscordRpcClient implements Closeable {
         activity.add("timestamps", timestamps);
         activity.addProperty("instance", true);
 
+        // The application is the public Horizon app (the ID is baked in), and
+        // its only uploaded RPC asset is the "horizon" mark. Discord app
+        // metadata is server-side, so the title stays "Horizon"; the activity
+        // text and hover caption carry the Evara name instead.
+        JsonObject assets = new JsonObject();
+        assets.addProperty("large_image", "horizon");
+        assets.addProperty("large_text", "Evara Launcher");
+        activity.add("assets", assets);
+
         JsonObject args = new JsonObject();
         args.addProperty("pid", android.os.Process.myPid());
         args.add("activity", activity);

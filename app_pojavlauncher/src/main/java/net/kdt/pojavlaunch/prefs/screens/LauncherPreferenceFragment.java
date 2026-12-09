@@ -881,17 +881,12 @@ public class LauncherPreferenceFragment extends Fragment {
                     }));
                     launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_ENABLED, SettingItem.TYPE_SWITCH,
                             "Discord Rich Presence",
-                            "Show what you're doing in Evara on your Discord profile. Needs the Discord app signed in, or a local RPC bridge running.",
-                            false));
+                            "Automatically shows Evara on your Discord profile. The built-in Evara app is used, so no setup is needed. Requires Discord with a local RPC bridge.",
+                            true));
                     launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_CLIENT_ID, SettingItem.TYPE_INPUT,
-                            "Discord Application ID",
-                            "Create an app at discord.com/developers/applications, then paste its Application ID here. Its name becomes the presence title.",
+                            "Custom Application ID (optional)",
+                            "Leave empty to use the built-in Evara presence app. Advanced: paste another registered Application ID to override it.",
                             ""));
-                    launcherItems.add(new SettingItem("discord_rpc_portal", SettingItem.TYPE_ACTION,
-                            "Open Discord Developer Portal",
-                            "Create an application, copy its Application ID, then paste it above.",
-                            null).setAction(() -> Tools.openURL(requireActivity(),
-                                    "https://discord.com/developers/applications")));
                     launcherItems.add(new SettingItem("discord_rpc_test", SettingItem.TYPE_ACTION,
                             "Test Discord Connection",
                             "Checks whether a local Discord RPC server answers on ports 6463-6472.",
@@ -1909,21 +1904,11 @@ public class LauncherPreferenceFragment extends Fragment {
                             net.kdt.pojavlaunch.prefs.SharedSettings.mirror(getContext(), item.key, checkedVal);
                             markDirty();
                             if (DiscordPresenceManager.PREF_ENABLED.equals(item.key)) {
-                                String id = mDraftPrefs.getString(
-                                        DiscordPresenceManager.PREF_CLIENT_ID, "");
-                                if (!checkedVal) {
-                                    Toast.makeText(requireContext(),
-                                            "Discord Rich Presence disabled",
-                                            Toast.LENGTH_SHORT).show();
-                                } else if (id == null || !id.trim().matches("\\d{15,25}")) {
-                                    Toast.makeText(requireContext(),
-                                            "Add your Discord Application ID below",
-                                            Toast.LENGTH_LONG).show();
-                                } else {
-                                    Toast.makeText(requireContext(),
-                                            "Connecting to Discord…",
-                                            Toast.LENGTH_SHORT).show();
-                                }
+                                Toast.makeText(requireContext(),
+                                        checkedVal
+                                                ? "Evara presence enabled — connecting to Discord…"
+                                                : "Discord Rich Presence disabled",
+                                        Toast.LENGTH_SHORT).show();
                             }
                         }
 

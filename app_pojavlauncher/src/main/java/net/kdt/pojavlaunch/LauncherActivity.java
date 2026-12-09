@@ -316,12 +316,20 @@ public class LauncherActivity extends BaseActivity {
         // Begin the LAUNCH sequence — phases now drive a premium launch overlay
         // that is completely separate from the download experience.
         net.kdt.pojavlaunch.launch.LaunchTracker.begin(prof.name, normalizedVersionId);
-        new MinecraftDownloader().start(
-                this,
-                mcVersion,
-                normalizedVersionId,
-                new ContextAwareDoneListener(this, normalizedVersionId)
-        );
+        try {
+            new MinecraftDownloader().start(
+                    this,
+                    mcVersion,
+                    normalizedVersionId,
+                    new ContextAwareDoneListener(this, normalizedVersionId)
+            );
+        } catch (Throwable t) {
+            // A synchronous failure inside start() (bad storage, missing
+            // account, corrupted profile) must release the tracker instead of
+            // wedging PLAY in "starting" forever.
+            net.kdt.pojavlaunch.launch.LaunchTracker.fail();
+            Tools.showErrorRemote(getString(R.string.mc_download_failed), t);
+        }
         return false;
     };
 

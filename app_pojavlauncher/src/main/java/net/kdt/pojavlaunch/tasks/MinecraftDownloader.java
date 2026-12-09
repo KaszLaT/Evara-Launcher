@@ -129,15 +129,24 @@ public class MinecraftDownloader {
                 downloadGame(activity, version, realVersion);
                 listener.onDownloadDone();
                 }
-            }catch (Exception e) {
+            } catch (Throwable e) {
                 if (DownloadControl.isCancellation(e)) {
                     // User pressed STOP on the download console — wind down quietly.
                     Log.i("MinecraftDownloader", "Download stopped by user");
                 } else {
+                    // Includes Errors (OOM, disk full, broken native lib): always
+                    // surface a real failure instead of leaving the launcher stuck
+                    // in "starting download" with a progress record that never ends.
+                    Log.e("MinecraftDownloader", "Download failed", e);
                     listener.onDownloadFailed(e);
                 }
+            } finally {
+                // The record must disappear on every path. When it leaked, the
+                // launcher refused every later launch ("tasks ongoing") and looked
+                // frozen. Also keeps ProgressKeeper's DoubleLaunch guard honest.
+                ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
+                net.kdt.pojavlaunch.launch.LaunchTracker.idleIfStuck();
             }
-            ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
         });
     }
 
