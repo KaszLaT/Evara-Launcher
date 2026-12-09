@@ -190,7 +190,8 @@
 
                 <LinearLayout
                     style="@style/AbTeamTile"
-                    android:layout_width="match_parent">
+                    android:layout_width="match_parent"
+                    android:layout_weight="0">
 
                     <FrameLayout style="@style/AbAvatarRing">
                         <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_szlxsh" />

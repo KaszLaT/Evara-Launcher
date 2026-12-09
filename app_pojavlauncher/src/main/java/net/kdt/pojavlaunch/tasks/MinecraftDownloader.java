@@ -144,8 +144,11 @@ public class MinecraftDownloader {
                 // The record must disappear on every path. When it leaked, the
                 // launcher refused every later launch ("tasks ongoing") and looked
                 // frozen. Also keeps ProgressKeeper's DoubleLaunch guard honest.
-                ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
-                net.kdt.pojavlaunch.launch.LaunchTracker.idleIfStuck();
+                try {
+                    ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);
+                } finally {
+                    net.kdt.pojavlaunch.launch.LaunchTracker.idleIfStuck();
+                }
             }
         });
     }
