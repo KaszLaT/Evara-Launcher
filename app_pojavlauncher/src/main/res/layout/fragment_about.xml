@@ -196,7 +196,7 @@
                         <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_szlxsh" />
                     </FrameLayout>
                     <LinearLayout style="@style/AbTeamTextCol">
-                        <TextView style="@style/AbTeamName" android:text="SZLXSH" />
+                        <TextView style="@style/AbTeamName" android:text="Szlxsh" />
                         <TextView style="@style/AbTeamRole" android:text="MAIN DEVELOPER" />
                     </LinearLayout>
                 </LinearLayout>
