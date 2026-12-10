@@ -1,17 +1,15 @@
-EVARA LAUNCHER
+Evara Launcher provides features which other launchers rarely does.
 
-<div align="center">MINECRAFT JAVA EDITION · ANDROID
+gif discord presence 
+fps tuned
+white themed
+
 
 A different way to experience Minecraft Java Edition on mobile.
 
-""Android" (https://img.shields.io/badge/PLATFORM-ANDROID-white?style=flat-square&logo=android&logoColor=black)" (https://www.android.com/)
-""GitHub Stars" (https://img.shields.io/github/stars/KaszLaT/Evara-Launcher?style=flat-square&color=white&label=STARS)" (https://github.com/KaszLaT/Evara-Launcher/stargazers)
-""GitHub Forks" (https://img.shields.io/github/forks/KaszLaT/Evara-Launcher?style=flat-square&color=white&label=FORKS)" (https://github.com/KaszLaT/Evara-Launcher/forks)
-""Last Commit" (https://img.shields.io/github/last-commit/KaszLaT/Evara-Launcher?style=flat-square&color=white)" (https://github.com/KaszLaT/Evara-Launcher/commits/main)
 
 "Download" (https://github.com/KaszLaT/Evara-Launcher/releases) · "Report an Issue" (https://github.com/KaszLaT/Evara-Launcher/issues) · "Source Code" (https://github.com/KaszLaT/Evara-Launcher)
 
-</div>---
 
 Overview
 
