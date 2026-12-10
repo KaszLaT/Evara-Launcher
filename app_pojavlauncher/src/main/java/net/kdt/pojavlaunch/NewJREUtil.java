@@ -27,9 +27,84 @@ import java.util.Arrays;
 import java.util.List;
 
 public class NewJREUtil {
+    /**
+     * Java 17, 21 and 25 ship inside the Evara APK. The official runtime
+     * pipeline normally downloads a tar.xz from GitHub before the first launch
+     * that needs it; on-device that download is the step that fails, which
+     * leaves the runtime "not installed" and the game launch stuck. These
+     * archives are the same AngelAuraMC builds the downloader would fetch, just
+     * unpacked straight from assets. The version file is compared with the
+     * marker the installer writes into the runtime folder so an APK update
+     * refreshes the runtime exactly once.
+     */
+    private static final String BUNDLED_RUNTIME_DIR = "components/jre-bundled";
+
+    private static String bundledArchivePath(int majorVersion) {
+        if (getDeviceArchitecture() != Architecture.ARCH_ARM64) return null;
+        if (majorVersion == 17) return BUNDLED_RUNTIME_DIR + "/jre17.tar.xz";
+        if (majorVersion == 21) return BUNDLED_RUNTIME_DIR + "/jre21.tar.xz";
+        if (majorVersion == 25) return BUNDLED_RUNTIME_DIR + "/jre25.tar.xz";
+        return null;
+    }
+
+    private static String bundledVersionPath(int majorVersion) {
+        if (getDeviceArchitecture() != Architecture.ARCH_ARM64) return null;
+        if (majorVersion == 17) return BUNDLED_RUNTIME_DIR + "/jre17.version";
+        if (majorVersion == 21) return BUNDLED_RUNTIME_DIR + "/jre21.version";
+        if (majorVersion == 25) return BUNDLED_RUNTIME_DIR + "/jre25.version";
+        return null;
+    }
+
+    /** True when this build carries an installable Java runtime for that major version. */
+    public static boolean isRuntimeBundled(int majorVersion) {
+        return bundledArchivePath(majorVersion) != null;
+    }
+
+    /**
+     * Installs an in-APK Java 17/21/25 archive without touching the network.
+     * Safe to call from a worker thread.
+     */
+    public static boolean installBundledRuntime(AssetManager assetManager, int majorVersion) {
+        InternalRuntime internalRuntime = null;
+        for (InternalRuntime runtime : InternalRuntime.values()) {
+            if (runtime.majorVersion == majorVersion) {
+                internalRuntime = runtime;
+                break;
+            }
+        }
+        if (internalRuntime == null) return false;
+        String archivePath = bundledArchivePath(majorVersion);
+        String versionPath = bundledVersionPath(majorVersion);
+        if (archivePath == null || versionPath == null) return false;
+        String version;
+        try {
+            version = Tools.read(assetManager.open(versionPath)).trim();
+        } catch (IOException e) {
+            Log.e("NewJREAuto", "Bundled Java " + majorVersion + " version asset missing", e);
+            return false;
+        }
+        return unpackBundledRuntime(assetManager, internalRuntime, archivePath, version);
+    }
+
     private static boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
-        String launcher_runtime_version;
         String installed_runtime_version = MultiRTUtils.readInternalRuntimeVersion(internalRuntime.name);
+
+        // Prefer the runtime that rides inside the APK: no download, no network.
+        String bundledArchive = bundledArchivePath(internalRuntime.majorVersion);
+        String bundledVersionAsset = bundledVersionPath(internalRuntime.majorVersion);
+        if (bundledArchive != null && bundledVersionAsset != null) {
+            try {
+                String bundledVersion = Tools.read(assetManager.open(bundledVersionAsset)).trim();
+                if (bundledVersion.length() > 0) {
+                    if (bundledVersion.equals(installed_runtime_version)) return true;
+                    return unpackBundledRuntime(assetManager, internalRuntime, bundledArchive, bundledVersion);
+                }
+            } catch (IOException ignored) {
+                // Asset missing (older build) — fall through to the legacy pipeline.
+            }
+        }
+
+        String launcher_runtime_version;
         try {
             launcher_runtime_version = Tools.read(assetManager.open(internalRuntime.path+"/version"));
         }catch (IOException exc) {
@@ -42,6 +117,23 @@ public class NewJREUtil {
         if(!launcher_runtime_version.equals(installed_runtime_version))
             return unpackInternalRuntime(assetManager, internalRuntime, launcher_runtime_version);
         else return true;
+    }
+
+    private static boolean unpackBundledRuntime(AssetManager assetManager, InternalRuntime internalRuntime,
+                                                String archivePath, String version) {
+        // A real runtime install is beginning — the launch overlay yields and
+        // the Download Console (UNPACK_RUNTIME) takes over the chrome.
+        net.kdt.pojavlaunch.launch.LaunchTracker.runtime();
+        try {
+            MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, assetManager.open(archivePath), internalRuntime.name);
+            MultiRTUtils.postPrepare(internalRuntime.name);
+            MultiRTUtils.writeInternalRuntimeVersion(internalRuntime.name, version);
+            MultiRTUtils.forceReread(internalRuntime.name);
+            return true;
+        } catch (IOException e) {
+            Log.e("NewJREAuto", "Bundled JRE " + internalRuntime.majorVersion + " unpack failed", e);
+            return false;
+        }
     }
 
     private static boolean unpackInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime, String version) {
@@ -184,7 +276,13 @@ public class NewJREUtil {
     private static void validateRuntimeDownload(Context context,int javaVersion){if(!isOnline(context)){net.kdt.pojavlaunch.launch.LaunchTracker.fail();throw new RuntimeException(context.getString(R.string.multirt_no_internet));}if(!isJavaVersionAvailableForDownload(javaVersion))throw new RuntimeException("This is not an available JRE version");if(getDeviceArchitecture()==Architecture.ARCH_X86&&javaVersion>=21)throw new RuntimeException("x86 is not supported on Java"+javaVersion);}
     public static File downloadRuntimeArchive(Context context,int javaVersion,String progressRecord){validateRuntimeDownload(context,javaVersion);net.kdt.pojavlaunch.launch.LaunchTracker.runtime();String arch=archAsString(getDeviceArchitecture());File output=new File(Tools.DIR_CACHE,String.format("jre%s-android-%s.tar.xz",javaVersion,arch));DownloaderProgressWrapper monitor=new DownloaderProgressWrapper(R.string.newdl_downloading_jre_runtime,progressRecord);monitor.extraString=Integer.toString(javaVersion);try{DownloadUtils.downloadFileMonitored(getJreSource(javaVersion,arch),output,null,monitor);return output;}catch(IOException e){throw new RuntimeException("Failed to download Java "+javaVersion+" for "+arch,e);}}
     public static void installRuntimeArchive(File archive,int javaVersion){try{String name="External-"+javaVersion;MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR,new FileInputStream(archive),name);MultiRTUtils.postPrepare(name);archive.delete();}catch(IOException e){throw new RuntimeException("Failed to install Java "+javaVersion,e);}}
-    private static void tryDownloadRuntime(Context activity,int javaVersion){File archive=downloadRuntimeArchive(activity,javaVersion,ProgressLayout.UNPACK_RUNTIME);installRuntimeArchive(archive,javaVersion);}
+    private static void tryDownloadRuntime(Context context,int javaVersion){
+        // Java 17/21/25 are packed into the APK; install those first so a
+        // failed network download can never block the game launch again.
+        if (isRuntimeBundled(javaVersion) && installBundledRuntime(context.getAssets(), javaVersion)) return;
+        File archive=downloadRuntimeArchive(context,javaVersion,ProgressLayout.UNPACK_RUNTIME);
+        installRuntimeArchive(archive,javaVersion);
+    }
 
     private enum InternalRuntime {
         JRE_17(17, "Internal-17", "components/jre-new"),

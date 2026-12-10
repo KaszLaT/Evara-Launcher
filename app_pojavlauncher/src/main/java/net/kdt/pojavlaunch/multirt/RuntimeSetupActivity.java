@@ -177,7 +177,9 @@ public class RuntimeSetupActivity extends BaseActivity {
                 r.check.setSelected(true);
                 r.check.setAlpha(0.6f);
             } else if (r.selectable) {
-                r.meta.setText(arch + "  ·  ~" + SIZE_ESTIMATE_MB[i] + " MB");
+                r.meta.setText(NewJREUtil.isRuntimeBundled(r.major)
+                        ? arch + "  ·  bundled with Evara"
+                        : arch + "  ·  ~" + SIZE_ESTIMATE_MB[i] + " MB");
                 boolean recommended = r.major == 17 || r.major == 21;
                 r.selected = recommended;
                 if (recommended) setChip(r, getString(R.string.rw_recommended), R.drawable.rt_chip, 0xFFCFC9BE);
@@ -239,7 +241,8 @@ public class RuntimeSetupActivity extends BaseActivity {
         int mb = 0;
         for (int i = 0; i < mRows.size(); i++) {
             Row r = mRows.get(i);
-            if (r.selectable && r.selected && !r.installed) mb += SIZE_ESTIMATE_MB[i];
+            if (r.selectable && r.selected && !r.installed && !NewJREUtil.isRuntimeBundled(r.major))
+                mb += SIZE_ESTIMATE_MB[i];
         }
         return mb;
     }
@@ -365,6 +368,16 @@ public class RuntimeSetupActivity extends BaseActivity {
                     mStatusLine.setText(R.string.rs_stats_preparing);
                 });
                 try {
+                    if (NewJREUtil.isRuntimeBundled(row.major)) {
+                        row.state = ST_VERIFIED;
+                        runOnUiThreadSafe(() -> {
+                            setBar(row, 100, true);
+                            row.stateText.setText("Bundled");
+                            setChip(row, "BUNDLED", R.drawable.rt_chip, 0xFFCFC9BE);
+                            refreshAggregate();
+                        });
+                        return;
+                    }
                     row.archive = NewJREUtil.downloadRuntimeArchive(getApplicationContext(), row.major, row.progressRecord);
                     row.progress = 100;
                     row.state = ST_VERIFIED;
@@ -396,7 +409,12 @@ public class RuntimeSetupActivity extends BaseActivity {
                 pulse(row.well);
             });
             try {
-                NewJREUtil.installRuntimeArchive(row.archive, row.major);
+                if (row.archive == null && NewJREUtil.isRuntimeBundled(row.major)) {
+                    if (!NewJREUtil.installBundledRuntime(getAssets(), row.major))
+                        throw new RuntimeException("Failed to install bundled Java " + row.major);
+                } else {
+                    NewJREUtil.installRuntimeArchive(row.archive, row.major);
+                }
                 row.state = ST_DONE;
                 long bytes = row.archive != null && row.archive.exists() ? row.archive.length() : 0L;
                 RuntimeStats.recordInstall(row.major, bytes);
@@ -450,6 +468,27 @@ public class RuntimeSetupActivity extends BaseActivity {
             List<Row> one = new ArrayList<>(); one.add(row); hookProgress(one);
         }
         PojavApplication.sExecutorService.execute(() -> {
+            if (NewJREUtil.isRuntimeBundled(row.major)) {
+                try {
+                    row.state = ST_INSTALLING;
+                    runOnUiThreadSafe(() -> {
+                        setBar(row, 100, true);
+                        setChip(row, "INSTALLING", R.drawable.rt_chip_light, 0xFF0B0D12);
+                        mOverallStep.setText(getString(R.string.rs_step_installing, row.major));
+                    });
+                    if (!NewJREUtil.installBundledRuntime(getAssets(), row.major))
+                        throw new RuntimeException("Failed to install bundled Java " + row.major);
+                    row.state = ST_DONE;
+                    runOnUiThreadSafe(() -> markDone(row));
+                } catch (RuntimeException e) {
+                    row.state = ST_FAILED;
+                    runOnUiThreadSafe(() -> failRow(row, "retry"));
+                } finally {
+                    ProgressLayout.clearProgress(row.progressRecord);
+                }
+                runOnUiThreadSafe(this::finishAll);
+                return;
+            }
             try {
                 row.archive = NewJREUtil.downloadRuntimeArchive(getApplicationContext(), row.major, row.progressRecord);
                 row.state = ST_INSTALLING;

@@ -100,7 +100,12 @@ android {
         // x86 / x86_64 only exist for emulators and a handful of Chromebooks, yet they cost
         // ~60 MB of the release APK (native libs + LWJGL natives + the x86 JRE tarballs).
         // Build with -PkeepX86=true to put them back.
-        if (!(project.findProperty("keepX86") ?: "false").toBoolean()) {
+        if (project.hasProperty('evara.prebuiltNative')) {
+            ndk {
+                // The upstream JNI libraries in jniLibs-prebuilt are arm64 only.
+                abiFilters "arm64-v8a"
+            }
+        } else if (!(project.findProperty("keepX86") ?: "false").toBoolean()) {
             ndk {
                 abiFilters "arm64-v8a", "armeabi-v7a"
             }
@@ -151,9 +156,13 @@ android {
 
     ndkVersion = "27.3.13750724"
 
-    // Termux/ARM hosts can't run the NDK's x86-64 host toolchain. Build a
-    // UI-only APK there with: sh gradlew assembleDebug -Pevara.noNative
+    // Termux/ARM hosts can't run the NDK's x86-64 host toolchain. There are
+    // two ways around it:
+    //   -Prevara.noNative        UI-only APK with stub JNI libraries
+    //   -Pevara.prebuiltNative   real upstream JNI libraries shipped in
+    //                            src/main/jniLibs-prebuilt (arm64 only)
     // Stub JNI libraries live in jniLibs-preview (local, git-ignored).
+    def evaraPrebuiltNative = project.hasProperty('evara.prebuiltNative')
     if (project.hasProperty('evara.noNative')) {
         sourceSets {
             main {
@@ -161,7 +170,14 @@ android {
             }
         }
     }
-    if (!project.hasProperty('evara.noNative')) {
+    if (evaraPrebuiltNative) {
+        sourceSets {
+            main {
+                jniLibs.srcDirs += 'src/main/jniLibs-prebuilt'
+            }
+        }
+    }
+    if (!project.hasProperty('evara.noNative') && !evaraPrebuiltNative) {
         externalNativeBuild {
             ndkBuild {
                 path file('src/main/jni/Android.mk')
@@ -190,8 +206,14 @@ android {
         pickFirst '**/libbytehook.so'
     }
 
+    androidResources {
+        // The Java 21/25 runtimes are already .tar.xz archives; recompressing
+        // them makes the build slower and the APK no smaller.
+        noCompress += ['xz']
+    }
+
     buildFeatures {
-        prefab !project.hasProperty('evara.noNative')
+        prefab !project.hasProperty('evara.noNative') && !evaraPrebuiltNative
         buildConfig true
     }
 

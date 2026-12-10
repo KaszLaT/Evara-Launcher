@@ -119,6 +119,27 @@ public class MinecraftDownloader {
                         if (providedJsonFile.length() == 0 || vanillaJsonFile.exists() && vanillaJsonFile.length() == 0){
                             throw new RuntimeException("Minecraft "+versionMessage+ " is needed by " +realVersion); }
 
+                        // Ensure a compatible Java runtime exists before the
+                        // game process starts. Local/offline launches never hit
+                        // downloadGame(), which is where the runtime is normally
+                        // resolved; without this, a fresh local profile has no
+                        // Java 21/25 and launch dies at pickRuntime().
+                        JMinecraftVersionList.Version runtimeVersion = providedJson;
+                        if (providedJson.javaVersion == null && Tools.isValidString(providedJson.inheritsFrom)) {
+                            try {
+                                File parentJsonFile = new File(Tools.DIR_HOME_VERSION + "/" + providedJson.inheritsFrom
+                                        + "/" + providedJson.inheritsFrom + ".json");
+                                runtimeVersion = Tools.GLOBAL_GSON.fromJson(
+                                        Tools.read(parentJsonFile.getAbsolutePath()),
+                                        JMinecraftVersionList.Version.class);
+                            } catch (Exception ignored) {
+                                // Keep the direct JSON; installNewJreIfNeeded will no-op.
+                            }
+                        }
+                        if (activity != null && !NewJREUtil.installNewJreIfNeeded(activity, runtimeVersion)) {
+                            throw new RuntimeException(activity.getString(R.string.exception_failed_to_unpack_jre17));
+                        }
+
                         listener.onDownloadDone();
                     } catch (Exception e) {
                         net.kdt.pojavlaunch.launch.LaunchTracker.fail();

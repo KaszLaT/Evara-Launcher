@@ -155,6 +155,18 @@ public class MultiRTUtils {
         }
     }
 
+    /** Writes the APK-bundled runtime marker used by {@link #readInternalRuntimeVersion}. */
+    public static void writeInternalRuntimeVersion(String name, String version) throws IOException {
+        File dest = new File(RUNTIME_FOLDER, name);
+        if (!dest.exists() && !dest.mkdirs()) throw new IOException("Failed to create runtime directory");
+        FileOutputStream fos = new FileOutputStream(new File(dest, "pojav_version"));
+        try {
+            fos.write(version.getBytes());
+        } finally {
+            fos.close();
+        }
+    }
+
     public static File getRuntimeHome(String name) {
         File dest = new File(RUNTIME_FOLDER, name);
         Log.i("MiltiRTUitls", "Dest exists? "+dest.exists());
@@ -223,7 +235,15 @@ public class MultiRTUtils {
     @SuppressWarnings("SameParameterValue")
     private static void copyDummyNativeLib(String name, File dest, String libFolder) throws IOException {
         File fileLib = new File(dest, "/"+libFolder + "/" + name);
-        FileInputStream is = new FileInputStream(new File(NATIVE_LIB_DIR, name));
+        File sourceLib = new File(NATIVE_LIB_DIR, name);
+        if (!sourceLib.isFile()) {
+            // A UI-preview build may not carry the AWT bridge. The runtime is
+            // still fully usable for the game; failing the whole install over a
+            // missing optional library is what made Java 21/25 look "broken".
+            Log.w("MultiRT", "Optional native library missing: " + sourceLib);
+            return;
+        }
+        FileInputStream is = new FileInputStream(sourceLib);
         FileOutputStream os = new FileOutputStream(fileLib);
         IOUtils.copy(is, os);
         is.close();

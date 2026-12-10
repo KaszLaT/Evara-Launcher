@@ -397,7 +397,7 @@ public final class Tools {
         }
         LauncherProfiles.load();
         File gamedir = Tools.getGameDirPath(minecraftProfile);
-        String runtimeName = Tools.pickRuntime(minecraftProfile, versionJavaRequirement);
+        String runtimeName = Tools.pickRuntime(activity, minecraftProfile, versionJavaRequirement);
         Runtime runtime = MultiRTUtils.forceReread(runtimeName);
         File controlFile = minecraftProfile.controlFile == null ? new File(Tools.CTRLDEF_FILE)
                 : new File(Tools.CTRLMAP_PATH, minecraftProfile.controlFile);
@@ -1747,12 +1747,18 @@ public final class Tools {
         MAIN_HANDLER.post(runnable);
     }
 
-    public static @NonNull String pickRuntime(MinecraftProfile minecraftProfile, int targetJavaVersion) {
+    public static @NonNull String pickRuntime(Activity activity, MinecraftProfile minecraftProfile, int targetJavaVersion) {
         String runtime = getSelectedRuntime(minecraftProfile);
         String profileRuntime = getRuntimeName(minecraftProfile.javaDir);
         Runtime pickedRuntime = MultiRTUtils.read(runtime);
         if(runtime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
             String preferredRuntime = MultiRTUtils.getNearestJreName(targetJavaVersion);
+            if(preferredRuntime == null && NewJREUtil.isRuntimeBundled(targetJavaVersion)) {
+                // Last resort: the APK carries Java 21/25, so a missing runtime
+                // must never strand the launch. Unpack it now and re-scan.
+                NewJREUtil.installBundledRuntime(activity.getAssets(), targetJavaVersion);
+                preferredRuntime = MultiRTUtils.getExactJreName(targetJavaVersion);
+            }
             if(preferredRuntime == null) throw new RuntimeException("Failed to autopick runtime!");
             if(profileRuntime != null) minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX+preferredRuntime;
             runtime = preferredRuntime;
