@@ -153,6 +153,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
 
         minecraftProfile = LauncherProfiles.getCurrentProfile();
+        DiscordPresenceManager.get(this).attach(this);
         if (minecraftProfile != null) {
             DiscordPresenceManager.get(this).setPlaying(
                     minecraftProfile.name, minecraftProfile.lastVersionId);
@@ -420,6 +421,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        DiscordPresenceManager.get(this).attach(this);
         // CS PERFORMANCE ENGINE: raise the game threads for as long as the session is
         // foregrounded, attach the thermal governor to the same heartbeat, and start measuring.
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);

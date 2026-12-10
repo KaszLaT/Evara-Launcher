@@ -881,18 +881,13 @@ public class LauncherPreferenceFragment extends Fragment {
                     }));
                     launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_ENABLED, SettingItem.TYPE_SWITCH,
                             "Discord Rich Presence",
-                            "Automatically shows Evara on your Discord profile. The built-in Evara app is used, so no setup is needed. Requires Discord with a local RPC bridge.",
+                            "Automatically shows Evara on your Discord profile through the Discord app. No setup is needed. Requires Discord installed and signed in.",
                             true));
-                    launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_CLIENT_ID, SettingItem.TYPE_INPUT,
-                            "Custom Application ID (optional)",
-                            "Leave empty to use the built-in Evara presence app. Advanced: paste another registered Application ID to override it.",
-                            ""));
                     launcherItems.add(new SettingItem("discord_rpc_test", SettingItem.TYPE_ACTION,
                             "Test Discord Connection",
-                            "Checks whether a local Discord RPC server answers on ports 6463-6472.",
+                            "Checks whether Evara can reach the Discord app installed on this device.",
                             null).setAction(() -> DiscordPresenceManager.get(requireContext()).testConnection(
-                                    requireActivity(),
-                                    mDraftPrefs.getString(DiscordPresenceManager.PREF_CLIENT_ID, ""))));
+                                    requireActivity(), null)));
                     launcherItems.add(new SettingItem("force_english", SettingItem.TYPE_SWITCH, getString(R.string.preference_force_english_title), getString(R.string.preference_force_english_description), false));
                     launcherItems.add(new SettingItem("notification_permission_request", SettingItem.TYPE_SWITCH, getString(R.string.preference_ask_for_notification_title), getString(R.string.preference_ask_for_notification_description), false));
                     launcherItems.add(new SettingItem("microphone_permission_request", SettingItem.TYPE_SWITCH, getString(R.string.preference_ask_for_microphone_title), getString(R.string.preference_ask_for_microphone_description), false));

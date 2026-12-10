@@ -213,5 +213,13 @@
     </application>
     <queries>
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>
+        <!-- Discord Social SDK: the Discord app hosts the RPC service that
+             carries rich presence. Package visibility is required on Android 11+. -->
+        <package android:name="com.discord"/>
+        <package android:name="com.discord.canary"/>
+        <package android:name="com.discord.ptb"/>
+        <intent>
+            <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
+        </intent>
     </queries>
 </manifest>

@@ -45,6 +45,7 @@ import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcAccountSpinner;
 
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
+import net.kdt.pojavlaunch.discord.DiscordPresenceManager;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -995,6 +996,7 @@ public class LauncherActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         ContextExecutor.setActivity(this);
+        DiscordPresenceManager.get(this).attach(this);
         // Coming back from the game: adopt whatever the game process changed (FPS chip, gyro,
         // resolution, queued server…) so this process never writes a stale copy back over it.
         try {
