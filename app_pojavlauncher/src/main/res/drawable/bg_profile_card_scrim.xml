@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scrim over profile artwork: clear at top, melts into Evara ink. -->
+<!-- Scrim over profile artwork: clear at top, melts into the white card. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:startColor="#2607080B"
-        android:centerColor="#7307080B"
-        android:endColor="#E607080B" />
+        android:startColor="#00FFFFFF"
+        android:centerColor="#B8FFFFFF"
+        android:endColor="#F7FFFFFF" />
     <corners android:radius="20dp" />
 </shape>

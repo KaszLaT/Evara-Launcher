@@ -4,5 +4,5 @@
     <solid android:color="@color/evara_ivory" />
     <stroke
         android:width="2dp"
-        android:color="#3307080B" />
+        android:color="#33FFFFFF" />
 </shape>

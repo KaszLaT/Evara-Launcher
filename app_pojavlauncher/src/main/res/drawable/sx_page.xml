@@ -19,7 +19,7 @@
                 android:centerX="0.5"
                 android:centerY="0.0"
                 android:startColor="#142B3D55"
-                android:endColor="#0007080B" />
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 </layer-list>

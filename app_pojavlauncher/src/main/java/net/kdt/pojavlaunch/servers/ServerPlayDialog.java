@@ -2,17 +2,14 @@ package net.kdt.pojavlaunch.servers;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.cardview.widget.CardView;
 
@@ -22,7 +19,7 @@ import net.kdt.pojavlaunch.R;
  * The small "play or save?" popup that appears when a server's PLAY button is tapped.
  *
  * <p>Kept intentionally simple: one short sentence and two buttons. Partner servers additionally
- * get their banner artwork and a Discord button.
+ * get their banner artwork.
  */
 public final class ServerPlayDialog {
 
@@ -52,7 +49,6 @@ public final class ServerPlayDialog {
         TextView message = view.findViewById(R.id.spd_message);
         TextView btnSave = view.findViewById(R.id.spd_btn_save);
         TextView btnPlay = view.findViewById(R.id.spd_btn_play);
-        TextView btnDiscord = view.findViewById(R.id.spd_btn_discord);
 
         title.setText(entry.name != null && !entry.name.isEmpty() ? entry.name : entry.address);
         address.setText(entry.getJoinAddress());
@@ -62,18 +58,8 @@ public final class ServerPlayDialog {
             bannerCard.setVisibility(View.VISIBLE);
             android.widget.ImageView banner = view.findViewById(R.id.spd_banner);
             if (banner != null && item != null && item.bannerRes != 0) banner.setImageResource(item.bannerRes);
-            if (item != null && item.discordUrl != null && !item.discordUrl.isEmpty()) {
-                btnDiscord.setVisibility(View.VISIBLE);
-                btnDiscord.setOnClickListener(v -> {
-                    press(v);
-                    openDiscord(ctx, item.discordUrl);
-                });
-            } else {
-                btnDiscord.setVisibility(View.GONE);
-            }
         } else {
             bannerCard.setVisibility(View.GONE);
-            btnDiscord.setVisibility(View.GONE);
             message.setText(entry.online
                     ? "Play now, or just save it to your list?"
                     : "This server did not answer. Play anyway, or just save it?");
@@ -109,18 +95,6 @@ public final class ServerPlayDialog {
         animateIn(message, 170);
         animateIn(btnSave, 200);
         animateIn(btnPlay, 200);
-        animateIn(btnDiscord, 240);
-    }
-
-    public static void openDiscord(Context ctx, String url) {
-        if (ctx == null || url == null || url.isEmpty()) return;
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(i);
-        } catch (Exception e) {
-            Toast.makeText(ctx, url, Toast.LENGTH_LONG).show();
-        }
     }
 
     private static void animateIn(View v, long delay) {

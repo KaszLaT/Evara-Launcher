@@ -1,50 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    EVARA — "Silver Light" design tokens
+    EVARA — "Gallery White" design tokens
     ─────────────────────────────────────────────────────────────────────
-    Obsidian ground, silver accent, white type. Monochrome by design.
-    Legacy token names (gold/coral) are kept so existing layouts keep
-    compiling; their values now resolve to cool silver.
+    A daylight surface: warm white ground, near-black typography, silver
+    hairlines and graphite accents. Monochrome by design. Legacy token names
+    (gold/coral) are kept so existing layouts keep compiling; their values now
+    resolve to graphite on white.
 -->
 <resources>
 
     <!-- Ground -->
-    <color name="evara_obsidian">#060608</color>
-    <color name="evara_ink">#0A0A0D</color>
-    <color name="evara_surface">#101013</color>
-    <color name="evara_surface_high">#161619</color>
-    <color name="evara_surface_higher">#1E1E22</color>
+    <color name="evara_obsidian">#F6F6F7</color>
+    <color name="evara_ink">#FFFFFF</color>
+    <color name="evara_surface">#FFFFFF</color>
+    <color name="evara_surface_high">#F1F1F3</color>
+    <color name="evara_surface_higher">#E8E8EB</color>
 
     <!-- Hairlines -->
-    <color name="evara_line">#22FFFFFF</color>
-    <color name="evara_line_strong">#38FFFFFF</color>
-    <color name="evara_line_gold">#40C9CCD3</color>
+    <color name="evara_line">#14000000</color>
+    <color name="evara_line_strong">#26000000</color>
+    <color name="evara_line_gold">#2E000000</color>
 
     <!-- Type -->
-    <color name="evara_ivory">#F5F5F7</color>
-    <color name="evara_ivory_dim">#D2D2D8</color>
-    <color name="evara_muted">#A2A2AA</color>
-    <color name="evara_muted_dim">#6F6F77</color>
+    <color name="evara_ivory">#0B0B0D</color>
+    <color name="evara_ivory_dim">#26262B</color>
+    <color name="evara_muted">#62626A</color>
+    <color name="evara_muted_dim">#96969E</color>
 
-    <!-- Accent · silver -->
-    <color name="evara_gold">#C9CCD3</color>
-    <color name="evara_gold_soft">#E4E6EA</color>
-    <color name="evara_gold_pale">#FFFFFF</color>
-    <color name="evara_gold_deep">#8F939B</color>
-    <color name="evara_gold_fill">#1FC9CCD3</color>
-    <color name="evara_coral">#D8DBE1</color>
-    <color name="evara_coral_fill">#1FD8DBE1</color>
-    <color name="evara_on_gold">#0A0A0C</color>
+    <!-- Accent · graphite -->
+    <color name="evara_gold">#17171A</color>
+    <color name="evara_gold_soft">#3A3A40</color>
+    <color name="evara_gold_pale">#000000</color>
+    <color name="evara_gold_deep">#000000</color>
+    <color name="evara_gold_fill">#1217171A</color>
+    <color name="evara_coral">#44444A</color>
+    <color name="evara_coral_fill">#1244444A</color>
+    <color name="evara_on_gold">#FFFFFF</color>
 
     <!-- Semantic -->
-    <color name="evara_success">#8FE3B4</color>
-    <color name="evara_danger">#F26D6D</color>
-    <color name="evara_warning">#C9CCD3</color>
+    <color name="evara_success">#1F7A4D</color>
+    <color name="evara_danger">#C23B3B</color>
+    <color name="evara_warning">#8A6A00</color>
 
     <!-- Glass fills -->
-    <color name="evara_glass_top">#F0141417</color>
-    <color name="evara_glass_bottom">#F009090B</color>
-    <color name="evara_glass_stroke">#2EFFFFFF</color>
-    <color name="evara_scrim">#F0060608</color>
+    <color name="evara_glass_top">#F2FFFFFF</color>
+    <color name="evara_glass_bottom">#FAFFFFFF</color>
+    <color name="evara_glass_stroke">#1F000000</color>
+    <color name="evara_scrim">#F7FFFFFF</color>
 
 </resources>

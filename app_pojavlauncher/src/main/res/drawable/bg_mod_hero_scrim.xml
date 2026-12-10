@@ -6,7 +6,7 @@
         android:angle="270"
         android:centerColor="#80090A0C"
         android:centerY="0.35"
-        android:endColor="#F2090A0C"
+        android:endColor="#FFFFFF"
         android:startColor="#26090A0C" />
     <corners android:radius="16dp" />
 </shape>

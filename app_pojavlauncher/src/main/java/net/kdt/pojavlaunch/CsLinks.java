@@ -9,21 +9,19 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 /**
- * Phase 8 — the launcher's community links in ONE place.
+ * The launcher's remaining public links.
  *
- * <p>The About page, the Evara Client promo and now the home brand cluster all
- * point at the same channels; keeping the URLs here means one edit updates
- * every button. {@link #open} tries the native app first (the YouTube /
- * Discord app claims these URLs) and falls back to the browser.
+ * <p>Third-party Discord and website entry points were intentionally removed
+ * from the UI. The About page points at the upstream open-source project; the
+ * home cluster keeps the Evara channel. {@link #open} tries the native app
+ * first and falls back to the browser.</p>
  */
 public final class CsLinks {
 
-    /** Same invite as {@code AboutFragment}. */
-    public static final String DISCORD = "https://discord.gg/bpgYQMA59D";
-    /** Same channel as {@code CsClientPromoDialog}. */
+    /** Evara's own channel, used by the home brand cluster. */
     public static final String YOUTUBE = "https://youtube.com/@craft-studio-official";
-    public static final String WEBSITE = "https://cs-launchel.vercel.app/";
-    public static final String GITHUB = "https://github.com/craftstudioteam";
+    /** Upstream lineage: the open-source project Evara is built on. */
+    public static final String GITHUB = "https://github.com/PojavLauncherTeam/PojavLauncher";
 
     private CsLinks() {}
 

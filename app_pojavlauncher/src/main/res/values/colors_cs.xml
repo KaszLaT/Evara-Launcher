@@ -6,7 +6,7 @@
        • Obsidian ground        #060608
        • Graphite surfaces      #101013 → #1E1E22
        • Accent silver          #C9CCD3 / #E4E6EA
-       • Secondary silver       #D8DBE1
+       • Secondary silver       #8A8A92
        • White type             #F5F5F7
        • Hairlines              #22FFFFFF family
 
@@ -21,8 +21,8 @@
     <color name="cs_bg_overlay">@color/evara_surface_higher</color>
 
     <!-- Glass -->
-    <color name="cs_glass_fill">#14F7F4EE</color>
-    <color name="cs_glass_fill_strong">#1FF7F4EE</color>
+    <color name="cs_glass_fill">#0A000000</color>
+    <color name="cs_glass_fill_strong">#12000000</color>
     <color name="cs_glass_stroke">@color/evara_line_strong</color>
     <color name="cs_glass_stroke_soft">@color/evara_line</color>
 
@@ -46,7 +46,7 @@
     <color name="cs_danger_deep">#D65A5A</color>
     <color name="cs_danger_soft">#26F26D6D</color>
     <color name="cs_warning">@color/evara_warning</color>
-    <color name="cs_warning_soft">#26C8CBD0</color>
+    <color name="cs_warning_soft">#266E6E76</color>
 
     <!-- Text -->
     <color name="cs_text_primary">@color/evara_ivory</color>

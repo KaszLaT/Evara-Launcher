@@ -44,6 +44,9 @@ public class DownloadMirror {
         }catch (FileNotFoundException e) {
             Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
             Log.i("DownloadMirror", "Falling back to default source");
+        }catch (java.io.IOException e) {
+            if (net.kdt.pojavlaunch.utils.DownloadControl.isCancellation(e)) throw e;
+            Log.w("DownloadMirror", "Mirror transfer failed, falling back to official source", e);
         }
         DownloadUtils.downloadFileMonitored(urlInput, outputFile, buffer, monitor);
     }
@@ -64,6 +67,8 @@ public class DownloadMirror {
         }catch (FileNotFoundException e) {
             Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
             Log.i("DownloadMirror", "Falling back to default source");
+        }catch (java.io.IOException e) {
+            Log.w("DownloadMirror", "Mirror transfer failed, falling back to official source", e);
         }
         DownloadUtils.downloadFile(urlInput, outputFile);
     }
@@ -105,6 +110,8 @@ public class DownloadMirror {
             resultString = DownloadUtils.downloadString(getMirrorMapping(downloadClass,urlInput));
         }catch (FileNotFoundException e) {
             Log.w("DownloadMirror", "Failed to download string from mirror", e);
+        }catch (java.io.IOException e) {
+            Log.w("DownloadMirror", "Mirror string transfer failed, falling back to default", e);
         }
         if(Tools.isValidString(resultString)) {
             return resultString;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Filter chip (off): hairline capsule. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26F7F4EE">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26000000">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="11dp" />

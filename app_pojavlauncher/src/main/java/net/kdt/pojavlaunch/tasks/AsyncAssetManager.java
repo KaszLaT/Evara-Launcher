@@ -105,7 +105,7 @@ public class AsyncAssetManager {
     }
     // Piggybacks off of the java modules extracting later to use their version files for update checks
     // This is indeed prone to breaking.
-    private static void unpackLwjglNatives(Context ctx) throws IOException {
+    public static synchronized void unpackLwjglNatives(Context ctx) throws IOException {
         AssetManager am = ctx.getAssets();
         String rootDir = Tools.DIR_DATA;
         String sArch = archAsStringAndroid(getDeviceArchitecture());

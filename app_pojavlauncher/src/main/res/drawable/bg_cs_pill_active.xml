@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Solid dawn-gold pill (selected chip) — dark text goes on top. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3307080B">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="18dp" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Filter chip (on): silver fill, dark label. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3307080B">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="11dp" />

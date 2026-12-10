@@ -4,22 +4,22 @@
     <item android:state_selected="true">
         <shape android:shape="rectangle">
             <corners android:radius="12dp" />
-            <gradient android:angle="0" android:startColor="#3DC8CBD0" android:endColor="#14C8CBD0" />
-            <stroke android:width="1.4dp" android:color="#CCC8CBD0" />
+            <gradient android:angle="0" android:startColor="#3D6E6E76" android:endColor="#146E6E76" />
+            <stroke android:width="1.4dp" android:color="#CC6E6E76" />
         </shape>
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <corners android:radius="12dp" />
-            <solid android:color="#2EC8CBD0" />
-            <stroke android:width="1.2dp" android:color="#B3C8CBD0" />
+            <solid android:color="#2E6E6E76" />
+            <stroke android:width="1.2dp" android:color="#B36E6E76" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="12dp" />
-            <gradient android:angle="0" android:startColor="#1FC8CBD0" android:endColor="#08C8CBD0" />
-            <stroke android:width="1.2dp" android:color="#8CC8CBD0" />
+            <gradient android:angle="0" android:startColor="#1F6E6E76" android:endColor="#086E6E76" />
+            <stroke android:width="1.2dp" android:color="#8C6E6E76" />
         </shape>
     </item>
 </selector>

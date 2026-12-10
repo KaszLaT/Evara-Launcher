@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22F7F4EE">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22000000">
     <item><shape>
         <gradient android:angle="270" android:startColor="@color/evara_surface" android:endColor="@color/evara_ink" />
         <stroke android:width="1dp" android:color="@color/evara_surface_high" />

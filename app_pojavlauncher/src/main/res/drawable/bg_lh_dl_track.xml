@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Evara progress: gold→coral fill on a quiet glass rail. -->
+<!-- Evara progress: graphite fill on a silver rail. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="5dp" />
-            <solid android:color="#1FF7F4EE" />
+            <solid android:color="#14000000" />
             <stroke android:width="0.7dp" android:color="@color/evara_line" />
         </shape>
     </item>
@@ -12,7 +12,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="5dp" />
-                <solid android:color="#33C8CBD0" />
+                <solid android:color="#33000000" />
             </shape>
         </clip>
     </item>
@@ -23,9 +23,9 @@
                 <gradient
                     android:type="linear"
                     android:angle="0"
-                    android:startColor="@color/evara_gold_soft"
-                    android:centerColor="@color/evara_gold"
-                    android:endColor="@color/evara_coral" />
+                    android:startColor="#3A3A40"
+                    android:centerColor="#17171A"
+                    android:endColor="#000000" />
             </shape>
         </clip>
     </item>

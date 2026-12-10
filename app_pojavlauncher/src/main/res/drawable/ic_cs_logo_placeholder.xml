@@ -19,7 +19,7 @@
     <!-- Inner rim light -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#40F7F4EE"
+        android:strokeColor="#40000000"
         android:strokeWidth="1"
         android:pathData="M12,5.5 L36,5.5 Q42.5,5.5 42.5,12 L42.5,36 Q42.5,42.5 36,42.5 L12,42.5 Q5.5,42.5 5.5,36 L5.5,12 Q5.5,5.5 12,5.5 Z" />
 

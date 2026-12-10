@@ -47,7 +47,7 @@
         android:minWidth="54dp"
         android:paddingHorizontal="8dp"
         android:paddingVertical="3dp"
-        android:textColor="@color/evara_gold_pale"
+        android:textColor="@color/evara_gold"
         android:textSize="10sp"
         android:visibility="gone" />
 

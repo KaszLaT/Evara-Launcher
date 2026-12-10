@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Evara Client graphite row: list rows / manifest entries. Silver ripple on press. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#2EF7F4EE">
+    android:color="#2E000000">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="18dp" />

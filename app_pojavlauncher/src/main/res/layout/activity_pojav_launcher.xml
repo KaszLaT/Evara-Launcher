@@ -84,4 +84,10 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="Your profiles are ready" android:textColor="@color/evara_muted" android:textSize="9sp" />
     </LinearLayout>
 
+    <!-- Cold-start title card. Gone on warm resumes and shortcut launches. -->
+    <include
+        layout="@layout/view_evara_splash"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

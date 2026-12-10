@@ -15,13 +15,13 @@
 
     <!-- ground -->
     <color name="au_page">@color/evara_obsidian</color>
-    <color name="au_page_glow">#14C8CBD0</color>
+    <color name="au_page_glow">#146E6E76</color>
     <color name="au_surface">#F511141A</color>
 
     <!-- elevations -->
-    <color name="au_tile">#14F7F4EE</color>
-    <color name="au_tile_press">#24F7F4EE</color>
-    <color name="au_inset">#0AF7F4EE</color>
+    <color name="au_tile">#14000000</color>
+    <color name="au_tile_press">#24000000</color>
+    <color name="au_inset">#0A000000</color>
     <color name="au_line">@color/evara_line</color>
     <color name="au_line_strong">@color/evara_line_strong</color>
 

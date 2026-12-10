@@ -29,6 +29,8 @@ public class DownloaderProgressWrapper implements Tools.DownloaderFeedback {
      */
     private long mLastSubmitTime = -1;
     private int mLastSubmittedPct = -1;
+    /** Never let a retrying transfer rewind the visible progress. */
+    private int mHighWater = 0;
 
     /**
      * A simple wrapper to send the downloader progress to ProgressKeeper
@@ -56,6 +58,11 @@ public class DownloaderProgressWrapper implements Tools.DownloaderFeedback {
 
     @Override
     public void updateProgress(int curr, int max) {
+        if (curr < mHighWater) {
+            curr = mHighWater;
+        } else {
+            mHighWater = curr;
+        }
         long now = android.os.SystemClock.elapsedRealtime();
         if (mStartTime == -1) {
             mStartTime = now;

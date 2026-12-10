@@ -8,7 +8,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardCornerRadius="24dp"
-    app:cardBackgroundColor="#0007080B"
+    app:cardBackgroundColor="#00FFFFFF"
     app:cardElevation="0dp"
     android:layout_margin="12dp">
 

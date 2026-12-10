@@ -13,9 +13,9 @@
                 android:centerX="0.14"
                 android:centerY="0.04"
                 android:gradientRadius="760dp"
-                android:startColor="#38C8CBD0"
-                android:centerColor="#14C8CBD0"
-                android:endColor="#00C8CBD0" />
+                android:startColor="#386E6E76"
+                android:centerColor="#146E6E76"
+                android:endColor="#006E6E76" />
         </shape>
     </item>
     <item>
@@ -25,9 +25,9 @@
                 android:centerX="0.92"
                 android:centerY="0.96"
                 android:gradientRadius="680dp"
-                android:startColor="#26D8DBE1"
-                android:centerColor="#0DD8DBE1"
-                android:endColor="#00D8DBE1" />
+                android:startColor="#268A8A92"
+                android:centerColor="#0D8A8A92"
+                android:endColor="#008A8A92" />
         </shape>
     </item>
 </layer-list>

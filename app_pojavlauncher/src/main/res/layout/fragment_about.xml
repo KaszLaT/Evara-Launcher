@@ -123,21 +123,9 @@
                 android:layout_marginTop="12dp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.16"
-                android:text="CHANNELS"
+                android:text="PROJECT"
                 android:textColor="@color/evara_muted_dim"
                 android:textSize="9sp" />
-
-            <LinearLayout
-                android:id="@+id/about_link_website"
-                style="@style/AbLink">
-
-                <ImageView style="@style/AbLinkIcon" android:src="@drawable/ic_website_orbit" />
-                <LinearLayout style="@style/AbLinkTextCol">
-                    <TextView style="@style/AbLinkTitle" android:text="@string/cs_about_website_title" />
-                    <TextView style="@style/AbLinkSub" android:text="@string/cs_about_website_sub" />
-                </LinearLayout>
-                <TextView style="@style/AbLinkArrow" />
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/about_link_github"

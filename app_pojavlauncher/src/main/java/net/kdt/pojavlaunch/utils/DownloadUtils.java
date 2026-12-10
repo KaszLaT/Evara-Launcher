@@ -87,9 +87,9 @@ public class DownloadUtils {
         // mobile radios must not kill a whole install. Retry with a short
         // backoff; user cancellation is never retried.
         IOException lastFailure = null;
-        for (int attempt = 0; attempt < 3; attempt++) {
+        for (int attempt = 0; attempt < 5; attempt++) {
             if (attempt > 0) {
-                try { Thread.sleep(700L * attempt); }
+                try { Thread.sleep(Math.min(4000L, 700L * attempt)); }
                 catch (InterruptedException ie) { Thread.currentThread().interrupt(); throw lastFailure; }
             }
             try {
@@ -148,11 +148,18 @@ public class DownloadUtils {
      */
     private static Response openFollowingRedirects(String urlInput, @Nullable String referer)
             throws IOException {
+        return openFollowingRedirects(urlInput, referer, 0L);
+    }
+
+    private static Response openFollowingRedirects(String urlInput, @Nullable String referer,
+                                                    long rangeStart)
+            throws IOException {
         String url = urlInput;
         HttpURLConnection conn = null;
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
             conn = openGet(url);
             if (referer != null) conn.setRequestProperty("Referer", referer);
+            if (rangeStart > 0) conn.setRequestProperty("Range", "bytes=" + rangeStart + "-");
             int code = conn.getResponseCode();
             net.kdt.pojavlaunch.utils.HttpCookies.store(url, conn);
             if (code < 300 || code > 399 || hop == MAX_REDIRECTS) {
@@ -236,8 +243,9 @@ public class DownloadUtils {
         InputStream readStr;
         String finalUrl = urlInput;
         long length;
+        long alreadyHave = outputFile.isFile() ? outputFile.length() : 0L;
         try {
-            Response res = openFollowingRedirects(urlInput, null);
+            Response res = openFollowingRedirects(urlInput, null, alreadyHave);
             conn = res.conn;
             finalUrl = res.url;
             int code = conn.getResponseCode();
@@ -253,17 +261,22 @@ public class DownloadUtils {
                 conn = null;
                 throw new IOException("Server returned HTTP " + code + " for " + finalUrl);
             }
+            if (code == HttpURLConnection.HTTP_OK) {
+                // Server ignored our Range request and is sending the whole file.
+                alreadyHave = 0L;
+            }
 
             // Big enough to be worth splitting? Hand it to the segmented engine and
             // remember that this host honours Range, so the next big file gets the
             // engine from the first byte instead of after a wasted stream.
             length = contentLength(conn);
+            long totalLength = length < 0 ? -1L : alreadyHave + length;
             boolean supportsRange = !"none".equalsIgnoreCase(conn.getHeaderField("accept-ranges"));
             if (supportsRange) sRangeHosts.put(hostOf(finalUrl), Boolean.TRUE);
-            if (length >= MIN_SEGMENTED_BYTES && supportsRange) {
+            if (totalLength >= MIN_SEGMENTED_BYTES && supportsRange) {
                 conn.disconnect();
                 conn = null;
-                downloadFileSegmented(finalUrl, outputFile, length, controlKey, monitor);
+                downloadFileSegmented(finalUrl, outputFile, totalLength, controlKey, monitor);
                 return;
             }
             readStr = new BufferedInputStream(conn.getInputStream(), TURBO_BUFFER);
@@ -276,25 +289,37 @@ public class DownloadUtils {
 
         // readStr is closed here as well as disconnected below: a stream left open
         // on an error path is a socket leak, and mobile networks feel that a lot.
-        try (FileOutputStream fos = new FileOutputStream(outputFile);
+        try (FileOutputStream fos = new FileOutputStream(outputFile, alreadyHave > 0);
              InputStream closeMe = readStr) {
             int current;
-            int overall = 0;
+            long overall = 0;
             if (buffer == null) buffer = new byte[TURBO_BUFFER];
+            long expectedTotal = length < 0 ? -1L : alreadyHave + length;
 
             while ((current = readStr.read(buffer)) != -1) {
                 // Pause/stop control from the download deck lives here
                 DownloadControl.checkpoint(controlKey);
                 overall += current;
                 fos.write(buffer, 0, current);
-                if (monitor != null) monitor.updateProgress(overall, (int) Math.min(Integer.MAX_VALUE, length));
+                if (monitor != null) {
+                    monitor.updateProgress(
+                            (int) Math.min(Integer.MAX_VALUE, alreadyHave + overall),
+                            (int) Math.min(Integer.MAX_VALUE, expectedTotal));
+                }
             }
             conn.disconnect();
+            // A premature EOF without an exception would otherwise leave a short
+            // file that only fails much later at SHA1 verification.
+            if (length >= 0 && overall < length) {
+                throw new IOException("Truncated download from " + finalUrl
+                        + ": got " + overall + " of " + length + " bytes");
+            }
         } catch (DownloadControl.DownloadCancelledException e) {
             conn.disconnect();
             outputFile.delete(); // never keep a half-written file after user stop
             throw e;
         } catch (IOException e) {
+            if (conn != null) conn.disconnect();
             throw new IOException("Unable to download from " + urlInput, e);
         }
     }
@@ -567,6 +592,9 @@ public class DownloadUtils {
         T result = null;
         while (attempts < 5 && !fileOkay){
             attempts++;
+            // A hash mismatch means the existing bytes are unusable. Delete them
+            // so the downloader starts clean instead of resuming corrupt data.
+            if (outputFile.exists() && !fileOkay) outputFile.delete();
             downloadFile(downloadFunction);
             fileOkay = verifyFile(outputFile, sha1);
         }

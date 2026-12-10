@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ═══════════════════════════════════════════════════════════════════
+     EVARA — COLD-START TITLE CARD
+     One confident beat: silver plate → monogram → wordmark → hairline
+     loader → fade into the home dashboard. Played by EvaraSplash.
+     ═══════════════════════════════════════════════════════════════════ -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/evara_splash"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/evara_obsidian"
+    android:clickable="true"
+    android:focusable="true"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <!-- Same cosmic paper as Home, so the hand-off is invisible. -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/evara_cosmic_bg" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_lh_scrim" />
+
+    <!-- Soft graphite halo behind the identity lockup. -->
+    <View
+        android:id="@+id/splash_halo"
+        android:layout_width="430dp"
+        android:layout_height="430dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_evara_splash_halo" />
+
+    <LinearLayout
+        android:id="@+id/splash_column"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp">
+
+        <!-- Plaque + monogram, with a radar pulse behind the plate. -->
+        <FrameLayout
+            android:layout_width="142dp"
+            android:layout_height="142dp">
+
+            <View
+                android:id="@+id/splash_ring"
+                android:layout_width="118dp"
+                android:layout_height="118dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_evara_splash_ring" />
+
+            <FrameLayout
+                android:id="@+id/splash_plate"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_evara_splash_plate"
+                android:elevation="10dp">
+
+                <FrameLayout
+                    android:layout_width="66dp"
+                    android:layout_height="66dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_evara_splash_mark">
+
+                    <ImageView
+                        android:layout_width="41dp"
+                        android:layout_height="41dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/evara_mark"
+                        android:tint="@color/evara_on_gold" />
+                </FrameLayout>
+            </FrameLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/splash_wordmark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.24"
+            android:text="EVARA"
+            android:textColor="@color/evara_ivory"
+            android:textSize="43sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/splash_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.5"
+            android:text="LAUNCHER"
+            android:textColor="@color/evara_muted"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
+            android:id="@+id/splash_progress_track"
+            android:layout_width="168dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_evara_splash_track">
+
+            <View
+                android:id="@+id/splash_progress_fill"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_evara_splash_fill" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/splash_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.22"
+            android:text="PREPARING YOUR WORLD"
+            android:textColor="@color/evara_muted_dim"
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/splash_version"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="18dp"
+        android:alpha="0.65"
+        android:includeFontPadding="false"
+        android:letterSpacing="0.18"
+        android:textColor="@color/evara_muted_dim"
+        android:textSize="8sp"
+        tools:text="EVARA 2.0.0" />
+
+</FrameLayout>

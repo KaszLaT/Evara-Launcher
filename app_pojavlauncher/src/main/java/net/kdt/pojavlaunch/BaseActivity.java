@@ -19,6 +19,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         LocaleUtils.setLocale(this);
         Tools.setFullscreen(this, setFullscreen());
+        Tools.preferHighRefreshDisplayMode(this);
         Tools.updateWindowSize(this);
     }
 
@@ -44,6 +45,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onPostResume() {
         super.onPostResume();
         Tools.setFullscreen(this, setFullscreen());
+        Tools.preferHighRefreshDisplayMode(this);
         Tools.ignoreNotch(shouldIgnoreNotch(),this);
     }
 

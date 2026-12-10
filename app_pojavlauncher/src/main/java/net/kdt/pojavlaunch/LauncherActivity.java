@@ -164,6 +164,7 @@ public class LauncherActivity extends BaseActivity {
     private boolean mBootActive = false;
     private boolean mBootSawTasks = false;
     private boolean mWelcomeShown = false;
+    private boolean mColdSplashPlaying = false;
     private final Runnable mBootFailsafe = this::onBootFailsafe;
     private final Runnable mBootPostTaskHide = () -> hideBootOverlay(false);
     private final TaskCountListener mBootTaskListener = this::onBootTaskCount;
@@ -696,6 +697,14 @@ public class LauncherActivity extends BaseActivity {
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
 
         setContentView(R.layout.activity_pojav_launcher);
+        // Cold-start title card. Warm resumes and shortcut launches go
+        // straight to their destination; the splash suppresses the little
+        // "welcome back" chip when it has already greeted the player.
+        if (savedInstanceState == null && !isShortcutLaunchRequested(getIntent())
+                && EvaraSplash.play(this)) {
+            mWelcomeShown = true;
+            mColdSplashPlaying = true;
+        }
         // Full-bleed window: cutout mode follows the user's "Ignore camera
         // cutout" preference via BaseActivity.onPostResume (pref-respecting).
         // Each screen pads itself from the REAL platform insets where needed —
@@ -846,13 +855,16 @@ public class LauncherActivity extends BaseActivity {
         if (net.kdt.pojavlaunch.multirt.RuntimeSetupActivity.wasShown()) return false;
         View root = findViewById(android.R.id.content);
         if (root == null) return false;
+        final long delay = mColdSplashPlaying
+                ? net.kdt.pojavlaunch.utils.animation.MotionSpeed.scale(1780)
+                : 900;
         root.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (net.kdt.pojavlaunch.multirt.RuntimeSetupActivity.wasShown()) return;
             startActivity(new android.content.Intent(this,
                     net.kdt.pojavlaunch.multirt.RuntimeSetupActivity.class));
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        }, 900);
+        }, delay);
         return true;
     }
 

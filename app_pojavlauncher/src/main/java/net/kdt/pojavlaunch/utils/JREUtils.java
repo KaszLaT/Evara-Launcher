@@ -445,6 +445,25 @@ public class JREUtils {
             Logger.appendToLog("=== OFFLINE SKIN SYSTEM: PRE-LAUNCH COMPLETE ===");
         }
 
+        // Repair runtimes installed by older builds. The bundled AngelAura
+        // runtimes need libawt_headless.so under the libawt_xawt.so name so AWT
+        // can find Font/FontConfig natives while cacio runs with
+        // -Djava.awt.headless=false. postPrepare is cheap and idempotent.
+        try {
+            MultiRTUtils.postPrepare(runtime.name);
+        } catch (IOException e) {
+            Logger.appendToLog("Runtime AWT repair failed: " + e);
+        }
+
+        // Make sure LWJGL's natives are on disk before the JVM builds its
+        // library path. Older Evara builds shipped no lwjgl-*-natives assets,
+        // so the folder can be empty even though the app has been opened.
+        try {
+            net.kdt.pojavlaunch.tasks.AsyncAssetManager.unpackLwjglNatives(activity);
+        } catch (IOException e) {
+            Logger.appendToLog("LWJGL native repair failed: " + e);
+        }
+
         String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();
 
         JREUtils.relocateLibPath(runtime, runtimeHome);
@@ -653,6 +672,10 @@ public class JREUtils {
                 // GLFW Stub width height
                 "-Dglfwstub.windowWidth=" + Tools.getDisplayFriendlyRes(currentDisplayMetrics.widthPixels, LauncherPreferences.PREF_SCALE_FACTOR),
                 "-Dglfwstub.windowHeight=" + Tools.getDisplayFriendlyRes(currentDisplayMetrics.heightPixels, LauncherPreferences.PREF_SCALE_FACTOR),
+                // The GLFW stub cannot query Android's display modes, so it
+                // hardcoded 60 Hz. Feed it the real panel rate: Minecraft's
+                // VSync/FPS limit then recognises 90/120/144 Hz screens.
+                "-Dglfwstub.refreshRate=" + Tools.getMaxRefreshRate(ctx),
                 "-Dglfwstub.initEgl=false",
                 "-Dext.net.resolvPath=" +resolvFile,
                 "-Dlog4j2.formatMsgNoLookups=true", //Log4j RCE mitigation

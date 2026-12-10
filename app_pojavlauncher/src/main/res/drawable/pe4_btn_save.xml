@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aurora SAVE button — teal gradient, dark text -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#2207080B">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22FFFFFF">
     <item>
         <selector>
             <item android:state_enabled="false">

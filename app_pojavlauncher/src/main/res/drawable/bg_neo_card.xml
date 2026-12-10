@@ -2,7 +2,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#CC1A1F2A" />
+            <solid android:color="#FFFFFF" />
             <corners android:radius="24dp" />
             <stroke android:width="1.5dp" android:color="@color/evara_surface_high" />
         </shape>

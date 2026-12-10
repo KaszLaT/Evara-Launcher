@@ -106,7 +106,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="10dp"
-            android:background="#1AF7F4EE" />
+            android:background="#1A000000" />
 
         <!-- ══════════ BODY: preview on top, tools below (portrait) ══════════ -->
         <LinearLayout
@@ -204,7 +204,7 @@
                         android:letterSpacing="0.1"
                         android:paddingHorizontal="8dp"
                         android:text="CLASSIC"
-                        android:textColor="#B3F7F4EE"
+                        android:textColor="#B3000000"
                         android:textSize="7sp"
                         android:textStyle="bold" />
 

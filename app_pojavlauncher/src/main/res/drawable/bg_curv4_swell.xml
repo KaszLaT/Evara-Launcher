@@ -4,7 +4,7 @@
     <item>
         <shape android:shape="oval">
             <solid android:color="@color/evara_ivory"/>
-            <stroke android:width="2.5dp" android:color="#59F7F4EE"/>
+            <stroke android:width="2.5dp" android:color="#59000000"/>
         </shape>
     </item>
 </layer-list>

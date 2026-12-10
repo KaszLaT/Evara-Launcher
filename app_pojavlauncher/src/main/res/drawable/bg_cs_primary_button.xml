@@ -3,7 +3,7 @@
      PLAY-button identity) with dark bold text + built-in ripple.
      WCAG: @color/evara_on_gold on @color/evara_gold_soft ≈ 11:1 contrast. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#3307080B">
+    android:color="#33FFFFFF">
     <item android:id="@android:id/background">
         <selector>
             <item android:state_enabled="false">

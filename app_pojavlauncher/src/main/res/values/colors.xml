@@ -105,7 +105,7 @@
     <color name="text_primary">@color/evara_ivory</color>
     <color name="text_secondary_light">@color/evara_muted</color>
     <color name="text_secondary_dim">@color/evara_muted_dim</color>
-    <color name="text_secondary">#8FA19C92</color>
+    <color name="text_secondary">#8F66666E</color>
 
     <!-- Dividers / Borders -->
     <color name="border_default">@color/evara_line</color>
@@ -126,6 +126,6 @@
     <color name="like_active">@color/evara_coral</color>
     <color name="installed_color">@color/evara_success</color>
 
-    <color name="bg_nav_item_active">#33C8CBD0</color>
+    <color name="bg_nav_item_active">#336E6E76</color>
     <color name="premium_cyan">@color/evara_gold</color>
 </resources>

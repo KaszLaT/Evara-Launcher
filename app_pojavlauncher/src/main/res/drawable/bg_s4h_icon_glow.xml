@@ -4,7 +4,7 @@
     <gradient
         android:centerX="0.5"
         android:centerY="0.5"
-        android:endColor="#00C8CBD0"
+        android:endColor="#006E6E76"
         android:gradientRadius="20dp"
         android:startColor="@color/evara_gold_fill"
         android:type="radial" />

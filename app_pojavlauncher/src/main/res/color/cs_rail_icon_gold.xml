@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Servers rail entry is the highlighted one, so it keeps its gold tint even when idle. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_selected="true" android:color="#C8CBD0" />
+    <item android:state_selected="true" android:color="#6E6E76" />
     <item android:color="#B9BCC1" />
 </selector>

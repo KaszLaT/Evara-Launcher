@@ -16,8 +16,8 @@
                 android:gradientRadius="150dp"
                 android:centerX="0.5"
                 android:centerY="0.42"
-                android:startColor="#12F7F4EE"
-                android:endColor="#0007080B" />
+                android:startColor="#12000000"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 </layer-list>

@@ -37,7 +37,7 @@
         android:layout_marginTop="6dp"
         android:layout_marginEnd="30dp"
         android:src="@drawable/ic_csp_star_filled"
-        app:tint="@color/evara_gold_pale"
+        app:tint="@color/evara_gold"
         android:contentDescription="@null" />
 
     <LinearLayout

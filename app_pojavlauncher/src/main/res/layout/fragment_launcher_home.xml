@@ -27,9 +27,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:alpha="0.55"
+        android:alpha="1"
         android:contentDescription="@null"
-        tools:src="@drawable/bg_hero_minecraft" />
+        android:src="@drawable/evara_cosmic_bg" />
     <ImageView
         android:id="@+id/lh_bg_b"
         android:layout_width="match_parent"
@@ -47,6 +47,22 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- Editorial watermark: the brand sits in the paper, not on it. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="76dp"
+            android:alpha="0.045"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.08"
+            android:text="EVARA"
+            android:textColor="#0B0B0D"
+            android:textSize="104sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/lh_center_guide"
             android:layout_width="0dp"
@@ -62,7 +78,7 @@
             android:layout_height="46dp"
             android:layout_marginStart="10dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_lh_glass"
+            android:background="@android:color/transparent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="6dp"
@@ -81,7 +97,8 @@
                     android:layout_height="21dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
-                    android:src="@drawable/evara_mark" />
+                    android:src="@drawable/evara_mark"
+                    app:tint="@color/evara_on_gold" />
             </FrameLayout>
 
             <LinearLayout
@@ -101,7 +118,7 @@
                     android:singleLine="true"
                     android:text="@string/evara_name"
                     android:textColor="@color/evara_ivory"
-                    android:textSize="13sp"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     tools:ignore="Deprecated" />
 
@@ -169,7 +186,7 @@
             android:layout_height="46dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="10dp"
-            android:background="@drawable/bg_lh_glass"
+            android:background="@drawable/bg_evara_pill_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
@@ -187,7 +204,7 @@
                 android:padding="2dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_profile_player"
-                app:tint="@color/evara_gold" />
+                app:tint="@color/evara_on_gold" />
 
             <TextView
                 android:id="@+id/lh_account_name"
@@ -199,7 +216,7 @@
                 android:maxWidth="110dp"
                 android:singleLine="true"
                 android:text="Player"
-                android:textColor="@color/evara_ivory"
+                android:textColor="@color/evara_on_gold"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -208,13 +225,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="7dp"
-                android:background="@drawable/bg_evara_chip"
+                android:background="#24FFFFFF"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.08"
                 android:paddingHorizontal="7dp"
                 android:paddingVertical="3dp"
                 android:text="LOCAL"
-                android:textColor="@color/evara_gold_pale"
+                android:textColor="@color/evara_on_gold"
                 android:textSize="8.5sp"
                 android:textStyle="bold" />
 
@@ -224,7 +241,7 @@
                 android:layout_marginStart="4dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_chevron_down"
-                app:tint="@color/evara_muted" />
+                app:tint="@color/evara_on_gold" />
         </LinearLayout>
 
         <!-- ═══ STAGE ═══
@@ -243,7 +260,7 @@
             android:maxWidth="230dp"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
-            android:shadowColor="#B307080B"
+            android:shadowColor="#40FFFFFF"
             android:shadowDy="1"
             android:shadowRadius="6"
             android:singleLine="true"
@@ -348,7 +365,7 @@
                     android:gravity="end"
                     android:includeFontPadding="false"
                     android:text="0%"
-                    android:textColor="@color/evara_gold_pale"
+                    android:textColor="@color/evara_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -390,8 +407,9 @@
             <!-- Signature launch capsule: dawn-gold, wave/glow morph + STOP. -->
             <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
                 android:id="@+id/lh_launch_button"
-                android:layout_width="188dp"
+                android:layout_width="212dp"
                 android:layout_height="@dimen/lh_launch_button_h"
+                android:elevation="10dp"
                 android:contentDescription="Launch Minecraft">
 
                 <LinearLayout
@@ -418,7 +436,7 @@
                         android:letterSpacing="0.12"
                         android:text="LAUNCH"
                         android:textColor="@color/evara_on_gold"
-                        android:textSize="15sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </net.kdt.pojavlaunch.ui.PremiumPlayButtonView>
@@ -452,7 +470,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
+            android:paddingVertical="5dp"
             app:layout_constraintBottom_toTopOf="@id/lh_library"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Primary CTA: premium light gradient + ripple (dark text) (Deploy VPS) -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#66F7F4EE">
+    android:color="#66000000">
     <item>
         <shape android:shape="rectangle">
             <gradient

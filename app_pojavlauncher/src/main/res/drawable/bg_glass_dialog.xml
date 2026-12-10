@@ -11,7 +11,7 @@
     <corners android:radius="20dp" />
     <gradient
         android:angle="135"
-        android:startColor="#F21B1B22"
-        android:endColor="#F2131318" />
+        android:startColor="#FFFFFF"
+        android:endColor="#FFFFFF" />
     <stroke android:width="0.75dp" android:color="@color/evara_line" />
 </shape>

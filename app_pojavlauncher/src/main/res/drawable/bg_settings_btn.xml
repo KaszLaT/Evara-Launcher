@@ -4,7 +4,7 @@
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <solid android:color="#3BC97E" />
-            <stroke android:width="1dp" android:color="#90F7F4EE" />
+            <stroke android:width="1dp" android:color="#90000000" />
             <corners android:radius="22dp" />
         </shape>
     </item>
@@ -14,7 +14,7 @@
                 android:angle="135"
                 android:startColor="@color/evara_gold"
                 android:endColor="#2FBF7D" />
-            <stroke android:width="1dp" android:color="#70F7F4EE" />
+            <stroke android:width="1dp" android:color="#70000000" />
             <corners android:radius="22dp" />
         </shape>
     </item>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aurora primary CTA: light pearl button with soft sheen, 14dp radius. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#4407080B">
+    android:color="#44FFFFFF">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />

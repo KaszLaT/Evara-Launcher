@@ -20,7 +20,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="999dp" />
-                <solid android:color="#26F7F4EE" />
+                <solid android:color="#26000000" />
                 <size android:height="8dp" />
             </shape>
         </clip>
@@ -35,7 +35,7 @@
                     android:angle="0"
                     android:startColor="@color/evara_ivory_dim"
                     android:centerColor="@color/evara_ivory_dim"
-                    android:endColor="#F7F4EE"
+                    android:endColor="#000000"
                     android:type="linear" />
                 <size android:height="8dp" />
             </shape>

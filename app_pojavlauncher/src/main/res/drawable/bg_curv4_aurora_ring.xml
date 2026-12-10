@@ -2,6 +2,6 @@
 <!-- Silver sweep ring -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="ring"
     android:useLevel="false" android:innerRadiusRatio="2.35" android:thicknessRatio="55">
-    <gradient android:type="sweep" android:startColor="#E6D8DBE1"
-        android:centerColor="#E6C8CBD0" android:endColor="#E6D8DBE1"/>
+    <gradient android:type="sweep" android:startColor="#E68A8A92"
+        android:centerColor="#E66E6E76" android:endColor="#E68A8A92"/>
 </shape>

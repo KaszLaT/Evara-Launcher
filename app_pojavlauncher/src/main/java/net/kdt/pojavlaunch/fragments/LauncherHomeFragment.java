@@ -256,16 +256,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // clear of a notch in fullscreen landscape regardless of dispatch.
         content.post(() -> applyCutoutPaddingDirect(content));
 
-        // Background artwork: dim + desaturate so it stays atmospheric and
-        // never competes with the player, titles or controls.
+        // Profile artwork overlay: desaturate so it stays atmospheric and never
+        // competes with the fixed cosmic backdrop, titles or controls.
         android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[]{
                 0.90f, 0, 0, 0, 0,
                 0, 0.90f, 0, 0, 0,
                 0, 0, 0.94f, 0, 0,
                 0, 0, 0, 1, 0});
-        android.graphics.ColorMatrixColorFilter filter = new android.graphics.ColorMatrixColorFilter(cm);
-        mBgA.setColorFilter(filter);
-        mBgB.setColorFilter(filter);
+        mBgB.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
 
         playEntrance(view);
 
@@ -729,8 +727,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             final long now = android.os.SystemClock.uptimeMillis();
             if (now - mDlLastUiTick < DL_UI_MIN_INTERVAL_MS) return;
             mDlLastUiTick = now;
-            final String detail = extractDlDetail(va);
-            final String title = safeResString(resid);
+            final String detail = extractDlDetail(resid, va);
+            final String title = friendlyDlTitle(resid);
             final int shown = Math.max(0, Math.min(100, progress));
             getActivity().runOnUiThread(() -> {
                 showDlPill(true);
@@ -758,11 +756,53 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         catch (Throwable t) { return "Downloading"; }
     }
 
-    /** Pull "x.x MB / y.y MB" from the downloader's variadic payload when present. */
-    private String extractDlDetail(Object... va) {
+    /**
+     * The pill is too small for the raw progress format strings ("… (%d/%d,
+     * %.2f MB/s)"). Map them to a short, human title instead.
+     */
+    private String friendlyDlTitle(int resid) {
+        if (resid == R.string.newdl_downloading_game_files
+                || resid == R.string.newdl_downloading_game_files_size) {
+            return "Downloading game";
+        }
+        if (resid == R.string.newdl_downloading_metadata) return "Checking version";
+        if (resid == R.string.rs_stats_installing
+                || resid == R.string.global_unpacking) return "Preparing Java";
+        String raw = safeResString(resid);
+        int cut = raw.indexOf(" (");
+        if (cut > 0) raw = raw.substring(0, cut);
+        if (raw.contains("%")) return "Downloading";
+        return raw;
+    }
+
+    /**
+     * Pull "x.x MB / y.y MB" out of the downloader payload.
+     *
+     * Two payload shapes reach this listener:
+     *   1. DownloaderProgressWrapper: [extra, currentMB, totalMB, speed, eta, …]
+     *   2. MinecraftDownloader legacy: [currentMB, totalMB, speed] for the
+     *      "_size" string, or [filesDone, filesTotal, speed] for the counter.
+     *
+     * The old code always read slots 1/2, so the legacy size/count payload was
+     * rendered as "total MB / speed MB" — the number appeared to dance between
+     * 0.2 and 1.6 while the download itself was fine.
+     */
+    private String extractDlDetail(int resid, Object... va) {
         try {
-            if (va != null && va.length >= 3
-                    && va[1] instanceof Number && va[2] instanceof Number) {
+            if (va == null) return null;
+            if (resid == R.string.newdl_downloading_game_files_size
+                    && va.length >= 2 && va[0] instanceof Number && va[1] instanceof Number) {
+                double cur = ((Number) va[0]).doubleValue();
+                double total = ((Number) va[1]).doubleValue();
+                if (total > 0) return String.format(Locale.US, "%.1f MB / %.1f MB", cur, total);
+            }
+            if (resid == R.string.newdl_downloading_game_files
+                    && va.length >= 2 && va[0] instanceof Number && va[1] instanceof Number) {
+                long cur = ((Number) va[0]).longValue();
+                long total = ((Number) va[1]).longValue();
+                if (total > 0) return String.format(Locale.US, "%d / %d files", cur, total);
+            }
+            if (va.length >= 9 && va[1] instanceof Number && va[2] instanceof Number) {
                 double cur = ((Number) va[1]).doubleValue();
                 double total = ((Number) va[2]).doubleValue();
                 if (total > 0) return String.format(Locale.US, "%.1f MB / %.1f MB", cur, total);
@@ -989,26 +1029,23 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         });
     }
 
-    /** Crossfades the full-screen artwork between the two layers (dimmed to 55%). */
+    /**
+     * Fades a profile-specific artwork layer over the fixed cosmic backdrop.
+     * The backdrop itself (lh_bg_a) is never replaced, so the Evara home always
+     * keeps the supplied main-screen image; instance art stays a faint overlay.
+     */
     private void crossfadeBackground(@Nullable Drawable next) {
+        mBgB.animate().cancel();
         if (next == null) {
-            // Elegant Minecraft-themed fallback.
-            next = androidx.core.content.ContextCompat.getDrawable(requireContext(),
-                    R.drawable.bg_hero_minecraft);
+            mBgB.animate().alpha(0f).setDuration(320)
+                    .withEndAction(() -> mBgB.setVisibility(View.GONE)).start();
+            return;
         }
-        final float target = 0.55f;
-        ImageView incoming = mBgFrontIsA ? mBgB : mBgA;
-        ImageView outgoing = mBgFrontIsA ? mBgA : mBgB;
-        incoming.setImageDrawable(next);
-        incoming.animate().cancel();
-        outgoing.animate().cancel();
-        incoming.setAlpha(0f);
-        incoming.setVisibility(View.VISIBLE);
-        incoming.animate().alpha(target).setDuration(420).start();
-        outgoing.animate().alpha(0f).setDuration(420)
-                .withEndAction(() -> outgoing.setVisibility(View.GONE))
-                .start();
-        mBgFrontIsA = !mBgFrontIsA;
+        final float target = 0.10f;
+        mBgB.setImageDrawable(next);
+        mBgB.setAlpha(0f);
+        mBgB.setVisibility(View.VISIBLE);
+        mBgB.animate().alpha(target).setDuration(420).start();
     }
 
     // ── Continue pill (last played, excluding the primary) ──────────────────
@@ -1448,22 +1485,22 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         TextView title = new TextView(requireContext());
         title.setText("Delete Instance?");
-        title.setTextColor(0xFFF7F4EE);
+        title.setTextColor(0xFF0B0B0D);
         title.setTextSize(17);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
 
         TextView message = new TextView(requireContext());
         String name = profile != null && profile.name != null ? profile.name : key;
         message.setText("Are you sure you want to delete \"" + name + "\"?\nThis action cannot be undone.");
-        message.setTextColor(0xFFA19C92);
+        message.setTextColor(0xFF66666E);
         message.setTextSize(13);
         message.setLineSpacing((int)(2*dp), 1f);
 
         LinearLayout buttons = new LinearLayout(requireContext());
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setGravity(android.view.Gravity.END);
-        TextView cancel = pillButton("CANCEL", 0xFFC8CBD0, dp);
-        TextView delete = pillButton("DELETE", 0xFFE8756F, dp);
+        TextView cancel = pillButton("CANCEL", 0xFF17171A, dp);
+        TextView delete = pillButton("DELETE", 0xFFC23B3B, dp);
         buttons.addView(cancel);
         buttons.addView(delete);
 
@@ -1581,7 +1618,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(iconRes);
-        icon.setColorFilter(0xFFC8CBD0);
+        icon.setColorFilter(0xFF66666E);
         int size = (int) (18 * dp);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(size, size);
         ilp.rightMargin = (int) (12 * dp);
@@ -1590,7 +1627,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         TextView text = new TextView(ctx);
         text.setText(label);
-        text.setTextColor(0xFFF7F4EE);
+        text.setTextColor(0xFF0B0B0D);
         text.setTextSize(13.5f);
         l.addView(text);
 

@@ -143,7 +143,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="14dp"
-                android:background="#20F7F4EE" />
+                android:background="#20000000" />
 
             <TextView
                 android:id="@+id/mvs_count"
@@ -262,7 +262,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#1AF7F4EE" />
+            android:background="#1A000000" />
 
         <!-- file rows -->
         <ScrollView

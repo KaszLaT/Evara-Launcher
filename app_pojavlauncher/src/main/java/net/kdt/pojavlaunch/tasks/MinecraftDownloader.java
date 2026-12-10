@@ -246,7 +246,8 @@ public class MinecraftDownloader {
         // Real bytes are flowing → launch overlay yields to the Download Console.
         if (mInternetUsageCounter.get() > 0) net.kdt.pojavlaunch.launch.LaunchTracker.downloading();
         long dlFileCounter = mProcessedFileCounter.get();
-        int progress = (int)((dlFileCounter * 100L) / mTotalFileCount);
+        int progress = mTotalFileCount <= 0 ? 0
+                : (int) Math.min(100L, (dlFileCounter * 100L) / mTotalFileCount);
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
                 R.string.newdl_downloading_game_files, dlFileCounter,
                 mTotalFileCount, speed);
@@ -258,7 +259,8 @@ public class MinecraftDownloader {
         long dlFileSize = mProcessedSizeCounter.get();
         double dlSizeMegabytes = (double) dlFileSize / ONE_MEGABYTE;
         double dlTotalMegabytes = (double) mTotalSize / ONE_MEGABYTE;
-        int progress = (int)((dlFileSize * 100L) / mTotalSize);
+        int progress = mTotalSize <= 0 ? 0
+                : (int) Math.min(100L, (dlFileSize * 100L) / mTotalSize);
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
                 R.string.newdl_downloading_game_files_size, dlSizeMegabytes, dlTotalMegabytes, speed);
     }
@@ -897,7 +899,14 @@ public class MinecraftDownloader {
 
         @Override
         public void updateProgress(int curr, int max) {
+            if (curr < 0) curr = 0;
             int delta = curr - mLastCurr;
+            if (delta <= 0) {
+                // A retry restarted this file from zero. Never subtract bytes
+                // already shown: that is what made the bar bounce 1.6 → 0.2 MB.
+                mLastCurr = curr;
+                return;
+            }
             mProcessedSizeCounter.addAndGet(delta);
             mInternetUsageCounter.addAndGet(delta);
             mLastCurr = curr;

@@ -1,28 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Evara stage legibility treatment: gold-warm depth over instance artwork. -->
+<!-- Evara daylight scrim: artwork fades into the white page. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270"
-                android:startColor="#6607080B"
-                android:centerColor="#5C07080B"
-                android:endColor="#F207080B" />
+                android:startColor="#00FFFFFF"
+                android:centerColor="#40FFFFFF"
+                android:endColor="#F7FFFFFF" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="0"
-                android:startColor="#B007080B"
-                android:centerColor="#4D07080B"
-                android:endColor="#1407080B" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <gradient android:angle="180"
-                android:startColor="#6607080B"
-                android:centerColor="#2607080B"
-                android:endColor="#0007080B" />
+                android:startColor="#E8FFFFFF"
+                android:centerColor="#55FFFFFF"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 </layer-list>

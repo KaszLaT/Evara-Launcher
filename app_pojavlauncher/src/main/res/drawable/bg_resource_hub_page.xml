@@ -7,7 +7,7 @@
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#0E00A84F" android:centerColor="#0007080B" android:endColor="#12007A34" />
+            <gradient android:angle="270" android:startColor="#0E00A84F" android:centerColor="#00FFFFFF" android:endColor="#12007A34" />
         </shape>
     </item>
 </layer-list>

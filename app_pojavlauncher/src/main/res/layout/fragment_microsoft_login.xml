@@ -135,7 +135,7 @@
                 android:layout_gravity="top"
                 android:indeterminate="true"
                 android:indeterminateTint="@color/evara_muted_dim"
-                android:progressBackgroundTint="#0007080B" />
+                android:progressBackgroundTint="#00FFFFFF" />
         </FrameLayout>
     </FrameLayout>
 </LinearLayout>

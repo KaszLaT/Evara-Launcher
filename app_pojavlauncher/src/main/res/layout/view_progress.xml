@@ -72,7 +72,7 @@
             android:layout_marginTop="3dp"
             android:background="@drawable/bg_runtime_chip_recommended"
             android:text="@string/download_console_paused"
-            android:textColor="@color/evara_gold_pale"
+            android:textColor="@color/evara_warning"
             android:textSize="8.5sp"
             android:textStyle="bold"
             android:visibility="gone"

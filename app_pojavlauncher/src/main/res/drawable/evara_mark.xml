@@ -12,7 +12,7 @@
         android:strokeWidth="5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:fillColor="#0007080B" />
+        android:fillColor="#00FFFFFF" />
 
     <path
         android:fillColor="@color/evara_coral"

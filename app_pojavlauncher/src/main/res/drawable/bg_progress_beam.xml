@@ -32,9 +32,9 @@
                         <corners android:radius="4dp" />
                         <gradient
                             android:angle="0"
-                            android:startColor="#14F7F4EE"
+                            android:startColor="#14000000"
                             android:centerColor="#40F0F0F4"
-                            android:endColor="#66F7F4EE" />
+                            android:endColor="#66000000" />
                     </shape>
                 </item>
                 <!-- hot core -->

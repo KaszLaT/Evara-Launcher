@@ -27,8 +27,8 @@ public class AboutFragment extends Fragment {
 
     public static final String TAG = "AboutFragment";
 
-    // One source of truth (Phase 8): the home brand cluster uses the same links.
-    private static final String URL_WEBSITE = net.kdt.pojavlaunch.CsLinks.WEBSITE;
+    // One source of truth (Phase 8): the About page points at the upstream
+    // open-source project, not at any third-party community channel.
     private static final String URL_GITHUB = net.kdt.pojavlaunch.CsLinks.GITHUB;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -70,7 +70,6 @@ public class AboutFragment extends Fragment {
                 });
 
         // Links
-        wireLink(view, R.id.about_link_website, URL_WEBSITE);
         wireLink(view, R.id.about_link_github, URL_GITHUB);
 
         // ── Entrance choreography (best & fast; no-op when animations Off) ──
@@ -97,8 +96,7 @@ public class AboutFragment extends Fragment {
                 cascade(view.findViewById(R.id.about_pojav_card), 170);
                 cascade(view.findViewById(R.id.about_amethyst_card), 240);
                 cascade(view.findViewById(R.id.about_links_heading), 310);
-                cascade(view.findViewById(R.id.about_link_website), 370);
-                cascade(view.findViewById(R.id.about_link_github), 420);
+                cascade(view.findViewById(R.id.about_link_github), 400);
                 cascade(view.findViewById(R.id.about_legal_heading), 530);
                 cascade(view.findViewById(R.id.about_legal_card), 590);
 

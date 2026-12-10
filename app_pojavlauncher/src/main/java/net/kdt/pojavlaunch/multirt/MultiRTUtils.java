@@ -110,8 +110,22 @@ public class MultiRTUtils {
             if(!ftIn.renameTo(ftOut)) throw new IOException("Failed to rename freetype");
         }
 
-        // Refresh libraries
-        copyDummyNativeLib("libawt_xawt.so", dest, libFolder);
+        // Refresh libraries.
+        // The bundled AngelAuraMC runtimes keep their AWT platform natives
+        // (Font.initIDs, FontConfigManager, FcFontManager, ...) in
+        // libawt_headless.so. Because the launcher runs AWT with
+        // -Djava.awt.headless=false, libawt loads libawt_xawt.so and the
+        // missing natives abort the JVM with UnsatisfiedLinkError. Install the
+        // headless library under the xawt name; the dummy stub lacks those
+        // natives and is only a last resort for runtimes without a headless
+        // library.
+        File headlessLib = new File(dest, libFolder + "/libawt_headless.so");
+        File xawtLib = new File(dest, libFolder + "/libawt_xawt.so");
+        if (headlessLib.exists()) {
+            FileUtils.copyFile(headlessLib, xawtLib);
+        } else {
+            copyDummyNativeLib("libawt_xawt.so", dest, libFolder);
+        }
     }
 
     public static void installRuntimeNamedBinpack(InputStream universalFileInputStream, InputStream platformBinsInputStream, String name, String binpackVersion) throws IOException {

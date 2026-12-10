@@ -47,12 +47,9 @@ import net.kdt.pojavlaunch.utils.animation.MotionSpec;
  */
 public class ControlFps extends ControlButton {
 
-    /** Matches the launch HUD's cadence: live, but never jittery. */
+    /** Reads the continuous native sample; the value is never smoothed or capped. */
     private static final long TICK_INTERVAL_MS = 400L;
-    /** Presentation-only smoothing of real samples (no value is invented). */
-    private static final float SMOOTHING = 0.45f;
 
-    private int mLastSample = -1;
     private int mShownValue = -1;
     private int mState = STATE_EMPTY;
 
@@ -139,9 +136,8 @@ public class ControlFps extends ControlButton {
         int value;
         if (raw > 0) {
             state = STATE_LIVE;
-            value = mLastSample < 0 || mState != STATE_LIVE
-                    ? raw
-                    : (int) Math.round(mLastSample * (1f - SMOOTHING) + raw * SMOOTHING);
+            // Raw measured rate — no easing, no averaging in the UI layer.
+            value = raw;
         } else if (raw == 0) {
             // frames not presented yet — show the truth, not a placeholder number
             state = STATE_WARMING;
@@ -156,7 +152,6 @@ public class ControlFps extends ControlButton {
         // tick would be more interesting to look at than the number itself.
         boolean worthHighlighting = state == STATE_LIVE
                 && (mState != STATE_LIVE || Math.abs(value - previous) >= 3);
-        mLastSample = state == STATE_LIVE ? value : -1;
         mState = state;
         mShownValue = value;
         if (changed) {

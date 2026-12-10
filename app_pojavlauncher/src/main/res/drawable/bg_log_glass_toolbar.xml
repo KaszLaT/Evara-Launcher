@@ -4,12 +4,12 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:topLeftRadius="16dp" android:topRightRadius="16dp" />
-            <solid android:color="#38F7F4EE" />
+            <solid android:color="#38000000" />
         </shape>
     </item>
     <item android:gravity="bottom" android:height="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="#1AF7F4EE" />
+            <solid android:color="#1A000000" />
         </shape>
     </item>
 </layer-list>

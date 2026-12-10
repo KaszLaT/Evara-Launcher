@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch splash: soft graphite halo for depth on the light artwork. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="210dp"
+        android:centerX="0.5"
+        android:centerY="0.5"
+        android:startColor="#16000000"
+        android:centerColor="#08000000"
+        android:endColor="#00000000" />
+</shape>

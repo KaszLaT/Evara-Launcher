@@ -5,27 +5,27 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#1A07080B"
-                android:centerColor="#6607080B"
-                android:endColor="#F207080B" />
+                android:startColor="#1AFFFFFF"
+                android:centerColor="#66FFFFFF"
+                android:endColor="#F2FFFFFF" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="0"
-                android:startColor="#B307080B"
-                android:centerColor="#3307080B"
-                android:endColor="#0007080B" />
+                android:startColor="#B3FFFFFF"
+                android:centerColor="#33FFFFFF"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="180"
-                android:startColor="#6607080B"
-                android:centerColor="#1A07080B"
-                android:endColor="#0007080B" />
+                android:startColor="#66FFFFFF"
+                android:centerColor="#1AFFFFFF"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 </layer-list>

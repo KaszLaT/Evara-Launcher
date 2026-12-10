@@ -511,8 +511,12 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         if (supportedRate <= 0f) return;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // ALWAYS, not ONLY_IF_SEAMLESS: many OEM panels advertise the
+                // 120 Hz mode as a non-seamless switch, so the seamless-only
+                // hint silently stayed on 60 Hz. The mode is still chosen by
+                // the system (same resolution preferred in BaseActivity).
                 surface.setFrameRate(supportedRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
-                        Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+                        Surface.CHANGE_FRAME_RATE_ALWAYS);
             } else {
                 surface.setFrameRate(supportedRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
             }
@@ -527,7 +531,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 surface.setFrameRate(0f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
-                        Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+                        Surface.CHANGE_FRAME_RATE_ALWAYS);
             } else {
                 surface.setFrameRate(0f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
             }

@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#A007080B"
+    android:background="#A0FFFFFF"
     android:gravity="center"
     android:clickable="true"
     android:focusable="true">
@@ -43,7 +43,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#26F7F4EE"
+            android:background="#26000000"
             android:layout_marginBottom="14dp" />
 
         <!-- Markdown Scrollable Content -->

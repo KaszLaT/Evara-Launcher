@@ -96,7 +96,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="#14F7F4EE" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="#14000000" />
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical">
                 <TextView style="@style/CsWorldMetaLabel" android:text="@string/cs_world_info_seed" />

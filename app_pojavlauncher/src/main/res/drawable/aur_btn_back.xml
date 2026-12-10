@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aurora back button: round glass tile. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#22F7F4EE">
+    android:color="#22000000">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="19dp" />

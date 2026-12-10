@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Evara frosted glass: floating dock, account chip, icon buttons. -->
+<!-- Evara floating surface: crisp white card, graphite hairline. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -13,7 +13,7 @@
     </item>
     <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="40dp">
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#14F7F4EE" android:endColor="#00F7F4EE" />
+            <gradient android:angle="270" android:startColor="#08FFFFFF" android:endColor="#00FFFFFF" />
             <corners android:topLeftRadius="21dp" android:topRightRadius="21dp" />
         </shape>
     </item>

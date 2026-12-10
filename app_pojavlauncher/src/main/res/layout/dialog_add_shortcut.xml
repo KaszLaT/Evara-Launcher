@@ -84,7 +84,7 @@
             android:fontFamily="sans-serif-medium"
             android:padding="12dp"
             android:text="@string/shortcut_pin_unsupported"
-            android:textColor="@color/evara_gold_pale"
+            android:textColor="@color/evara_ivory_dim"
             android:textSize="11.5sp"
             android:visibility="gone" />
 

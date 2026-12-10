@@ -25,6 +25,7 @@ import android.content.res.Resources;
 import android.database.Cursor;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
+import android.hardware.display.DisplayManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -38,6 +39,7 @@ import android.provider.OpenableColumns;
 import android.util.ArrayMap;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.Display;
 import android.view.InputDevice;
 import android.view.View;
 import android.view.WindowManager;
@@ -1058,6 +1060,108 @@ public final class Tools {
     }
 
     public static DisplayMetrics currentDisplayMetrics;
+
+    /**
+     * Highest refresh rate the physical display advertises, in Hz.
+     *
+     * <p>This is what the game must know about: the bundled GLFW stub has no
+     * display query of its own and used to hardcode 60 Hz, which made Minecraft
+     * cap VSync/FPS at 60 on 90/120 Hz phones. 60 Hz is the safe fallback.
+     */
+    public static int getMaxRefreshRate(Context context) {
+        int hz = 60;
+        try {
+            Display display = getDefaultDisplay(context);
+            if (display != null) {
+                float best = 0f;
+                if (SDK_INT >= Build.VERSION_CODES.M) {
+                    for (Display.Mode mode : display.getSupportedModes()) {
+                        if (mode != null && mode.getRefreshRate() > best)
+                            best = mode.getRefreshRate();
+                    }
+                }
+                if (best <= 0f) best = display.getRefreshRate();
+                if (best >= 30f && best <= 240f) hz = Math.round(best);
+            }
+        } catch (Throwable ignored) {}
+        return hz;
+    }
+
+    /**
+     * Best display mode for the game window: keep the current resolution when
+     * possible and take the highest refresh rate available, so switching to
+     * 120 Hz never changes the UI's pixel size.
+     */
+    @Nullable
+    public static Display.Mode findHighRefreshMode(Context context) {
+        if (SDK_INT < Build.VERSION_CODES.M) return null;
+        try {
+            Display display = getDefaultDisplay(context);
+            if (display == null) return null;
+            Display.Mode current = display.getMode();
+            Display.Mode best = null;
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode == null || mode.getRefreshRate() <= 0f) continue;
+                if (best == null) {
+                    best = mode;
+                    continue;
+                }
+                boolean modeSameRes = current == null
+                        || (mode.getPhysicalWidth() == current.getPhysicalWidth()
+                        && mode.getPhysicalHeight() == current.getPhysicalHeight());
+                boolean bestSameRes = current == null
+                        || (best.getPhysicalWidth() == current.getPhysicalWidth()
+                        && best.getPhysicalHeight() == current.getPhysicalHeight());
+                if (modeSameRes != bestSameRes) {
+                    if (modeSameRes) best = mode;
+                } else if (mode.getRefreshRate() > best.getRefreshRate() + 0.01f) {
+                    best = mode;
+                } else if (Math.abs(mode.getRefreshRate() - best.getRefreshRate()) <= 0.01f
+                        && (long) mode.getPhysicalWidth() * mode.getPhysicalHeight()
+                        > (long) best.getPhysicalWidth() * best.getPhysicalHeight()) {
+                    best = mode;
+                }
+            }
+            return best != null ? best : current;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Display getDefaultDisplay(Context context) {
+        if (context == null) return null;
+        Display display = null;
+        try {
+            DisplayManager dm = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+            if (dm != null) display = dm.getDisplay(Display.DEFAULT_DISPLAY);
+        } catch (Throwable ignored) {}
+        if (display == null) {
+            try {
+                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+                if (wm != null) display = wm.getDefaultDisplay();
+            } catch (Throwable ignored) {}
+        }
+        return display;
+    }
+
+    /** Ask the window manager for the panel's best mode (same resolution, highest Hz). */
+    public static void preferHighRefreshDisplayMode(Activity activity) {
+        if (activity == null || SDK_INT < Build.VERSION_CODES.M) return;
+        try {
+            Display.Mode mode = findHighRefreshMode(activity);
+            if (mode != null && mode.getModeId() > 0) {
+                WindowManager.LayoutParams attrs = activity.getWindow().getAttributes();
+                if (attrs.preferredDisplayModeId != mode.getModeId()) {
+                    attrs.preferredDisplayModeId = mode.getModeId();
+                    activity.getWindow().setAttributes(attrs);
+                }
+                Log.i("Tools", "Preferred display mode: "
+                        + mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight()
+                        + "@" + mode.getRefreshRate() + "Hz");
+            }
+        } catch (Throwable ignored) {}
+    }
 
     public static void updateWindowSize(Activity activity) {
         currentDisplayMetrics = getDisplayMetrics(activity);

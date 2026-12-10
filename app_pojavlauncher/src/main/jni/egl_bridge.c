@@ -226,8 +226,13 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
 }
 
 // ── CS Perf: swap-boundary frame counter (feeds the in-game FPS overlay) ──
+// The measurement is continuous and lives entirely on the swap path, so any
+// number of readers (launcher HUD chip, in-game FPS button) see the same raw
+// value instead of stealing/resetting each other's sample window.
+#define CS_FPS_WINDOW_MS 500ull
 static volatile uint64_t sCsFrames;
 static volatile uint64_t sCsWindowStartMs;
+static volatile int sCsLastFps;
 // Cumulative presented frames (never reset). Shared with osm_bridge.c so the
 // loading-video release can latch onto the FIRST real frame for every
 // software/GL bridge. Extern (non-static) by design — osm_bridge increments it.
@@ -240,8 +245,22 @@ static uint64_t cs_time_ms(void) {
 }
 
 EXTERNAL_API void pojavSwapBuffers() {
+    uint64_t now = cs_time_ms();
+    if (sCsWindowStartMs == 0 || now < sCsWindowStartMs) {
+        sCsWindowStartMs = now;
+        sCsFrames = 0;
+    }
     sCsFrames++;
     g_csPresentsTotal++;
+    // Publish a fresh 500 ms average as frames arrive, independent of Java's
+    // polling cadence. This is the real presented-frame rate (no invented
+    // values, no cap) and is what the FPS overlays display.
+    uint64_t elapsed = now - sCsWindowStartMs;
+    if (elapsed >= CS_FPS_WINDOW_MS) {
+        sCsLastFps = (int) ((sCsFrames * 1000ull) / elapsed);
+        sCsFrames = 0;
+        sCsWindowStartMs = now;
+    }
     br_swap_buffers();
 }
 
@@ -249,17 +268,19 @@ JNIEXPORT jint JNICALL
 Java_net_kdt_pojavlaunch_utils_FpsCounter_nativeGetFps(JNIEnv* env, jclass clazz) {
     (void) env; (void) clazz;
     uint64_t now = cs_time_ms();
-    if(sCsWindowStartMs == 0 || now < sCsWindowStartMs) {
+    if(sCsWindowStartMs == 0) {
         sCsWindowStartMs = now;
         sCsFrames = 0;
         return (jint) 0;
     }
     uint64_t elapsed = now - sCsWindowStartMs;
+    // Nothing has been presented for 1.5 s: the game stopped drawing (paused,
+    // loading, background). Don't keep showing a stale number forever.
+    if(elapsed > 1500) return (jint) 0;
+    if(sCsLastFps > 0) return (jint) sCsLastFps;
     if(elapsed < 200) return (jint) -1; // window too small — caller keeps last value
-    jint fps = (jint) ((sCsFrames * 1000ull) / (elapsed == 0 ? 1 : elapsed));
-    sCsWindowStartMs = now;
-    sCsFrames = 0;
-    return fps;
+    if(sCsFrames == 0) return (jint) 0;
+    return (jint) ((sCsFrames * 1000ull) / elapsed);
 }
 
 /* Cumulative presented frames — loading-video "first frame" latch. */

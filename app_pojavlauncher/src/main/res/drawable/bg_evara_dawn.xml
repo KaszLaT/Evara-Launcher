@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Evara app ground: obsidian with a silver glow (top-left and bottom-right). -->
+<!-- Evara daylight ground: warm white with a soft silver bloom. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -11,12 +11,12 @@
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.14"
-                android:centerY="0.04"
-                android:gradientRadius="760dp"
-                android:startColor="#38C8CBD0"
-                android:centerColor="#14C8CBD0"
-                android:endColor="#00C8CBD0" />
+                android:centerX="0.86"
+                android:centerY="0.10"
+                android:gradientRadius="720dp"
+                android:startColor="#38FFFFFF"
+                android:centerColor="#18FFFFFF"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 
@@ -24,12 +24,12 @@
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.92"
-                android:centerY="0.96"
+                android:centerX="0.10"
+                android:centerY="0.92"
                 android:gradientRadius="680dp"
-                android:startColor="#26D8DBE1"
-                android:centerColor="#0DD8DBE1"
-                android:endColor="#00D8DBE1" />
+                android:startColor="#1AC9CCD3"
+                android:centerColor="#0AC9CCD3"
+                android:endColor="#00C9CCD3" />
         </shape>
     </item>
 
@@ -37,9 +37,9 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#0007080B"
-                android:centerColor="#0A07080B"
-                android:endColor="#6607080B" />
+                android:startColor="#00FFFFFF"
+                android:centerColor="#00FFFFFF"
+                android:endColor="#0F000000" />
         </shape>
     </item>
 </layer-list>

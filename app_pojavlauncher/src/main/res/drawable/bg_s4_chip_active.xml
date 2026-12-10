@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- S4 NAV CHIP — active platinum beam capsule -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3307080B">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="999dp" />
-            <gradient android:angle="0" android:startColor="#F7F4EE" android:endColor="@color/evara_ivory_dim" />
+            <gradient android:angle="0" android:startColor="#000000" android:endColor="@color/evara_ivory_dim" />
             <stroke android:width="1dp" android:color="@color/evara_ivory_dim" />
         </shape>
     </item>

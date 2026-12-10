@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Evara dock item: idle glass, pressed warm wash, selected dawn-gold pill. -->
+<!-- Evara dock item: white at rest, graphite tile when selected. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <gradient android:angle="135" android:startColor="@color/evara_gold_soft" android:endColor="@color/evara_gold_deep" />
+                    <gradient android:angle="135" android:startColor="#2A2A30" android:endColor="#08080A" />
                     <corners android:radius="15dp" />
-                    <stroke android:width="1dp" android:color="@color/evara_gold_pale" />
+                    <stroke android:width="1dp" android:color="#000000" />
                 </shape>
             </item>
             <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="18dp">
                 <shape android:shape="rectangle">
-                    <gradient android:angle="270" android:startColor="#40F7F4EE" android:endColor="#00FFFFFF" />
+                    <gradient android:angle="270" android:startColor="#22FFFFFF" android:endColor="#00FFFFFF" />
                     <corners android:topLeftRadius="14dp" android:topRightRadius="14dp" />
                 </shape>
             </item>
@@ -20,16 +20,16 @@
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#1FF7F4EE" />
+            <solid android:color="#12000000" />
             <corners android:radius="15dp" />
-            <stroke android:width="1dp" android:color="@color/evara_line_gold" />
+            <stroke android:width="1dp" android:color="@color/evara_line_strong" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="315" android:startColor="#14F7F4EE" android:endColor="#08F7F4EE" />
+            <solid android:color="#00FFFFFF" />
             <corners android:radius="15dp" />
-            <stroke android:width="1dp" android:color="@color/evara_line" />
+            <stroke android:width="1dp" android:color="#00FFFFFF" />
         </shape>
     </item>
 </selector>

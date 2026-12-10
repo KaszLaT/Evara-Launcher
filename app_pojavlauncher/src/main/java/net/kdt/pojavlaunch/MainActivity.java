@@ -535,8 +535,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     // pulse on meaningful changes, and an optional fully transparent skin
     // (pref "fpsCounterTransparent") with a text shadow for readability.
     private int mLastShownFps = -1;
-    private int mDisplayedFps = -1;               // animated value actually on screen
-    private android.animation.ValueAnimator mFpsCountAnimator;
+    private int mDisplayedFps = -1;               // raw sample currently on screen
     private boolean mFpsTransparentApplied;
     private boolean mFpsSkinInitialized;
     private android.graphics.drawable.GradientDrawable mFpsDot, mMemDot;
@@ -597,21 +596,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         final int dotColor = fps >= 60 ? 0xFF6FD6A8 : (fps >= 30 ? 0xFFC8CBD0 : 0xFFF26D6D);
         mFpsDot.setColor(dotColor);
 
-        // ── Rolling odometer: the number glides from the old value to the
-        // new one instead of teleporting — feels like a real instrument.
-        if (mDisplayedFps < 0 || !chip.isShown()) {
+        // ── Raw reading: paint the exact native sample. The counter is a
+        // measurement, so it must not glide, smooth or cap the number.
+        if (mDisplayedFps != fps || !chip.isShown()) {
             mDisplayedFps = fps;
             renderFpsText(chip, fps, color);
-        } else if (fps != mDisplayedFps) {
-            if (mFpsCountAnimator != null) mFpsCountAnimator.cancel();
-            mFpsCountAnimator = android.animation.ValueAnimator.ofInt(mDisplayedFps, fps);
-            mFpsCountAnimator.setDuration(420);
-            mFpsCountAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
-            mFpsCountAnimator.addUpdateListener(a -> {
-                mDisplayedFps = (int) a.getAnimatedValue();
-                renderFpsText(chip, mDisplayedFps, color);
-            });
-            mFpsCountAnimator.start();
         }
 
         // Soft breathing pulse on meaningful jumps (≥5 fps).

@@ -77,17 +77,17 @@
 
 
     <!-- ── Evara "First Light" (default) ───────────────────── -->
-    <style name="AppTheme" parent="@style/Theme.Material3.Dark.NoActionBar">
+    <style name="AppTheme" parent="@style/Theme.Material3.Light.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowAnimationStyle">@style/AppWindowAnimations</item>
         <!-- Transparent bars: no painted horizontal strip at the top edge. -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@color/evara_obsidian</item>
+        <item name="android:navigationBarColor">@color/evara_obsidian</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
         <item name="colorBgApp">@color/evara_obsidian</item>

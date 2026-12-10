@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rounded option row inside the creation chooser. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33F7F4EE">
+    android:color="#33000000">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#14F7F4EE" />
+            <solid android:color="#14000000" />
             <corners android:radius="16dp" />
-            <stroke android:width="1dp" android:color="#1FF7F4EE" />
+            <stroke android:width="1dp" android:color="#1F000000" />
         </shape>
     </item>
 </ripple>

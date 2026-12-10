@@ -15,7 +15,7 @@
     android:id="@+id/plus_welcome_dim"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#6607080B"
+    android:background="#66FFFFFF"
     android:clickable="true"
     android:focusable="true">
 

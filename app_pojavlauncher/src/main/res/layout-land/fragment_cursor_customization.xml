@@ -253,7 +253,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="match_parent"
-            android:background="#1AF7F4EE" />
+            android:background="#1A000000" />
 
         <!-- ═══ RIGHT: flat tuning column ═══ -->
         <androidx.core.widget.NestedScrollView

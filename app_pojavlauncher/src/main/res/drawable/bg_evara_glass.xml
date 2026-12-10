@@ -20,7 +20,7 @@
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="#1AF7F4EE"
+                android:startColor="#1A000000"
                 android:endColor="#00FFFFFF" />
             <corners
                 android:topLeftRadius="21dp"

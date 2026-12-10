@@ -22,7 +22,7 @@
             android:layout_width="17dp"
             android:layout_height="17dp"
             android:src="@drawable/ic_add"
-            app:tint="@color/evara_gold_pale"
+            app:tint="@color/evara_gold"
             android:contentDescription="@null" />
 
         <TextView
@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="New Instance"
-            android:textColor="@color/evara_gold_pale"
+            android:textColor="@color/evara_gold"
             android:textSize="12sp"
             android:textStyle="bold"
             android:letterSpacing="0.04"

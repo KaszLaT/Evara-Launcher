@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cursor Studio v4 — pack card (selected): graphite fill + platinum stroke -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#26F7F4EE">
+    android:color="#26000000">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />

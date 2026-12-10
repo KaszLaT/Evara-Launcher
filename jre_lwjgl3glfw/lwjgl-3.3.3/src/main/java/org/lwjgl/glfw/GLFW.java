@@ -539,6 +539,23 @@ public class GLFW
     private static GLFWVidMode mGLFWVideoMode;
     private static long mGLFWWindowMonitor;
 
+    /**
+     * Physical panel refresh rate, supplied by the launcher as
+     * {@code -Dglfwstub.refreshRate=<Hz>}. Android's GLFW stub has no display
+     * query of its own, and the old hardcoded 60 made Minecraft believe every
+     * phone was a 60 Hz panel, so its VSync/FPS limiter locked to 60. The 60 Hz
+     * fallback keeps desktop and unsupported launches unchanged.
+     */
+    private static int deviceRefreshRate() {
+        int rate = 60;
+        try {
+            rate = Integer.getInteger("glfwstub.refreshRate", 60);
+        } catch (Throwable ignored) {}
+        if (rate < 30) rate = 30;
+        if (rate > 240) rate = 240;
+        return rate;
+    }
+
     private static double mGLFWInitialTime;
 
     private static ArrayMap<Long, GLFWWindowProperties> mGLFWWindowMap;
@@ -573,7 +590,7 @@ public class GLFW
         memPutInt(mGLFWVideoMode.address() + mGLFWVideoMode.REDBITS, 8);
         memPutInt(mGLFWVideoMode.address() + mGLFWVideoMode.GREENBITS, 8);
         memPutInt(mGLFWVideoMode.address() + mGLFWVideoMode.BLUEBITS, 8);
-        memPutInt(mGLFWVideoMode.address() + mGLFWVideoMode.REFRESHRATE, 60);
+        memPutInt(mGLFWVideoMode.address() + mGLFWVideoMode.REFRESHRATE, deviceRefreshRate());
 
         // A way to generate key code names
         Field[] thisFieldArr = GLFW.class.getFields();
