@@ -1,83 +1,95 @@
 EVARA LAUNCHER
 
-<div align="center"><img src="assets/banner.gif" width="100%" alt="Evara Launcher Banner">A different way to experience Minecraft Java Edition on Android.
+<div align="center">MINECRAFT JAVA EDITION · ANDROID
 
-""Android" (https://img.shields.io/badge/Platform-Android-black?style=for-the-badge&logo=android)" (https://www.android.com/)
-""Java" (https://img.shields.io/badge/Java-21-white?style=for-the-badge&logo=openjdk&logoColor=black)" (https://openjdk.org/)
-""Architecture" (https://img.shields.io/badge/Architecture-ARM64-black?style=for-the-badge)" (#)
-""GitHub Stars" (https://img.shields.io/github/stars/KaszLaT/Evara-Launcher?style=for-the-badge&color=white&labelColor=black)" (https://github.com/KaszLaT/Evara-Launcher/stargazers)
-""GitHub Release" (https://img.shields.io/github/v/release/KaszLaT/Evara-Launcher?style=for-the-badge&color=black)" (https://github.com/KaszLaT/Evara-Launcher/releases)
+A different way to experience Minecraft Java Edition on mobile.
+
+""Android" (https://img.shields.io/badge/PLATFORM-ANDROID-white?style=flat-square&logo=android&logoColor=black)" (https://www.android.com/)
+""GitHub Stars" (https://img.shields.io/github/stars/KaszLaT/Evara-Launcher?style=flat-square&color=white&label=STARS)" (https://github.com/KaszLaT/Evara-Launcher/stargazers)
+""GitHub Forks" (https://img.shields.io/github/forks/KaszLaT/Evara-Launcher?style=flat-square&color=white&label=FORKS)" (https://github.com/KaszLaT/Evara-Launcher/forks)
+""Last Commit" (https://img.shields.io/github/last-commit/KaszLaT/Evara-Launcher?style=flat-square&color=white)" (https://github.com/KaszLaT/Evara-Launcher/commits/main)
+
+"Download" (https://github.com/KaszLaT/Evara-Launcher/releases) · "Report an Issue" (https://github.com/KaszLaT/Evara-Launcher/issues) · "Source Code" (https://github.com/KaszLaT/Evara-Launcher)
 
 </div>---
 
-About
+Overview
 
-Evara Launcher is an Android launcher project focused on bringing Minecraft Java Edition to mobile devices.
+Evara Launcher is an Android launcher project focused on bringing Minecraft: Java Edition to mobile devices.
 
-Designed around a minimal interface, mobile-first usability and a customizable launcher experience.
+Designed with a minimal interface and a mobile-first approach, Evara aims to provide a clean, customizable and accessible launcher experience.
 
-Screenshots
+The project is actively developed, with continued improvements to its interface, compatibility and overall experience.
 
-<div align="center"><!-- Replace these with actual screenshots --><img src="assets/screenshots/home.png" width="30%" alt="Home">
-<img src="assets/screenshots/settings.png" width="30%" alt="Settings">
-<img src="assets/screenshots/versions.png" width="30%" alt="Versions"></div>Features
+Highlights
 
-<details open>
-<summary><b>Launcher</b></summary>- Custom launcher interface
-- Minecraft Java Edition support
-- Mobile-friendly controls
-- Custom launcher experience
+- Custom Interface — A distinctive, minimal launcher experience.
+- Java Edition — Designed for Minecraft: Java Edition on Android.
+- Mobile Focus — Developed with Android devices in mind.
+- Customization — An evolving launcher experience.
+- Open Development — Source code and development progress hosted on GitHub.
 
-</details><details>
-<summary><b>Performance & Compatibility</b></summary>- Android-focused development
-- ARM64 device support
-- Java runtime support
-- Performance-oriented configuration
+Installation
 
-</details>Download
+1. Visit the "Releases" (https://github.com/KaszLaT/Evara-Launcher/releases) page.
+2. Download an available Evara APK.
+3. Install the APK on your Android device.
+4. Open Evara Launcher and configure your game.
 
-<div align="center">""Download" (https://img.shields.io/badge/DOWNLOAD-EVARA-black?style=for-the-badge&logo=github)" (https://github.com/KaszLaT/Evara-Launcher/releases/latest)
+APK releases will be published through GitHub Releases.
 
-Get the latest APK from GitHub Releases.
+Building from Source
 
-</div>Installation
+Requirements
 
-1. Open the Releases page.
-2. Download the latest APK.
-3. Install it on your Android device.
-4. Launch Evara and configure your game.
+- Git
+- Java Development Kit (JDK) compatible with the project
+- Android SDK
+- Android build tools required by the Gradle configuration
 
-Development
-
-Clone the repository:
+Clone the repository
 
 git clone https://github.com/KaszLaT/Evara-Launcher.git
 cd Evara-Launcher
 
-Build the debug APK:
+Build the debug APK
 
+chmod +x gradlew
 ./gradlew assembleDebug
+
+Use the Gradle configuration in the repository for the exact build environment and module requirements.
 
 Project Structure
 
 Evara-Launcher/
 ├── app_pojavlauncher/
 ├── gradle/
-├── assets/
-│   ├── banner.gif
-│   └── screenshots/
-├── README.md
-└── .gitignore
+├── gradlew
+├── gradlew.bat
+├── build.gradle
+├── settings.gradle
+├── gradle.properties
+└── README.md
 
-Credits
+The directory structure may evolve during development.
 
-Evara is built upon existing open-source launcher technology. Original contributors and projects deserve recognition.
+Development
 
-See the applicable license and third-party notices for details.
+Evara is an actively developed project. Features, compatibility and implementation details may change between updates.
+
+Contributions, bug reports and constructive suggestions are welcome.
+
+For bugs or feature requests, open an issue on GitHub.
+
+Credits & Licensing
+
+Evara builds upon existing launcher technology and acknowledges the work of the original developers and open-source contributors.
+
+Third-party components remain subject to their respective licenses. Please refer to the applicable license files and notices when using or redistributing this project.
 
 Disclaimer
 
-Evara Launcher is an independent project and is not affiliated with Mojang Studios or Microsoft.
+Evara Launcher is an independent community project. It is not affiliated with, endorsed by, or officially associated with Mojang Studios or Microsoft.
 
 Minecraft is a trademark of Mojang Studios.
 
@@ -87,6 +99,6 @@ Minecraft is a trademark of Mojang Studios.
 
 Built for a different experience.
 
-"GitHub" (https://github.com/KaszLaT/Evara-Launcher) · "Releases" (https://github.com/KaszLaT/Evara-Launcher/releases) · "Issues" (https://github.com/KaszLaT/Evara-Launcher/issues)
+"GitHub Repository" (https://github.com/KaszLaT/Evara-Launcher)
 
 </div>
