@@ -41,7 +41,8 @@ public final class DiscordPresenceManager {
     /** Retained for preference compatibility. The embedded app ID is used. */
     public static final String PREF_CLIENT_ID = "discord_rpc_client_id";
 
-    private static final String PRESENCE_NAME = "Evara";
+    private static final String PRESENCE_NAME = "Evara Launcher";
+    private static final String PRESENCE_IMAGE_URL = "https://imagepaste.org/i/qmqph7bt.gif";
     private static final String PRESENCE_IMAGE_TEXT = "Evara Launcher";
     private static final long PRESENCE_REFRESH_SECONDS = 60L;
 
@@ -204,7 +205,7 @@ public final class DiscordPresenceManager {
                     PRESENCE_NAME,
                     nextDetails,
                     nextState,
-                    null, PRESENCE_IMAGE_TEXT,   // largeImage (null = app icon), largeText
+                    PRESENCE_IMAGE_URL, PRESENCE_IMAGE_TEXT, // largeImage (external URL), largeText
                     null, null,                  // smallImage, smallText must stay null
                     nextStart,
                     DiscordSdkBridge.DISPLAY_NAME,

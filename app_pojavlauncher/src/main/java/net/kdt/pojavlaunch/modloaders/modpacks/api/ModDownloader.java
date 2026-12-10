@@ -61,7 +61,7 @@ public class ModDownloader {
         try {
             mDownloadPool.shutdown();
             while(!mDownloadPool.awaitTermination(20, TimeUnit.MILLISECONDS) && !mTerminator.get()) {
-                feedback.updateProgress((int) mDownloadSize.get(), (int) mTotalSize);
+                reportProgress(feedback);
             }
             if(mTerminator.get()) {
                 mDownloadPool.shutdownNow();
@@ -73,6 +73,15 @@ public class ModDownloader {
         }catch (InterruptedException e) {
             e.printStackTrace();
         }
+    }
+
+    /** Retried bytes can push the aggregate over 100%; clamp it for the progress UI. */
+    private void reportProgress(Tools.DownloaderFeedback feedback) {
+        long total = Math.max(0L, mTotalSize);
+        long done = Math.max(0L, mDownloadSize.get());
+        if (total > 0 && done > total) done = total;
+        feedback.updateProgress((int) Math.min(Integer.MAX_VALUE, done),
+                (int) Math.min(Integer.MAX_VALUE, total));
     }
 
     private static byte[] getThreadLocalBuffer() {
@@ -132,6 +141,7 @@ public class ModDownloader {
 
         @Override
         public void run() {
+            IOException lastFailure = null;
             for(String sourceUrl : mDownloadUrls) {
                 try {
                     DownloadUtils.ensureSha1(mDestination, mSha1, (Callable<Void>) () -> {
@@ -141,14 +151,37 @@ public class ModDownloader {
                         }
                         return null;
                     });
-
-                }catch (IOException e) {
-                    downloadFailed(e);
+                    // A verified file from any mirror is final. Continuing to the
+                    // next mirror re-downloaded the same file and a later mirror
+                    // failure aborted an install that had already succeeded.
+                    return;
+                } catch (IOException e) {
+                    if (DownloadControl.isCancellation(e)) {
+                        downloadFailed(e);
+                        return;
+                    }
+                    lastFailure = e;
+                } catch (RuntimeException e) {
+                    // ensureSha1 wraps checked exceptions coming from its Callable.
+                    Throwable cause = e.getCause();
+                    if (cause instanceof IOException) {
+                        IOException io = (IOException) cause;
+                        if (DownloadControl.isCancellation(io)) {
+                            downloadFailed(io);
+                            return;
+                        }
+                        lastFailure = io;
+                    } else {
+                        downloadFailed(new IOException("Failed to download " + sourceUrl, e));
+                        return;
+                    }
                 }
             }
+            // Only report failure after every mirror URL has been tried.
+            if(lastFailure != null) downloadFailed(lastFailure);
         }
 
-        private IOException tryDownload(String sourceUrl) throws InterruptedException {
+        private IOException tryDownload(String sourceUrl) {
             IOException exception = null;
             for (int i = 0; i < 5; i++) {
                 try {
@@ -156,7 +189,8 @@ public class ModDownloader {
                     if(mUseFileCount) mDownloadSize.addAndGet(1);
                     return null;
                 } catch (InterruptedIOException e) {
-                    throw new InterruptedException();
+                    Thread.currentThread().interrupt();
+                    return e;
                 } catch (IOException e) {
                     if (DownloadControl.isCancellation(e)) {
                         // User stopped the transfer — no retries, fail the pool at once.
@@ -166,7 +200,9 @@ public class ModDownloader {
                     exception = e;
                 }
                 if(!mUseFileCount) {
-                    mDownloadSize.addAndGet(-last);
+                    // Keep the aggregate monotonic: the partial bytes of a failed
+                    // attempt are real transfer progress. Subtracting them made the
+                    // UI jump backwards (0.5 MB -> 0.3 MB) before the retry.
                     last = 0;
                 }
             }

@@ -16,5 +16,7 @@ Bundled files:
 exports `Java_net_kdt_pojavlaunch_discord_DiscordSdkBridge_*` symbols.
 
 The default application ID lives in `DiscordPresenceManager.DEFAULT_CLIENT_ID`.
-The app name and icon shown by Discord are server-side properties of that
-registered application; the activity text is set locally by Evara.
+The app name shown by Discord is a server-side property of that registered
+application; the activity name (`Evara Launcher`), text, and large image are set
+locally by Evara. The large image is an external GIF URL, which the Social SDK
+supports for Rich Presence.
