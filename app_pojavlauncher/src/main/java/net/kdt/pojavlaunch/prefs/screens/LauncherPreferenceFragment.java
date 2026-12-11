@@ -689,7 +689,7 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Quick Device Optimizer", "1-Click auto-tuning for your device", null));
                 items.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
                         "Check for updates", "See if a newer Evara is available", null)
-                        .setAction(() -> net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity())));
+                        .setAction(() -> net.kdt.pojavlaunch.remote.EvaraUpdates.checkForUpdateManual(requireActivity())));
                 items.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                         "Animations", "Turn launcher animations on or off", "full")
                         .setDropdownOptions(new String[]{"On", "Off"}, new String[]{"full", "off"}));
@@ -877,7 +877,7 @@ public class LauncherPreferenceFragment extends Fragment {
                             "Check for Update",
                             "Check online for the latest EVARA release",
                             null).setAction(() -> {
-                        net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
+                        net.kdt.pojavlaunch.remote.EvaraUpdates.checkForUpdateManual(requireActivity());
                     }));
                     launcherItems.add(new SettingItem(DiscordPresenceManager.PREF_ENABLED, SettingItem.TYPE_SWITCH,
                             "Discord Rich Presence",
@@ -1030,7 +1030,7 @@ public class LauncherPreferenceFragment extends Fragment {
                             "Check for Update",
                             "Check online for the latest EVARA release",
                             null).setAction(() -> {
-                        net.kdt.pojavlaunch.remote.FirebaseSyncManager.checkForUpdateManual(requireActivity());
+                        net.kdt.pojavlaunch.remote.EvaraUpdates.checkForUpdateManual(requireActivity());
                     }));
                     advItems.add(new SettingItem("clear_cache_files", SettingItem.TYPE_ACTION, "Clear Shader & Temporary Caches", "Free up storage by deleting temporary rendering files", null).setAction(() -> {
                         try {
@@ -1093,16 +1093,6 @@ public class LauncherPreferenceFragment extends Fragment {
 
                 case "Sponsors":
                     List<SettingItem> sponsorItems = new ArrayList<>();
-                    // Global sponsorship gate (Firebase admin panel): when the
-                    // admin disables sponsorship, this page shows a notice instead.
-                    if (!net.kdt.pojavlaunch.remote.FirebaseSyncManager.isSponsorshipEnabled()) {
-                        sponsorItems.add(new SettingItem("sponsors_disabled", SettingItem.TYPE_INFO,
-                                "Sponsorship Disabled",
-                                "The admin has turned sponsorship off — sponsor content is hidden across the launcher.",
-                                null));
-                        categories.add(new SettingCategory("Sponsors", sponsorItems));
-                        break;
-                    }
                     sponsorItems.add(new SettingItem("infrawire_partner_info", SettingItem.TYPE_INFO,
                             "Infrawire — Official Hosting Partner",
                             "High-Performance VPS & Cloud Hosting • Official Cloud Hosting Partner of EVARA", null));

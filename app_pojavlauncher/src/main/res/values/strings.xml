@@ -335,7 +335,7 @@
     <string name="cs_about_website_title">Official Website</string>
     <string name="cs_about_website_sub">Community hub — news, guides &amp; downloads</string>
     <string name="cs_about_github_title">GitHub</string>
-    <string name="cs_about_github_sub">Upstream project — open source, free forever</string>
+    <string name="cs_about_github_sub">Official source, releases and issue tracker</string>
     <string name="cs_about_legal_heading">Legal Notice</string>
     <string name="cs_about_legal_text">EVARA is free, open-source software released under the GNU General Public License v3.0 (GPL v3). It is a fork of Amethyst (AngelAuraMC/Amethyst-Android), which itself builds upon PojavLauncher (PojavLauncherTeam/PojavLauncher) and the original Boardwalk by zhuowei. We are deeply grateful to all of these projects and their contributors.
 
@@ -646,7 +646,6 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="delete">Delete</string>
     <string name="ltw_render_distance_warning_msg">Your GPU is not capable of rendering above 7 render distance without Sodium or other similar mods. The render distance will be automatically reduced when you click "OK".</string>
     <string name="mcl_button_open_directory">Open game directory</string>
-    <string name="discord_invite" translatable="false">https://discord.gg/8WzF2RVAq4</string>
     <string name="local_login_bad_username_title">Unsuitable username</string>
     <string name="local_login_bad_username_text">The username must be between 3–16 characters long, and must only contain latin letters, numbers 0–9 and underscores.</string>
     <string name="quick_setting_title">Quick settings</string>

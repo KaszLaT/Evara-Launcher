@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets;
  * <p>The marker has to be a file: the game runs in {@code :game} and the launcher UI in
  * {@code :launcher}, so nothing in-memory can bridge them. What used to be wrong was <i>how often</i> it
  * was read — every call did a disk read, a JSON parse and a {@code /proc/<pid>/cmdline} read, including
- * from Firebase message handling and from application startup. Now:
+ * from background notification handling and from application startup. Now:
  * <ul>
  *   <li>the owning process writes the marker once on transition and deletes it once on teardown;</li>
  *   <li>every other reader gets a volatile cached boolean ({@link #isGameActiveCached()});</li>

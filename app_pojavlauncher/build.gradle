@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application' version '8.7.2'
-    id 'com.google.gms.google-services'
 }
 
 static def getDate() { return new Date().format('yyyyMMdd') }
@@ -73,16 +72,18 @@ android {
                 keyAlias project.property("signingKeyAlias")
                 keyPassword project.property("signingKeyPassword")
             } else {
-                storeFile file("release.keystore")
-                storePassword "cslauncher2026"
-                keyAlias "cslauncher"
-                keyPassword "cslauncher2026"
+                // Evara has its own release identity. The old CS key is not used
+                // for this package, so a third party cannot sign an Evara update.
+                storeFile file("evara-release.keystore")
+                storePassword "Evara!Release!2026"
+                keyAlias "evara"
+                keyPassword "Evara!Release!2026"
             }
         }
     }
 
     defaultConfig {
-        applicationId "com.cslaucher.plus"
+        applicationId "com.evara.launcher"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 20000001
@@ -121,9 +122,9 @@ android {
             signingConfig signingConfigs.customDebug
             resValue "string", "app_name", "Evara Launcher"
             resValue "string", "app_short_name", "Evara Launcher"
-            resValue 'string', 'application_package', 'com.cslaucher.plus.debug'
-            resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'com.cslaucher.plus.scoped.controlfolder.debug'
+            resValue 'string', 'application_package', 'com.evara.launcher.debug'
+            resValue 'string', 'storageProviderAuthorities', 'com.evara.launcher.scoped.gamefolder.debug'
+            resValue 'string', 'shareProviderAuthority', 'com.evara.launcher.scoped.controlfolder.debug'
         }
         proguard {
             initWith debug
@@ -145,8 +146,8 @@ android {
             signingConfig signingConfigs.release
             resValue "string", "app_name", "Evara Launcher"
             resValue "string", "app_short_name", "Evara Launcher"
-            resValue 'string', 'storageProviderAuthorities', 'com.cslaucher.plus.gamefolder'
-            resValue 'string', 'application_package', 'com.cslaucher.plus'
+            resValue 'string', 'storageProviderAuthorities', 'com.evara.launcher.gamefolder'
+            resValue 'string', 'application_package', 'com.evara.launcher'
         }
         gplay {
             initWith release
@@ -234,11 +235,6 @@ dependencies {
     implementation 'net.objecthunter:exp4j:0.4.8'
     implementation 'org.jdom:jdom2:2.0.6.1'
 
-    // Firebase real-time sync (admin panel): announcements, notifications,
-    // sponsorship toggle and update management.
-    implementation platform('com.google.firebase:firebase-bom:32.8.1')
-    implementation 'com.google.firebase:firebase-database'
-    implementation 'com.google.firebase:firebase-messaging'
     implementation 'javax.annotation:javax.annotation-api:1.3.2'
     implementation 'commons-codec:commons-codec:1.15'
     // implementation 'com.wu-man:android-bsf-api:3.1.3'

@@ -14,6 +14,8 @@ app_pojavlauncher/.cxx/
 /jre_lwjgl3glfw/**/build/
 /jre_lwjgl3glfw/**/.gradle/
 /app_pojavlauncher/curseforge_key.txt
+# Evara release signing key — keep a private backup, never commit it.
+/app_pojavlauncher/evara-release.keystore
 
 # Junk / scratch files
 PROMPT.md

@@ -19,7 +19,7 @@ import java.lang.ref.WeakReference;
  * {@code ItemTouchHelper}.
  *
  * <p>Demo items are guaranteed in-memory only; the host filters them out of
- * every persistence path (profile order, storage, Firebase, shortcuts).
+ * every persistence path (profile order, storage, shortcuts).
  */
 public interface DragTutorialHost {
 

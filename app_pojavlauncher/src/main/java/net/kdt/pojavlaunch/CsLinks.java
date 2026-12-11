@@ -9,19 +9,15 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 /**
- * The launcher's remaining public links.
+ * The launcher's public links.
  *
- * <p>Third-party Discord and website entry points were intentionally removed
- * from the UI. The About page points at the upstream open-source project; the
- * home cluster keeps the Evara channel. {@link #open} tries the native app
- * first and falls back to the browser.</p>
+ * <p>Every link points at the Evara project. Third-party community and
+ * commercial entry points are intentionally not part of the launcher.</p>
  */
 public final class CsLinks {
 
-    /** Evara's own channel, used by the home brand cluster. */
-    public static final String YOUTUBE = "https://youtube.com/@craft-studio-official";
-    /** Upstream lineage: the open-source project Evara is built on. */
-    public static final String GITHUB = "https://github.com/PojavLauncherTeam/PojavLauncher";
+    /** Official Evara source, releases and issue tracker. */
+    public static final String GITHUB = "https://github.com/KaszLaT/Evara-Launcher";
 
     private CsLinks() {}
 

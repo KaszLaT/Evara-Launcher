@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import android.widget.Toast;
 import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -43,19 +42,6 @@ public class AboutFragment extends Fragment {
         TextView versionChip = view.findViewById(R.id.about_version_chip);
         if (versionChip != null) {
             versionChip.setText(BuildConfig.VERSION_NAME);
-            // Temporary debug/testing feature: tap version chip 20 times to unlock & view FCM token
-            versionChip.setOnClickListener(new View.OnClickListener() {
-                private int clicks = 0;
-                @Override
-                public void onClick(View v) {
-                    clicks++;
-                    if (clicks >= 20) {
-                        clicks = 0;
-                        Toast.makeText(requireContext(), "FCM Debug Token Unlocked!", Toast.LENGTH_SHORT).show();
-                        net.kdt.pojavlaunch.remote.CsFirebaseMessagingService.showFcmTokenDebugDialog(requireActivity());
-                    }
-                }
-            });
         }
 
         // Back

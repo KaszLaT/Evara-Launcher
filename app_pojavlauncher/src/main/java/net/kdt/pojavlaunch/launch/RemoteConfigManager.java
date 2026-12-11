@@ -18,9 +18,9 @@ import java.net.URL;
 /**
  * RemoteConfigManager — GitHub Remote Config for Evara.
  *
- * Fetches and caches remote/config.json straight from the launcher repo via
+ * Fetches and caches remote/config.json straight from the Evara repo via
  * GitHub Raw:
- *   https://raw.githubusercontent.com/PAPA20000/CSL/main/remote/config.json
+ *   https://raw.githubusercontent.com/KaszLaT/Evara-Launcher/main/remote/config.json
  * (a jsDelivr mirror of the same file is kept as a resilience fallback).
  *
  * Guarantees:
@@ -37,12 +37,12 @@ public final class RemoteConfigManager {
     private static final String TAG = "RemoteConfig";
     /** Primary: GitHub Raw serves the freshest content (CDN cache ~minutes). */
     public static final String CONFIG_URL =
-            "https://raw.githubusercontent.com/PAPA20000/CSL/main/remote/config.json";
+            "https://raw.githubusercontent.com/KaszLaT/Evara-Launcher/main/remote/config.json";
     /** Resilience fallback: jsDelivr mirror of the same file. */
     private static final String FALLBACK_CONFIG_URL =
-            "https://cdn.jsdelivr.net/gh/PAPA20000/CSL@main/remote/config.json";
+            "https://cdn.jsdelivr.net/gh/KaszLaT/Evara-Launcher@main/remote/config.json";
 
-    private static final String PREFS = "csl_remote_config";
+    private static final String PREFS = "evara_remote_config";
     private static final String KEY_JSON = "cached_json";
     private static final String KEY_FETCHED_AT = "fetched_at_ms";
 
@@ -164,7 +164,7 @@ public final class RemoteConfigManager {
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "CS-Launcher-V3");
+            conn.setRequestProperty("User-Agent", "Evara-Launcher");
             conn.setInstanceFollowRedirects(true);
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) return null;
