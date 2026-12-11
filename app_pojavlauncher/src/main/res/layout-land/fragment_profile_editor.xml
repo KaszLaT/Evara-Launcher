@@ -547,6 +547,13 @@
                         android:layout_weight="1"
                         android:text="@string/cs_section_mods" />
                     <ImageButton
+                        android:id="@+id/vprof_editor_mods_folder"
+                        style="@style/Pe4IconAction"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="@string/mods_folder_open"
+                        android:src="@drawable/ic_folder"
+                        app:tint="@color/evara_ivory_dim" />
+                    <ImageButton
                         android:id="@+id/vprof_editor_mods_import"
                         style="@style/Pe4IconAction"
                         android:contentDescription="@string/cs_section_mods"
@@ -554,7 +561,7 @@
                         app:tint="@color/evara_ivory_dim" />
                 </LinearLayout>
 
-                <TextView style="@style/Pe5Desc" android:text="Tap + to add a mod (.jar). Use each card&#8217;s switch to turn a mod on or off." />
+                <TextView style="@style/Pe5Desc" android:text="@string/mods_folder_hint" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/vprof_editor_mods_recycler"

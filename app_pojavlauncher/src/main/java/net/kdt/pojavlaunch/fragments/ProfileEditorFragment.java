@@ -343,15 +343,15 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mResourcePacksImport = view.findViewById(R.id.vprof_editor_resource_packs_import);
         mShaderPacksImport = view.findViewById(R.id.vprof_editor_shader_packs_import);
 
-        mModsFolder.setOnClickListener(v -> {
+        if (mModsFolder != null) mModsFolder.setOnClickListener(v -> {
             if (mTempProfile == null) return;
             File gameDir = Tools.getGameDirPath(mTempProfile);
             Tools.prepareInstanceDir(gameDir);
             Tools.openPath(v.getContext(), new File(gameDir, "mods"), false);
         });
-        mModsImport.setOnClickListener(v -> mModPicker.launch("*/*"));
-        mResourcePacksImport.setOnClickListener(v -> mResourcePackPicker.launch("*/*"));
-        mShaderPacksImport.setOnClickListener(v -> mShaderPackPicker.launch("*/*"));
+        if (mModsImport != null) mModsImport.setOnClickListener(v -> mModPicker.launch("*/*"));
+        if (mResourcePacksImport != null) mResourcePacksImport.setOnClickListener(v -> mResourcePackPicker.launch("*/*"));
+        if (mShaderPacksImport != null) mShaderPacksImport.setOnClickListener(v -> mShaderPackPicker.launch("*/*"));
 
         // ── Editor choreography: the profile icon springs in, the form cascades
         // in reading order, and SAVE pops as the primary action — the editor
