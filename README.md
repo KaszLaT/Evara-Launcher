@@ -112,7 +112,7 @@ worlds you want to keep (or copy them with a file manager that can access
 | | |
 |:--|:--|
 | Android | 5.0+ |
-| CPU | arm64-v8a, armeabi-v7a |
+| CPU | arm64-v8a (64-bit ARM) |
 | RAM | 2 GB minimum; 4 GB recommended for mods and 1.17+ |
 | Storage | ~1 GB for the launcher and runtime, plus game files |
 
