@@ -51,7 +51,7 @@ public final class RendererPolicy {
         } catch (Throwable ignored) {
         }
         if (launcherSwitch) return "launcher Force VSync switch";
-        if (game != null && game.mcVsyncEnabled()) return "Minecraft options.txt vsync:true";
+        if (game != null && game.mcVsyncEnabled()) return "Minecraft's own VSync option (options.txt)";
         return "none";
     }
 

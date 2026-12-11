@@ -71,6 +71,8 @@ public final class LaunchDiagnostics {
         // ── what the player asked for: these are the only legitimate reasons to wait for a frame ──
         McContext game = policy == null ? null : policy.game;
         sb.append("mc options: vsync=").append(game == null ? "unknown" : String.valueOf(game.mcVsyncEnabled()))
+                .append("  enableVsync=").append(orUnknown(game == null ? null : game.mcOption("enableVsync")))
+                .append("  legacyVsync=").append(orUnknown(game == null ? null : game.mcOption("vsync")))
                 .append("  maxFps=").append(fpsLabel(game)).append('\n');
         boolean launcherVsync = false;
         try {

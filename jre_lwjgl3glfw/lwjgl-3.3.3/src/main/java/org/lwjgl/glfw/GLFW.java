@@ -1103,6 +1103,11 @@ public class GLFW
         win.height = mGLFWWindowHeight;
         win.title = title;
         win.windowAttribs.put(GLFW_RESIZABLE, GLFW_FALSE);
+        // A created window is the focused, hovered window until Android says otherwise.
+        // Dynamic FPS 3.11.5+ reads these attributes once at startup; leaving FOCUSED
+        // unset made the game look unfocused and pinned it to the 60 fps hovered limit.
+        win.windowAttribs.put(GLFW_FOCUSED, GLFW_TRUE);
+        win.windowAttribs.put(GLFW_HOVERED, GLFW_TRUE);
         // I don't understand why Minecraft doesn't set this itself or why it crashes trying to read
         // it before set when it controls the cursor status...
         win.inputModes.put(GLFW_CURSOR, GLFW_CURSOR_NORMAL);
@@ -1247,6 +1252,7 @@ public class GLFW
 
     public static void glfwShowWindow(long window) {
         GLFWWindowProperties win = internalGetWindow(window);
+        win.windowAttribs.put(GLFW_FOCUSED, GLFW_TRUE);
         win.windowAttribs.put(GLFW_HOVERED, 1);
         win.windowAttribs.put(GLFW_VISIBLE, 1);
         nglfwSetShowingWindow(window);
@@ -1259,6 +1265,7 @@ public class GLFW
     }
 
     public static void glfwFocusWindow(@NativeType("GLFWwindow *") long window) {
+        internalGetWindow(window).windowAttribs.put(GLFW_FOCUSED, GLFW_TRUE);
     }
 
     public static void glfwWindowHint(int hint, int value) {

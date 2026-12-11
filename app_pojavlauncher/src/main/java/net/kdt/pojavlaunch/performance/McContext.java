@@ -129,9 +129,14 @@ public final class McContext {
         return null;
     }
 
-    /** True only when the player's own options say vsync is on. Unknown counts as "not on". */
+    /**
+     * True only when the player's own options say vsync is on. Unknown counts as "not on".
+     * Modern Minecraft writes {@code enableVsync}; older versions used {@code vsync}.
+     */
     public boolean mcVsyncEnabled() {
-        return "true".equalsIgnoreCase(mcOption("vsync"));
+        String value = mcOption("enableVsync");
+        if (value == null) value = mcOption("vsync");
+        return "true".equalsIgnoreCase(value) || "1".equals(value);
     }
 
     /** Minecraft's FPS slider; 260 means Unlimited, and an unreadable value means no cap known. */
