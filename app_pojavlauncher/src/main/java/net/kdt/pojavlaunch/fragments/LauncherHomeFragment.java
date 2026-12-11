@@ -1357,6 +1357,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                             .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, key).apply();
                     navigateTo(ProfileEditorFragment.class, ProfileEditorFragment.TAG, null);
                 }));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_folder, "Open Folder",
+                () -> {
+                    File dir = profile.resolveGameDir();
+                    if (dir == null) return;
+                    Tools.prepareInstanceDir(dir);
+                    Tools.openPath(ctx, dir, false);
+                }));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_search, "Download Resources",
                 () -> {
                     LauncherPreferences.DEFAULT_PREF.edit()

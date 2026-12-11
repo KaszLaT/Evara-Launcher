@@ -97,6 +97,12 @@ public class LauncherProfiles {
         if (mainProfileJson.profiles.size() == 0)
             mainProfileJson.profiles.put(UUID.randomUUID().toString(), MinecraftProfile.getDefaultProfile());
 
+        // One-time storage migration: custom_instances/<x> → instances/<x>.
+        // Safe to retry — profiles are rewritten only after their folder moved.
+        if (migrateLegacyInstanceFolders()) {
+            write();
+        }
+
         // Normalize profile names from mod installers
         if(normalizeProfileIds(mainProfileJson)){
             write();
@@ -169,6 +175,9 @@ public class LauncherProfiles {
     public static void loadAsync(@androidx.annotation.Nullable Runnable onComplete) {
         net.kdt.pojavlaunch.PojavApplication.sExecutorService.execute(() -> {
             load();
+            // Cheap mkdir pass: guarantees instances/ + mods/ and friends exist
+            // for the shared .minecraft dir and every known profile.
+            Tools.ensureGameDirectoryLayout();
             if (onComplete != null) {
                 net.kdt.pojavlaunch.Tools.runOnUiThread(onComplete);
             }
@@ -275,42 +284,112 @@ public class LauncherProfiles {
             }
         }
 
-        // 2. Scan custom_instances directory
-        File instancesDir = new File(Tools.DIR_GAME_NEW, "custom_instances");
-        if (instancesDir.exists() && instancesDir.isDirectory()) {
-            File[] files = instancesDir.listFiles(File::isDirectory);
-            if (files != null) {
-                for (File dir : files) {
-                    String instName = dir.getName();
-                    String relativePath = "./custom_instances/" + instName;
-                    // Check if any profile uses this gameDir
-                    boolean exists = false;
-                    for (MinecraftProfile p : mainProfileJson.profiles.values()) {
-                        if (p.gameDir != null && (p.gameDir.equals(relativePath) || p.gameDir.toLowerCase().contains(instName.toLowerCase()))) {
-                            exists = true;
-                            break;
-                        }
-                    }
-                    if (!exists) {
-                        // Create profile for this custom instance
-                        MinecraftProfile profile = new MinecraftProfile();
-                        profile.gameDir = relativePath;
-                        profile.type = "modpack";
-
-                        profile.name = "Modpack " + instName;
-                        profile.icon = "Grass";
-                        profile.lastVersionId = findBestVersionForInstance(null);
-
-                        mainProfileJson.profiles.put(UUID.randomUUID().toString(), profile);
-                        changed = true;
-                    }
-                }
-            }
-        }
+        // 2. Scan the canonical instances directory + the legacy location.
+        if (scanInstanceRoot(new File(Tools.DIR_GAME_HOME, Tools.DIRNAME_INSTANCES),
+                "./" + Tools.DIRNAME_INSTANCES + "/")) changed = true;
+        if (scanInstanceRoot(new File(Tools.DIR_GAME_HOME, Tools.DIRNAME_LEGACY_INSTANCES),
+                "./" + Tools.DIRNAME_LEGACY_INSTANCES + "/")) changed = true;
 
         if (changed) {
             write();
         }
+    }
+
+    /**
+     * Recreates a profile for every folder in an instances root that does not
+     * already have one. Matching uses the folder name (not a substring) so a
+     * profile migrated to the new root is never duplicated by the legacy scan.
+     */
+    private static boolean scanInstanceRoot(File instancesDir, String relativePrefix) {
+        if (instancesDir == null || !instancesDir.isDirectory()) return false;
+        File[] files = instancesDir.listFiles(File::isDirectory);
+        if (files == null) return false;
+        boolean changed = false;
+        for (File dir : files) {
+            if (dir == null) continue;
+            String instName = dir.getName();
+            if (instName.startsWith(".")) continue; // ignore in-progress staging folders
+            String relativePath = relativePrefix + instName;
+            boolean exists = false;
+            for (MinecraftProfile p : mainProfileJson.profiles.values()) {
+                if (p == null || p.gameDir == null) continue;
+                if (p.gameDir.equals(relativePath)) { exists = true; break; }
+                String normalized = p.gameDir.replace('\\', '/');
+                int slash = normalized.lastIndexOf('/');
+                String folder = slash >= 0 ? normalized.substring(slash + 1) : normalized;
+                if (folder.equalsIgnoreCase(instName)) { exists = true; break; }
+            }
+            if (!exists) {
+                MinecraftProfile profile = new MinecraftProfile();
+                profile.gameDir = relativePath;
+                profile.type = "modpack";
+                profile.name = "Instance " + instName;
+                profile.icon = "Grass";
+                profile.lastVersionId = findBestVersionForInstance(null);
+                mainProfileJson.profiles.put(UUID.randomUUID().toString(), profile);
+                Tools.prepareInstanceDir(dir);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Moves legacy custom_instances/<name> folders into the canonical
+     * instances/<name> root and rewrites matching profile gameDir values.
+     * A rename on the same volume is instant; if it ever fails the profile is
+     * left untouched and the migration is retried on the next load.
+     *
+     * @return true when at least one profile entry changed and must be written.
+     */
+    private static boolean migrateLegacyInstanceFolders() {
+        if (mainProfileJson == null || mainProfileJson.profiles == null) return false;
+        File legacyRoot = new File(Tools.DIR_GAME_HOME, Tools.DIRNAME_LEGACY_INSTANCES);
+        File instancesRoot = Tools.getInstancesRoot();
+        //noinspection ResultOfMethodCallIgnored
+        instancesRoot.mkdirs();
+
+        File[] legacyChildren = legacyRoot.listFiles(File::isDirectory);
+        if (legacyChildren != null) {
+            for (File src : legacyChildren) {
+                if (src == null || src.getName().startsWith(".")) continue;
+                File dst = new File(instancesRoot, src.getName());
+                if (!dst.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    src.renameTo(dst); // best effort; retried next load if it fails
+                }
+            }
+        }
+
+        boolean changed = false;
+        String legacyPrefix = "./" + Tools.DIRNAME_LEGACY_INSTANCES + "/";
+        for (MinecraftProfile profile : mainProfileJson.profiles.values()) {
+            if (profile == null || profile.gameDir == null) continue;
+            String gameDir = profile.gameDir.trim();
+            if (!gameDir.startsWith(legacyPrefix)) continue;
+            String folder = gameDir.substring(legacyPrefix.length());
+            if (folder.isEmpty()) continue;
+            File moved = new File(instancesRoot, folder);
+            File stillLegacy = new File(legacyRoot, folder);
+            // Only rewrite once the data really is at the new location (or the
+            // legacy folder no longer exists, e.g. it was already moved).
+            if (moved.isDirectory() || !stillLegacy.exists()) {
+                profile.gameDir = "./" + Tools.DIRNAME_INSTANCES + "/" + folder;
+                Tools.prepareInstanceDir(moved);
+                changed = true;
+            }
+        }
+
+        // Remove the legacy root once nothing is left inside it.
+        try {
+            String[] rest = legacyRoot.list();
+            if (rest != null && rest.length == 0) {
+                //noinspection ResultOfMethodCallIgnored
+                legacyRoot.delete();
+            }
+        } catch (Throwable ignored) {}
+
+        return changed;
     }
 
     private static String findBestVersionForInstance(String keyword) {

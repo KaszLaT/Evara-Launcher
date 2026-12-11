@@ -87,9 +87,10 @@ public class FabriclikeDownloadTask implements Runnable, Tools.DownloaderFeedbac
             installedProfile.icon = (mProfileIcon != null)
                     ? mProfileIcon : mUtils.getIconName();
             installedProfile.type = "custom";
-            // Each created loader receives its own game directory. The UUID is
-            // safe as a directory name and prevents resource/mod collisions.
-            installedProfile.gameDir = "./custom_instances/" + profileKey;
+            // Each created loader receives its own folder inside the canonical
+            // instances/ root, named after the profile and scaffolded with mods/,
+            // resourcepacks/, shaderpacks/, so files never collide between profiles.
+            installedProfile.gameDir = Tools.newInstanceGameDir(installedProfile.name);
             String now = new java.text.SimpleDateFormat(
                     "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
                     .format(new java.util.Date());

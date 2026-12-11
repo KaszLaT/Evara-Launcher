@@ -169,7 +169,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
         net.kdt.pojavlaunch.profiles.ProfileLogStore.setActiveProfileKey(launchProfileKey);
 
-        String gameDirPath = Tools.getGameDirPath(minecraftProfile).getAbsolutePath();
+        File gameDirFile = Tools.getGameDirPath(minecraftProfile);
+        // Every launch guarantees the profile's folders (mods/, resourcepacks/,
+        // shaderpacks/, saves/, …) exist, even for older profiles created before
+        // the instances/ layout existed.
+        Tools.prepareInstanceDir(gameDirFile);
+        String gameDirPath = gameDirFile.getAbsolutePath();
         MCOptionUtils.load(gameDirPath);
         if (Tools.hasTouchController(new File(gameDirPath)) || LauncherPreferences.PREF_FORCE_ENABLE_TOUCHCONTROLLER) {
             TouchControllerUtils.initialize(this);

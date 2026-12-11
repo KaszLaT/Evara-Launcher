@@ -53,6 +53,8 @@ public final class InstallerHandoff {
     private static final String KEY_SIZE = "size";
     private static final String KEY_LABEL = "label";
     private static final String KEY_LOADER = "loader";
+    /** Profile keys that existed before the installer ran, to spot the new one. */
+    private static final String KEY_BEFORE_KEYS = "before_keys";
     /** Give up watching after this long (a stuck installer, a killed process...). */
     private static final long WATCH_LIMIT_MS = 6 * 60 * 1000L;
     private static final long POLL_MS = 1000L;
@@ -83,6 +85,19 @@ public final class InstallerHandoff {
             Log.w(TAG, "could not record pending rename", t);
         }
         File profiles = new File(Tools.DIR_GAME_NEW, "launcher_profiles.json");
+        // Snapshot the profile keys before the installer writes anything. The
+        // new set difference tells us exactly which profile the installer made,
+        // so we never assign a fresh instance folder to an existing profile.
+        java.util.Set<String> knownKeys = new java.util.HashSet<>();
+        try {
+            if (LauncherProfiles.mainProfileJson == null) LauncherProfiles.load();
+            if (LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles != null) {
+                knownKeys.addAll(LauncherProfiles.mainProfileJson.profiles.keySet());
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "could not snapshot profiles before installer", t);
+        }
         prefs(app).edit()
                 .putBoolean(KEY_ACTIVE, true)
                 .putLong(KEY_SINCE, System.currentTimeMillis())
@@ -90,6 +105,7 @@ public final class InstallerHandoff {
                 .putLong(KEY_SIZE, profiles.length())
                 .putString(KEY_LABEL, label == null ? "Profile" : label)
                 .putString(KEY_LOADER, loader == null ? "" : loader)
+                .putStringSet(KEY_BEFORE_KEYS, knownKeys)
                 .apply();
         try {
             Activity host = ContextExecutor.peekActivity();
@@ -203,19 +219,39 @@ public final class InstallerHandoff {
     }
 
     private static void finish(final Context app) {
-        final String label = prefs(app).getString(KEY_LABEL, "Profile");
-        final String loader = prefs(app).getString(KEY_LOADER, "");
-        prefs(app).edit().clear().apply();
+        SharedPreferences p = prefs(app);
+        final String label = p.getString(KEY_LABEL, "Profile");
+        final String loader = p.getString(KEY_LOADER, "");
+        final java.util.Set<String> beforeKeys;
+        java.util.Set<String> storedKeys = p.getStringSet(KEY_BEFORE_KEYS, null);
+        beforeKeys = storedKeys == null ? null : new java.util.HashSet<>(storedKeys);
+        p.edit().clear().apply();
         stopWatcher();
         sSeenMtime = -1;
         LauncherProfiles.loadAsync(() -> {
             sFinishing = false;
             String selectedKey = null;
             try {
+                java.util.Set<String> addedKeys = new java.util.LinkedHashSet<>();
+                if (LauncherProfiles.mainProfileJson != null
+                        && LauncherProfiles.mainProfileJson.profiles != null) {
+                    addedKeys.addAll(LauncherProfiles.mainProfileJson.profiles.keySet());
+                    if (beforeKeys != null) addedKeys.removeAll(beforeKeys);
+                }
+
                 boolean renamed = PendingProfileRename.apply(app);
                 selectedKey = LauncherPreferences.DEFAULT_PREF.getString(
                         LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
-                if (!renamed) {
+
+                // Installers (Forge/NeoForge/OptiFine/JAR) write the profile under a
+                // key that did not exist before. Pick exactly that entry, never an
+                // already-existing profile, so nobody's game directory is rerouted.
+                String newKey = pickNewProfileKey(addedKeys, loader, selectedKey);
+                if (newKey != null) {
+                    selectedKey = newKey;
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, newKey).apply();
+                } else if (!renamed) {
                     // Name already matched (or no rename recorded): still select the
                     // newest profile of this loader so the user lands on it.
                     String newest = newestProfileKey(loader);
@@ -225,7 +261,24 @@ public final class InstallerHandoff {
                                 .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, newest).apply();
                     }
                 }
+
                 boolean dirty = scrubInstallerArgs(selectedKey);
+                if (newKey != null && LauncherProfiles.mainProfileJson != null
+                        && LauncherProfiles.mainProfileJson.profiles != null) {
+                    MinecraftProfile created = LauncherProfiles.mainProfileJson.profiles.get(newKey);
+                    if (created != null) {
+                        if (created.gameDir == null || created.gameDir.trim().isEmpty()) {
+                            // Installer-created profiles now get their own
+                            // <game home>/instances/<name> folder with mods/,
+                            // resourcepacks/, shaderpacks/, exactly like Fabric,
+                            // Quilt and modpacks.
+                            created.gameDir = Tools.newInstanceGameDir(
+                                    created.name != null ? created.name : label);
+                            dirty = true;
+                        }
+                        Tools.prepareInstanceDir(Tools.getGameDirPath(created));
+                    }
+                }
                 if (dirty) LauncherProfiles.write();
                 // Home's stage launches the FIRST profile in order — bring the new
                 // one to the front so "press Play" really plays it.
@@ -256,6 +309,40 @@ public final class InstallerHandoff {
         if (target == null) return;
         order.add(target.favorite ? 0 : Math.min(favCount, order.size()), key);
         LauncherProfiles.applyProfileOrder(order);
+    }
+
+    /**
+     * Picks the profile the installer just created from the before/after key
+     * difference. A loader-matching version id wins; otherwise the newest
+     * created timestamp does, with the current selection as a fallback.
+     */
+    @Nullable
+    private static String pickNewProfileKey(@Nullable java.util.Set<String> addedKeys,
+                                            @Nullable String loader,
+                                            @Nullable String preferred) {
+        if (addedKeys == null || addedKeys.isEmpty()
+                || LauncherProfiles.mainProfileJson == null
+                || LauncherProfiles.mainProfileJson.profiles == null) return null;
+        if (loader != null && !loader.isEmpty()) {
+            String needle = loader.toLowerCase();
+            for (String key : addedKeys) {
+                MinecraftProfile p = LauncherProfiles.mainProfileJson.profiles.get(key);
+                if (p != null && p.lastVersionId != null
+                        && p.lastVersionId.toLowerCase().contains(needle)) return key;
+            }
+        }
+        if (preferred != null && addedKeys.contains(preferred)) return preferred;
+        String best = null, bestCreated = null;
+        for (String key : addedKeys) {
+            MinecraftProfile p = LauncherProfiles.mainProfileJson.profiles.get(key);
+            if (p == null) continue;
+            if (best == null || (p.created != null
+                    && (bestCreated == null || p.created.compareTo(bestCreated) > 0))) {
+                best = key;
+                bestCreated = p.created;
+            }
+        }
+        return best;
     }
 
     /** Newest profile whose version id mentions the loader (e.g. "OptiFine"). */

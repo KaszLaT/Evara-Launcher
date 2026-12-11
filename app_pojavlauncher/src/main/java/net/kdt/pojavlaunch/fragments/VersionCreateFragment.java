@@ -1379,6 +1379,10 @@ public class VersionCreateFragment extends Fragment implements CropperUtils.Crop
             if (icon != null) profile.icon = icon;
 
             String key = LauncherProfiles.getFreeProfileKey();
+            // Every created instance gets its own folder under <game home>/instances
+            // (scaffolded with mods/, resourcepacks/, shaderpacks/, …), never the
+            // shared .minecraft directory.
+            profile.gameDir = Tools.newInstanceGameDir(name);
             LauncherProfiles.mainProfileJson.profiles.put(key, profile);
             LauncherProfilesShim.setCurrentProfile(key);
             LauncherProfiles.write();

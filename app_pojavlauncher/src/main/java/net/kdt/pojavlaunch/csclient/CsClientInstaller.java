@@ -35,9 +35,9 @@ public final class CsClientInstaller {
     }
 
     private static void run(Context ctx,CsClientCatalog.VersionEntry blaze,List<CsClientCatalog.ProjectEntry> mods,CsClientCatalog.ProjectEntry pack,Callback cb){
-        String token="cs_client_"+blaze.minecraft.replaceAll("[^A-Za-z0-9._-]","_")+"_"+UUID.randomUUID().toString().substring(0,8);
-        File tmp=new File(Tools.DIR_GAME_HOME,"custom_instances/.building_"+token);
-        File dest=new File(Tools.DIR_GAME_HOME,"custom_instances/"+token);
+        String token="evara_client_"+blaze.minecraft.replaceAll("[^A-Za-z0-9._-]","_")+"_"+UUID.randomUUID().toString().substring(0,8);
+        File tmp=new File(Tools.getInstancesRoot(),".building_"+token);
+        File dest=new File(Tools.getInstancesRoot(),token);
         try{
             status(cb,"Preparing isolated profile…",3);tmp.mkdirs();new File(tmp,"mods").mkdirs();
             status(cb,"Resolving Fabric Loader for "+blaze.minecraft+"…",10);
@@ -54,7 +54,7 @@ public final class CsClientInstaller {
             int index=0;for(CsClientCatalog.ProjectEntry mod:mods){index++;status(cb,"Installing mod "+index+"/"+mods.size()+": "+mod.title,60+(int)(25f*index/Math.max(1,mods.size())));CsClientCatalog.FileEntry f=CsClientCatalog.latestFile(mod.id,blaze.minecraft,false);download(f,new File(tmp,"mods/"+f.name));}
 
             status(cb,"Finalizing Evara Client profile…",92);dest.getParentFile().mkdirs();if(!tmp.renameTo(dest))throw new Exception("Could not finalize instance directory");
-            LauncherProfiles.load();String key=LauncherProfiles.getFreeProfileKey();MinecraftProfile p=MinecraftProfile.createTemplate();p.name="Evara Client • "+blaze.minecraft;p.type="custom";p.lastVersionId=versionId;p.gameDir="./custom_instances/"+token;p.icon=encodeLogo(ctx);p.background=net.kdt.pojavlaunch.profiles.ProfileGifSupport.DEFAULT_PROFILE_BG_URL;
+            LauncherProfiles.load();String key=LauncherProfiles.getFreeProfileKey();MinecraftProfile p=MinecraftProfile.createTemplate();p.name="Evara Client • "+blaze.minecraft;p.type="custom";p.lastVersionId=versionId;p.gameDir="./"+Tools.DIRNAME_INSTANCES+"/"+token;Tools.prepareInstanceDir(dest);p.icon=encodeLogo(ctx);p.background=net.kdt.pojavlaunch.profiles.ProfileGifSupport.DEFAULT_PROFILE_BG_URL;
             String now=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.US).format(new java.util.Date());p.created=now;p.lastUsed=now;LauncherProfiles.mainProfileJson.profiles.put(key,p);LauncherProfiles.write();LauncherPreferences.DEFAULT_PREF.edit().putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,key).commit();
             done(cb,true,"Evara Client • "+blaze.minecraft+" created");
         }catch(Throwable e){try{org.apache.commons.io.FileUtils.deleteDirectory(tmp);}catch(Exception ignored){}try{org.apache.commons.io.FileUtils.deleteDirectory(dest);}catch(Exception ignored){}done(cb,false,e.getMessage()==null?"Evara Client installation failed":e.getMessage());}

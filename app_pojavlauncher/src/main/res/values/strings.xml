@@ -98,7 +98,7 @@
     <string name="global_retry">Retry</string>
     <string name="global_back">Back</string>
     <string name="global_add">Add</string>
-    <string name="manage_mods_empty">No mods installed for this profile.</string>
+    <string name="manage_mods_empty">No mods yet — drop .jar files into this instance&#8217;s mods folder, or tap +.</string>
     <string name="manage_mods_delete_confirm">Delete %s?</string>
     <string name="mod_install_success">%s installed to mods folder.</string>
     <string name="hint_search_mod">Search Mods</string>
@@ -1045,6 +1045,8 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="cs_section_memory">RAM</string>
     <string name="cs_section_graphics">Renderer</string>
     <string name="cs_section_mods">Mods</string>
+    <string name="mods_folder_open">Open mods folder</string>
+    <string name="mods_folder_hint">Drop mod .jar files into the mods folder, or tap + to install one.</string>
     <string name="cs_section_rpacks">Resource Packs</string>
     <string name="cs_section_shaders">Shaders</string>
     <string name="cs_section_skin">Skin</string>

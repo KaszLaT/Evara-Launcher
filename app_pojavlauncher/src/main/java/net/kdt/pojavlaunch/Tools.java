@@ -140,6 +140,11 @@ public final class Tools {
     // New since 3.0.0
     public static String DIRNAME_HOME_JRE = "lib";
 
+    /** Canonical folder (inside DIR_GAME_HOME) holding every profile's instance. */
+    public static final String DIRNAME_INSTANCES = "instances";
+    /** Legacy per-profile folder from older builds; migrated on profile load. */
+    public static final String DIRNAME_LEGACY_INSTANCES = "custom_instances";
+
     // New since 2.4.2
     public static String DIR_HOME_VERSION;
     public static String DIR_HOME_LIBRARY;
@@ -710,6 +715,96 @@ public final class Tools {
                 return new File(Tools.DIR_GAME_HOME,minecraftProfile.gameDir);
         }
         return new File(Tools.DIR_GAME_NEW);
+    }
+
+    /** Root that holds every standalone instance: &lt;game home&gt;/instances. */
+    public static File getInstancesRoot() {
+        return new File(DIR_GAME_HOME, DIRNAME_INSTANCES);
+    }
+
+    /** Folders created inside every game directory so files can always be dropped in. */
+    private static final String[] INSTANCE_STANDARD_DIRS = {
+            "mods", "resourcepacks", "shaderpacks", "saves", "config",
+            "screenshots", "logs", "crash-reports", "datapacks"
+    };
+
+    /**
+     * Ensures a game directory exists and is scaffolded with the standard
+     * Minecraft folders (mods/, resourcepacks/, shaderpacks/, …). This is what
+     * makes "just drop the .jar in mods/" work for every profile, including
+     * the shared .minecraft directory.
+     */
+    public static void prepareInstanceDir(@Nullable File dir) {
+        if (dir == null) return;
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) return;
+            for (String name : INSTANCE_STANDARD_DIRS) {
+                File sub = new File(dir, name);
+                if (!sub.isDirectory()) sub.mkdirs();
+            }
+        } catch (Throwable ignored) {
+            // A read-only or temporarily unavailable volume must never crash a launch.
+        }
+    }
+
+    /** Turns a profile name into a safe, human-readable folder name. */
+    public static String sanitizeInstanceFolderName(@Nullable String rawName) {
+        String name = rawName == null ? "" : rawName.trim();
+        name = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_");
+        name = name.replaceAll("\\s+", " ").trim();
+        if (name.isEmpty()) name = "instance";
+        if (name.startsWith(".")) name = "_" + name.substring(1);
+        if (name.length() > 64) {
+            name = name.substring(0, 64).trim();
+            if (name.isEmpty()) name = "instance";
+        }
+        return name;
+    }
+
+    /**
+     * Creates a uniquely named folder under &lt;game home&gt;/instances, scaffolds
+     * it and returns just the folder name. Collisions get a numeric suffix, so
+     * two profiles can share a display name without sharing mods.
+     */
+    public static synchronized String createInstanceFolder(@Nullable String desiredName) {
+        File root = getInstancesRoot();
+        //noinspection ResultOfMethodCallIgnored
+        root.mkdirs();
+        String base = sanitizeInstanceFolderName(desiredName);
+        String candidate = base;
+        int suffix = 2;
+        while (new File(root, candidate).exists()) {
+            candidate = base + " (" + suffix++ + ")";
+        }
+        prepareInstanceDir(new File(root, candidate));
+        return candidate;
+    }
+
+    /** Relative gameDir value for a freshly created instance. */
+    public static String newInstanceGameDir(@Nullable String desiredName) {
+        return "./" + DIRNAME_INSTANCES + "/" + createInstanceFolder(desiredName);
+    }
+
+    /**
+     * Startup storage pass: creates the instances root, scaffolds the shared
+     * .minecraft directory and every known profile's game directory. Cheap
+     * (mkdir checks only) and safe to call from any background thread.
+     */
+    public static void ensureGameDirectoryLayout() {
+        try {
+            //noinspection ResultOfMethodCallIgnored
+            getInstancesRoot().mkdirs();
+            prepareInstanceDir(new File(DIR_GAME_NEW));
+            if (LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles != null) {
+                for (MinecraftProfile profile : LauncherProfiles.mainProfileJson.profiles.values()) {
+                    if (profile == null || profile.gameDir == null || profile.gameDir.isEmpty()) continue;
+                    prepareInstanceDir(getGameDirPath(profile));
+                }
+            }
+        } catch (Throwable ignored) {
+            // Storage hiccups must not block the launcher from opening.
+        }
     }
 
     public static void buildNotificationChannel(Context context){

@@ -84,7 +84,8 @@ public class BTADownloadTask implements Runnable {
         btaProfile.lastVersionId = btaVersionId;
         btaProfile.name = "Better than Adventure!";
         // Allows for smooth upgrades
-        btaProfile.gameDir = "./custom_instances/better_than_adventure";
+        btaProfile.gameDir = "./" + Tools.DIRNAME_INSTANCES + "/better_than_adventure";
+        Tools.prepareInstanceDir(Tools.getGameDirPath(btaProfile));
         btaProfile.icon = tryDownloadIcon();
         LauncherProfiles.insertMinecraftProfile(btaProfile);
         LauncherProfiles.write();

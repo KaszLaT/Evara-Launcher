@@ -78,11 +78,13 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     private static final String TAG_ASYNC = "ProfileEditorAsync";
 
     private String mProfileKey;
+    /** True when this Studio session creates a brand-new profile (args != null). */
+    private boolean mNewProfile;
     private MinecraftProfile mTempProfile = null;
     private String mValueToConsume = "";
     private Button mSaveButton, mControlSelectButton, mGameDirButton, mVersionSelectButton;
     private TextView mDeleteButton;
-    private ImageButton mModsImport, mResourcePacksFolder, mShaderPacksFolder, mResourcePacksImport, mShaderPacksImport;
+    private ImageButton mModsFolder, mModsImport, mResourcePacksFolder, mShaderPacksFolder, mResourcePacksImport, mShaderPacksImport;
     private RecyclerView mModsRecycler, mResourcePacksRecycler, mShaderPacksRecycler;
     private TextView mModsHeader, mModsEmpty, mResourcePacksEmpty, mShaderPacksEmpty;
     private Spinner mDefaultRuntime, mDefaultRenderer;
@@ -276,11 +278,20 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                 mTempProfile.background = pendingBg;
                 mEncodedBackgroundUri = null;
             }
+            // New profiles from the quick Studio path get the same isolated
+            // instances/<name> folder as the guided creation flow. Existing
+            // profiles keep their current directory so saves are never moved.
+            if (mNewProfile && (mTempProfile.gameDir == null || mTempProfile.gameDir.trim().isEmpty())) {
+                mTempProfile.gameDir = Tools.newInstanceGameDir(mTempProfile.name);
+            }
             ProfileIconCache.dropIcon(mProfileKey);
             // 2) Disable button immediately to prevent double-tap
             mSaveButton.setEnabled(false);
             // 3) JSON write on background thread (expensive)
             mBgExecutor.execute(() -> {
+                // Saving a custom game directory also scaffolds it (mods/, …),
+                // so the folder is immediately usable in a file manager.
+                Tools.prepareInstanceDir(Tools.getGameDirPath(mTempProfile));
                 LauncherProfiles.mainProfileJson.profiles.put(mProfileKey, mTempProfile);
                 LauncherProfiles.write();
                 ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, mProfileKey);
@@ -327,10 +338,17 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             Tools.openPath(v.getContext(), new File(gameDir, "shaderpacks"), false);
         });
 
+        mModsFolder = view.findViewById(R.id.vprof_editor_mods_folder);
         mModsImport = view.findViewById(R.id.vprof_editor_mods_import);
         mResourcePacksImport = view.findViewById(R.id.vprof_editor_resource_packs_import);
         mShaderPacksImport = view.findViewById(R.id.vprof_editor_shader_packs_import);
 
+        mModsFolder.setOnClickListener(v -> {
+            if (mTempProfile == null) return;
+            File gameDir = Tools.getGameDirPath(mTempProfile);
+            Tools.prepareInstanceDir(gameDir);
+            Tools.openPath(v.getContext(), new File(gameDir, "mods"), false);
+        });
         mModsImport.setOnClickListener(v -> mModPicker.launch("*/*"));
         mResourcePacksImport.setOnClickListener(v -> mResourcePackPicker.launch("*/*"));
         mShaderPacksImport.setOnClickListener(v -> mShaderPackPicker.launch("*/*"));
@@ -742,6 +760,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
             // Directory listings for mods / resourcepacks / shaderpacks
             File gameDir = Tools.getGameDirPath(mTempProfile);
+            Tools.prepareInstanceDir(gameDir);
             final File modsDir = new File(gameDir, "mods");
             final File resourcePacksDir = new File(gameDir, "resourcepacks");
             final File shaderPacksDir = new File(gameDir, "shaderpacks");
@@ -771,6 +790,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                     boolean hideMods = (mTempProfile.isOptiFine() || mTempProfile.isVanilla()) && mTempProfile.getInstalledModsCount() == 0;
                     int visibility = hideMods ? View.GONE : View.VISIBLE;
                     if (mModsHeader != null) mModsHeader.setVisibility(visibility);
+                    if (mModsFolder != null) mModsFolder.setVisibility(visibility);
                     if (mModsImport != null) mModsImport.setVisibility(visibility);
                     if (mModsRecycler != null) mModsRecycler.setVisibility(visibility);
                     if (mModsEmpty != null) mModsEmpty.setVisibility(visibility);
@@ -806,6 +826,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mBgExecutor.execute(() -> {
             if (mTempProfile == null) return;
             File gameDir = Tools.getGameDirPath(mTempProfile);
+            Tools.prepareInstanceDir(gameDir);
             File modsDir = new File(gameDir, "mods");
             File resourcePacksDir = new File(gameDir, "resourcepacks");
             File shaderPacksDir = new File(gameDir, "shaderpacks");
@@ -825,9 +846,11 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             if(originalProfile != null) minecraftProfile = new MinecraftProfile(originalProfile);
             else minecraftProfile = MinecraftProfile.createTemplate();
             mProfileKey = profile;
+            mNewProfile = false;
         }else{
             minecraftProfile = MinecraftProfile.createTemplate();
             mProfileKey = LauncherProfiles.getFreeProfileKey();
+            mNewProfile = true;
         }
         return minecraftProfile;
     }
