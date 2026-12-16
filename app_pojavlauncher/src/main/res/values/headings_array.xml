@@ -3,6 +3,7 @@
     <string-array name="renderer">
         <item name="0">@string/mcl_setting_renderer_gles2_4</item>
         <item name="2">@string/mcl_setting_renderer_vulkan_zink</item>
+        <item name="3">@string/mcl_setting_renderer_aperture</item>
         <item name="3">@string/mcl_setting_renderer_mobileglues</item>
         <item name="4">@string/mcl_setting_renderer_ltw</item>
         <item name="5">@string/mcl_setting_renderer_KW</item>
@@ -44,7 +45,8 @@
     
     <string-array name="renderer_values">
         <item>opengles2</item> <!-- gl4es_extra 1.1.4 with OpenGL ES 2/"3" -->
-        <item>opengles3_desktopgl_zink_kopper</item>
+        <item>vulkan_zink</item> <!-- OSMesa Zink over the system Vulkan driver -->
+        <item>opengles_aperture</item> <!-- Evara's MobileGlues fork, arm64 -->
         <item>opengles_mobileglues</item>
         <item>opengles3_ltw</item>
         <item>opengles3_KW</item>

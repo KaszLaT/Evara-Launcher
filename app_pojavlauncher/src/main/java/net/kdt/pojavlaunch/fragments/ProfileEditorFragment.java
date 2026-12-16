@@ -739,10 +739,10 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         // valid backgrounds too; the old data:-only gate left the hero black.
         loadProfileBackground();
 
-        // TODO: Remove this jank when it's not relevant anymore
-        if ("vulkan_zink".equals(mTempProfile.pojavRendererName)
-                || "opengles3_desktopgl_zink".equals(mTempProfile.pojavRendererName)) {
-            mTempProfile.pojavRendererName = "opengles3_desktopgl_zink_kopper";
+        // Fold legacy Zink aliases into the one route this build implements.
+        if (mTempProfile.pojavRendererName != null) {
+            mTempProfile.pojavRendererName =
+                    Tools.normalizeRendererId(mTempProfile.pojavRendererName);
         }
 
         // All expensive work goes to background

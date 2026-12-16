@@ -43,6 +43,9 @@ public final class SharedSettings {
             "showMemoryChip",
             "fpsChipTx", "fpsChipTy",
             "memChipTx", "memChipTy",
+            // display / renderer — both processes must see the newest choice
+            "game_fullscreen",
+            "game_renderer",
             // in-game quick settings
             "enableGyro",
             "gyroInvertX",

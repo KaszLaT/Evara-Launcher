@@ -122,6 +122,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // The game runs in its own :game process. BaseActivity applies the
+        // fullscreen flag in super.onCreate(), so refresh the preferences (and
+        // pull settings changed by the launcher process) before that happens.
+        LauncherPreferences.loadPreferences(getApplicationContext());
         super.onCreate(savedInstanceState);
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
@@ -271,26 +275,32 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             GLOBAL_CLIPBOARD = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             touchCharInput.setCharacterSender(new LwjglCharSender());
 
-            if(minecraftProfile.pojavRendererName != null && !minecraftProfile.pojavRendererName.isEmpty()) {
-                Log.i("RdrDebug","__P_renderer="+minecraftProfile.pojavRendererName);
-                Tools.LOCAL_RENDERER = minecraftProfile.pojavRendererName;
-                if (minecraftProfile.pojavRendererName.equals("vulkan_zink")
-                        || minecraftProfile.pojavRendererName.equals("opengles3_desktopgl_zink")) {
-                    Tools.LOCAL_RENDERER = "opengles3_desktopgl_zink_kopper";
-                }
-                try {
-                    getSharedPreferences("pojav_renderer_backup", MODE_PRIVATE).edit()
-                        .putString("renderer_" + minecraftProfile.name, Tools.LOCAL_RENDERER).apply();
-                } catch (Throwable ignored) {}
-            } else {
+            // Renderer priority: per-profile selection, then the launcher-wide
+            // Display setting, then the legacy per-profile backup, then auto.
+            // Reset first so a previous launch in this process cannot leak a
+            // renderer into a profile that asks for Auto.
+            Tools.LOCAL_RENDERER = null;
+            String profileRenderer = Tools.normalizeRendererId(minecraftProfile.pojavRendererName);
+            String selectedRenderer = profileRenderer;
+            if (selectedRenderer.isEmpty()) {
+                selectedRenderer = Tools.normalizeRendererId(LauncherPreferences.PREF_GAME_RENDERER);
+            }
+            if (selectedRenderer.isEmpty()) {
                 try {
                     String backup = getSharedPreferences("pojav_renderer_backup", MODE_PRIVATE)
                         .getString("renderer_" + minecraftProfile.name, null);
-                    if (backup != null && !backup.isEmpty()) {
-                        Tools.LOCAL_RENDERER = backup;
-                        minecraftProfile.pojavRendererName = backup;
-                    }
+                    selectedRenderer = Tools.normalizeRendererId(backup);
                 } catch (Throwable ignored) {}
+            }
+            if (!selectedRenderer.isEmpty()) {
+                Log.i("RdrDebug","__P_renderer="+selectedRenderer);
+                Tools.LOCAL_RENDERER = selectedRenderer;
+                if (!profileRenderer.isEmpty()) {
+                    try {
+                        getSharedPreferences("pojav_renderer_backup", MODE_PRIVATE).edit()
+                            .putString("renderer_" + minecraftProfile.name, selectedRenderer).apply();
+                    } catch (Throwable ignored) {}
+                }
             }
 
             setTitle("Minecraft " + minecraftProfile.lastVersionId);
@@ -490,6 +500,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     @Override
+    public boolean setFullscreen() {
+        // The game honours the Display settings switch; the launcher UI itself
+        // stays edge-to-edge regardless of this preference.
+        return LauncherPreferences.PREF_FULLSCREEN;
+    }
+
+    @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if(mGyroControl != null) mGyroControl.updateOrientation();
@@ -511,6 +528,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onPostResume();
         if(minecraftGLView != null)  // Useful when backing out of the app
             Tools.MAIN_HANDLER.postDelayed(() -> minecraftGLView.refreshSize(), 500);
+        // Some OxygenOS/ColorOS builds re-show the bars once the window has
+        // finished its first layout. Re-apply after that pass, not just during
+        // onCreate/onPostResume.
+        getWindow().getDecorView().postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                Tools.setFullscreen(this, setFullscreen());
+            }
+        }, 700L);
         startFpsTicker(); // CS Perf: live FPS overlay (pref-gated, cosmetic only)
     }
 
@@ -881,14 +906,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             // cover optifine and vanilla+ configurations which are relatively common, degrading their
             // experience for no reason. We will compromise with just having users do it themselves.
             Tools.LOCAL_RENDERER = "opengles2";
-            // MobileGlues becomes available post 1.17. It has superior compatibility with mods
-            // while having fairly similar performance compared to GL4ES-based forks.
+            // Aperture is Evara's MobileGlues fork and keeps the same post-1.17
+            // compatibility. The compatibility probe below falls back to stock
+            // MobileGlues when the arm64 Aperture library is absent.
             if(assetVersion.matches("\\d+") || // Should match all digits, which is the modern assetVersioning
                "1.17".equals(assetVersion) ||
                "1.18".equals(assetVersion) ||
                "1.19".equals(assetVersion) ||
                 // Angelica gives us GL3.3core on 1.7.10, it's a unique case.
-                hasMods("angelica")) Tools.LOCAL_RENDERER = "opengles_mobileglues";
+                hasMods("angelica")) Tools.LOCAL_RENDERER = "opengles_aperture";
         }
         if(!Tools.checkRendererCompatible(this, Tools.LOCAL_RENDERER)) {
             Tools.RenderersList renderersList = Tools.getCompatibleRenderers(this);
@@ -900,7 +926,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     || "1.19".equals(assetVersion) || "1.20".equals(assetVersion)
                     || "1.21".equals(assetVersion);
             String safeRenderer = null;
-            if (modernVersion && renderersList.rendererIds.contains("opengles_mobileglues"))
+            if (modernVersion && renderersList.rendererIds.contains("opengles_aperture"))
+                safeRenderer = "opengles_aperture";
+            else if (modernVersion && renderersList.rendererIds.contains("opengles_mobileglues"))
                 safeRenderer = "opengles_mobileglues";
             else if (renderersList.rendererIds.contains("opengles3_ltw"))
                 safeRenderer = "opengles3_ltw";
@@ -915,6 +943,19 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.releaseRenderersCache();
         }
 
+        // The renderer may have been auto-selected above, after preferences were
+        // loaded. Apply Aperture's internal render scale now, before the GLFW
+        // window size and the JVM are created, and resize the game surface to
+        // match. Stock MobileGlues and every other renderer keep the player's
+        // exact resolution choice.
+        LauncherPreferences.refreshRenderScale();
+        if (minecraftGLView != null) {
+            // runCraft() runs on the game/JVM thread. setFixedSize() ends in
+            // View.requestLayout(), which Android only permits on the thread that
+            // created the view hierarchy, so hand the resize to the UI thread.
+            minecraftGLView.post(() -> minecraftGLView.refreshSize(true));
+        }
+
         // MCL-3732 Mitigation
         // I don't trust the bug tracker. 'server-resource-pack" was removed in 1.20.3-pre3
         // so we use 12 to detect that. We still generate till 1.20.5 else we don't cover
@@ -927,13 +968,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (hasMods("sodium"))
             Logger.appendToLog("WARNING: Sodium is being used. EVARA supports it, but if you encounter visual glitches or crashes, report them in our community!");
         Tools.printLauncherInfo(versionId, Tools.isValidString(minecraftProfile.javaArgs) ? minecraftProfile.javaArgs : LauncherPreferences.PREF_CUSTOM_JAVA_ARGS, Tools.getTotalDeviceMemory(this));
-        if(Tools.LOCAL_RENDERER.equals("opengles_mobileglues")) {
+        if(Tools.LOCAL_RENDERER.equals("opengles_mobileglues")
+                || Tools.LOCAL_RENDERER.equals("opengles_aperture")) {
             try {
-                // MobileGlues needs its config.json freshly written before every launch,
-                // otherwise it runs with defaults that break Sodium chunk rendering.
+                // Both MobileGlues-family renderers read config.json before every
+                // context creation. Rewrite both profiles so a per-profile switch
+                // never runs with stale tuning.
                 LauncherPreferences.writeMGRendererSettings();
             } catch (java.io.IOException e) {
-                Log.w("runCraft", "Failed to write MobileGlues renderer settings", e);
+                Log.w("runCraft", "Failed to write MobileGlues/Aperture renderer settings", e);
             }
         }
 
@@ -947,7 +990,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // local account and wrongly enable the offline skin injector.
         MinecraftAccount minecraftAccount = PojavProfile.getCurrentProfileContent(this, mLaunchAccountName);
         try { if(net.kdt.pojavlaunch.csclient.CsClientManagedFiles.ensureForProfile(this,minecraftProfile)) Log.i("CSClient","Bundled managed core verified before launch"); } catch(Exception updateError){ throw new RuntimeException("Unable to verify bundled Evara Client",updateError); }
-        JREUtils.redirectAndPrintJRELog();
+        JREUtils.redirectAndPrintJRELog(this);
         LauncherProfiles.load();
         int requiredJavaVersion = 8;
         if(version.javaVersion != null) requiredJavaVersion = version.javaVersion.majorVersion;
@@ -1236,6 +1279,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public void onWindowFocusChanged(boolean hasFocus) {
         if (hasFocus) {
             Tools.setFullscreen(this, setFullscreen());
+            getWindow().getDecorView().postDelayed(() -> {
+                if (hasWindowFocus() && !isFinishing() && !isDestroyed()) {
+                    Tools.setFullscreen(this, setFullscreen());
+                }
+            }, 400L);
         }
         super.onWindowFocusChanged(hasFocus);
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, hasFocus ? 1 : 0);

@@ -111,6 +111,12 @@ public final class RendererPolicy {
             return env;
         }
 
+        // Mesa's per-call error checks cost real time on the GL thread, and the
+        // launcher already has a crash/diagnostic path for real failures. This is
+        // the documented Mesa fast path; it is driver-wide and only applies when a
+        // Mesa-backed renderer was actually selected.
+        env.put("MESA_NO_ERROR", "1");
+
         // Shader cache: real win (fewer recompiles while moving), sized to the device instead of the
         // fixed 512 MB the old engine asked for on phones with 3 GB of RAM.
         int totalRamMb = device == null ? 0 : device.totalRamMb;

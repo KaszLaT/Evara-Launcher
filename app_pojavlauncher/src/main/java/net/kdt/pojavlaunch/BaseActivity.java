@@ -44,9 +44,12 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onPostResume() {
         super.onPostResume();
-        Tools.setFullscreen(this, setFullscreen());
         Tools.preferHighRefreshDisplayMode(this);
+        // Window attributes (cutout mode) are changed here too. Apply them
+        // before the system-bar state so an OEM relayout cannot re-show the
+        // status/navigation bars after fullscreen was requested.
         Tools.ignoreNotch(shouldIgnoreNotch(),this);
+        Tools.setFullscreen(this, setFullscreen());
     }
 
     /** @return Whether or not the notch should be ignored */

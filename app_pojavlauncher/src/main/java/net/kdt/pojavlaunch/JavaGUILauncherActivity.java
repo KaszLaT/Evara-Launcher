@@ -376,7 +376,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     }
 
     public void launchJavaRuntime(Runtime runtime, File modFile, List<String> javaArgs) {
-        JREUtils.redirectAndPrintJRELog();
+        JREUtils.redirectAndPrintJRELog(this);
         try {
             List<String> javaArgList = new ArrayList<>();
             // Enable Caciocavallo

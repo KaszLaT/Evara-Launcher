@@ -103,7 +103,7 @@ public class LauncherPreferenceFragment extends Fragment {
             "downloadSource", "game_log_display_mode", "force_english", "verifyManifest", "notification_permission_request",
             "perf_presets_general", "perf_presets_game", "perf_presets_display", "perf_presets_launcher", "perf_presets_graphics", "perf_presets_java", "perf_presets",
             "allocation", "ram_effective_info", PerformanceMode.PREF_KEY, "install_jre", "javaArgs", "java_sandbox", "disable_autojre_select",
-            "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
+            "resolutionRatio", "force_vsync", "mg_renderer_setting_fsr", "aperture_perf_mode", "aperture_frame_boost", "alternate_surface", "ignoreNotch", "vsync_in_zink", "mg_renderer_setting_angle", "mg_renderer_setting_multidraw",
             "buttonscale", "mousescale", "mousespeed", "enableGyro", "gyroSensitivity", "gyroSmoothing",
             "timeLongPressTrigger", "disableDoubleTap", "mouse_start", "always_grab_mouse",
             "gamepad_remap_action", "gamepad_deadzone_scale", "gamepadPassthru", "touchControllerVibrateLength"));
@@ -137,7 +137,7 @@ public class LauncherPreferenceFragment extends Fragment {
             "mg_renderer_setting_angle", "mg_renderer_setting_multidraw", "mg_renderer_setting_errorSetting",
             "mg_renderer_setting_timerQueryExt", "mg_renderer_setting_angleDepthClearFixMode",
             "mg_renderer_setting_gl43exts", "mg_renderer_computeShaderext", "mg_renderer_dsaExt",
-            "mg_renderer_multidrawCompute", "mg_renderer_setting_glsl_cache_size", "alternate_surface",
+            "mg_renderer_multidrawCompute", "mg_renderer_setting_glsl_cache_size", "aperture_perf_mode", "alternate_surface",
             "vsync_in_zink", "ignoreNotch",
             // Controls
             "timeLongPressTrigger", "always_grab_mouse", "mouse_start", "disableDoubleTap",
@@ -741,15 +741,30 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Display":
                 items.add(new SettingItem("perf_presets_display", SettingItem.TYPE_PRESET_PANEL,
                         "Quick Device Optimizer", "1-Click auto-tuning for your device", null));
+                items.add(new SettingItem("game_renderer", SettingItem.TYPE_DROPDOWN,
+                        "Renderer",
+                        "Aperture is fastest on most phones. LTW needs OpenGL ES 3. Zink needs Vulkan; Turnip helps on Adreno.",
+                        "")
+                        .setDropdownOptions(
+                                new String[]{"Auto (recommended)", "Aperture", "LTW", "Zink (Vulkan)"},
+                                new String[]{"", "opengles_aperture", "opengles3_ltw", "vulkan_zink"}));
                 items.add(new SettingItem("resolutionRatio", SettingItem.TYPE_SLIDER,
                         "Resolution", "Lower for more FPS. 100% is native sharpness.", 100)
-                        .setSliderConfig(25, 100, 5, " %"));
+                        .setSliderConfig(LauncherPreferences.MIN_RENDER_SCALE, 100, 5, " %"));
+                items.add(new SettingItem("game_fullscreen", SettingItem.TYPE_SWITCH,
+                        "Fullscreen", "Hide the status and navigation bars while playing", true));
                 items.add(new SettingItem("force_vsync", SettingItem.TYPE_SWITCH,
                         "VSync", "Locks FPS to your display refresh rate for smooth tear-free motion", false));
                 items.add(new SettingItem("mg_renderer_setting_fsr", SettingItem.TYPE_DROPDOWN,
                         "FSR upscaling", "Render at lower resolution and upscale with AMD FSR for high FPS", "0")
                         .setDropdownOptions(new String[]{"Off", "25%", "50%", "75%", "100%"},
                                 new String[]{"0", "1", "2", "3", "4"}));
+                items.add(new SettingItem("aperture_perf_mode", SettingItem.TYPE_SWITCH,
+                        "Aperture performance profile",
+                        "Native GLES, measured multidraw order, DSA and a large shader cache. Only affects the Aperture renderer.", true));
+                items.add(new SettingItem("aperture_frame_boost", SettingItem.TYPE_SWITCH,
+                        "Aperture frame boost",
+                        "Cap Aperture at 60% of your resolution for a large FPS gain. The launcher UI and stock MobileGlues stay full-size.", true));
                 items.add(new SettingItem("alternate_surface", SettingItem.TYPE_SWITCH,
                         "Alternate Surface (SurfaceView)", "Use direct SurfaceView rendering for lower latency and better frame pacing", true));
                 items.add(new SettingItem("ignoreNotch", SettingItem.TYPE_SWITCH,
@@ -928,6 +943,8 @@ public class LauncherPreferenceFragment extends Fragment {
                     graphicsItems.add(new SettingItem("mg_renderer_setting_angle", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_angle), "Select backend ANGLE configuration", "1").setDropdownOptions(new String[]{"Vulkan", "OpenGL (System)", "OpenGLES"}, new String[]{"1", "2", "3"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_multidraw", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_multidraw), "Select multidraw emulation style", "0").setDropdownOptions(new String[]{"Auto", "Prefer Indirect", "Prefer BaseVertex", "Prefer MultiDraw Indirect", "Force DrawElements"}, new String[]{"0", "1", "2", "3", "4"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_fsr", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_title_fsr), "Enable AMD FSR scaler", "0").setDropdownOptions(new String[]{"Disabled", "25%", "50%", "75%", "100%"}, new String[]{"0", "1", "2", "3", "4"}));
+                    graphicsItems.add(new SettingItem("aperture_perf_mode", SettingItem.TYPE_SWITCH, "Aperture performance profile", "Native GLES, measured multidraw order, DSA and a large shader cache. Only affects the Aperture renderer.", true));
+                    graphicsItems.add(new SettingItem("aperture_frame_boost", SettingItem.TYPE_SWITCH, "Aperture frame boost", "Cap Aperture at 60% of your resolution for a large FPS gain. The launcher UI and stock MobileGlues stay full-size.", true));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_errorSetting", SettingItem.TYPE_DROPDOWN, getString(R.string.mg_renderer_title_errorSetting), "Configure error handling in GL", "0").setDropdownOptions(new String[]{"Report", "Ignore"}, new String[]{"0", "1"}));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_timerQueryExt", SettingItem.TYPE_SWITCH, getString(R.string.mg_renderer_title_timerQueryExt), getString(R.string.mg_renderer_summary_timerQueryExt), false));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_angleDepthClearFixMode", SettingItem.TYPE_SWITCH, getString(R.string.mg_renderer_title_angleDepthClearFixMode), getString(R.string.mg_renderer_summary_angleDepthClearFixMode), false));
@@ -937,7 +954,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     graphicsItems.add(new SettingItem("mg_renderer_multidrawCompute", SettingItem.TYPE_SWITCH, getString(R.string.mg_renderer_title_multidrawCompute), getString(R.string.mg_renderer_summary_multidrawCompute), false));
                     graphicsItems.add(new SettingItem("mg_renderer_setting_glsl_cache_size", SettingItem.TYPE_INPUT, getString(R.string.mg_renderer_glsl_cache), "Input cache size limit", "128"));
                     graphicsItems.add(new SettingItem("ignoreNotch", SettingItem.TYPE_SWITCH, getString(R.string.mcl_setting_title_ignore_notch), getString(R.string.mcl_setting_subtitle_ignore_notch), false));
-                    graphicsItems.add(new SettingItem("resolutionRatio", SettingItem.TYPE_SLIDER, getString(R.string.mcl_setting_title_resolution_scaler), getString(R.string.mcl_setting_subtitle_resolution_scaler), 100).setSliderConfig(25, 100, 5, " %"));
+                    graphicsItems.add(new SettingItem("resolutionRatio", SettingItem.TYPE_SLIDER, getString(R.string.mcl_setting_title_resolution_scaler), getString(R.string.mcl_setting_subtitle_resolution_scaler), 100).setSliderConfig(LauncherPreferences.MIN_RENDER_SCALE, 100, 5, " %"));
                     graphicsItems.add(new SettingItem("alternate_surface", SettingItem.TYPE_SWITCH, getString(R.string.mcl_setting_title_use_surface_view), getString(R.string.mcl_setting_subtitle_use_surface_view), true));
                     graphicsItems.add(new SettingItem("force_vsync", SettingItem.TYPE_SWITCH, getString(R.string.preference_force_vsync_title), getString(R.string.preference_force_vsync_description), false));
                     graphicsItems.add(new SettingItem("vsync_in_zink", SettingItem.TYPE_SWITCH, getString(R.string.preference_vsync_in_zink_title), getString(R.string.preference_vsync_in_zink_description), true));
@@ -2019,6 +2036,22 @@ public class LauncherPreferenceFragment extends Fragment {
                                     String chosenVal = item.dropdownValues[which];
                                     Runnable apply = () -> {
                                         mPrefs.edit().putString(item.key, chosenVal).apply();
+                                        net.kdt.pojavlaunch.prefs.SharedSettings.mirror(
+                                                holder.itemView.getContext(), item.key, chosenVal);
+                                        if ("game_renderer".equals(item.key)) {
+                                            Context ctx = holder.itemView.getContext();
+                                            if ("vulkan_zink".equals(chosenVal)
+                                                    && !Tools.checkVulkanSupport(ctx.getPackageManager())) {
+                                                Toast.makeText(ctx,
+                                                        "This device does not report Vulkan support; Zink will fall back to Aperture.",
+                                                        Toast.LENGTH_LONG).show();
+                                            } else if ("opengles3_ltw".equals(chosenVal)
+                                                    && net.kdt.pojavlaunch.utils.JREUtils.getDetectedVersion() < 3) {
+                                                Toast.makeText(ctx,
+                                                        "LTW needs OpenGL ES 3; it will fall back to Aperture on this device.",
+                                                        Toast.LENGTH_LONG).show();
+                                            }
+                                        }
                                         tvSpinner.setText(item.dropdownEntries[which]);
                                         markDirty();
                                         if (PerformanceMode.PREF_KEY.equals(item.key)) {

@@ -56,7 +56,8 @@ public class JREUtils {
             "-XX:+ParallelRefProcEnabled", "-XX:+PerfDisableSharedMem",
             "-XX:+UseStringDeduplication", "-XX:+ExplicitGCInvokesConcurrent",
             "-XX:-ExplicitGCInvokesConcurrent", "-XX:SoftRefLRUPolicyMSPerMB",
-            "-XX:+DisableExplicitGC", "-XX:-DisableExplicitGC", "-XX:ActiveProcessorCount"
+            "-XX:+DisableExplicitGC", "-XX:-DisableExplicitGC", "-XX:ActiveProcessorCount",
+            "-Dorg.lwjgl.util.NoChecks"
     };
 
     private JREUtils() {}
@@ -120,7 +121,8 @@ public class JREUtils {
         dlopen(NATIVE_LIB_DIR + "/libopenal.so");
     }
 
-    public static void redirectAndPrintJRELog() {
+    public static void redirectAndPrintJRELog(Context context) {
+        AperturePerfExport.init(context);
 
         Log.v("jrelog","Log starts here");
         new Thread(new Runnable(){
@@ -144,6 +146,7 @@ public class JREUtils {
                     while ((len = p.getInputStream().read(buf)) != -1) {
                         String currStr = new String(buf, 0, len);
                         Logger.appendToLog(currStr);
+                        AperturePerfExport.accept(currStr);
                     }
 
                     if (p.waitFor() != 0) {
@@ -199,6 +202,13 @@ public class JREUtils {
             ldLibraryPath.append(":").append(Tools.lwjglNativesDir);
         } else {
             ldLibraryPath.append(String.format(":%s/lwjgl-3.3.3-natives/%s", Tools.DIR_DATA, archAsStringAndroid(getDeviceArchitecture())));
+        }
+        // Zink's OSMesa + Turnip natives only ship in the 3.3.3 pack. Modern
+        // versions use the 3.4.x pack, so without this directory on the loader
+        // path libOSMesa.so and libvulkan_freedreno.so could never be found.
+        String zinkNatives = Tools.getZinkNativesDir().getAbsolutePath();
+        if (Tools.lwjglNativesDir == null || !Tools.lwjglNativesDir.equals(zinkNatives)) {
+            ldLibraryPath.append(":").append(zinkNatives);
         }
         LD_LIBRARY_PATH = ldLibraryPath.toString();
     }
@@ -290,6 +300,18 @@ public class JREUtils {
             if(LOCAL_RENDERER.equals("opengles_mobileglues")){
                 envMap.put("MG_DIR_PATH", Tools.DIR_DATA + "/MobileGlues");
                 envMap.put("POJAVEXEC_EGL","libmobileglues.so");
+                // Both wrappers expose a GLES 3.3/4.x context; the generic
+                // derivation below would turn "opengles_mobileglues" into
+                // "_mobileglues" and leave the request at the default.
+                envMap.put("LIBGL_ES", "3");
+            }
+            if(LOCAL_RENDERER.equals("opengles_aperture")){
+                // Same config format and loader contract as MobileGlues, but a
+                // separate directory so the Aperture performance profile never
+                // leaks into the MobileGlues control runs.
+                envMap.put("MG_DIR_PATH", Tools.DIR_DATA + "/Aperture");
+                envMap.put("POJAVEXEC_EGL","libaperture.so");
+                envMap.put("LIBGL_ES", "3");
             }
             if(LOCAL_RENDERER.equals("opengles2") || LOCAL_RENDERER.equals("opengles3_KW")){
                 envMap.put("LIBGL_ES", "2"); // Krypton Wrapper crashes with anything other than 2
@@ -553,6 +575,13 @@ public class JREUtils {
         // We don't have jemalloc for our LWJGL so set the allocator to system to avoid error logs
         userArgs.add("-Dorg.lwjgl.system.allocator=system");
 
+        // LWJGL checks every pointer/size/capability argument before it reaches the
+        // native call. Vanilla's own rendering path passes the same well-formed
+        // buffers every frame, so those Java-side checks are pure overhead here.
+        // The native driver (and Minecraft) still validate what actually matters;
+        // a bad call now fails in native code instead of throwing a Java exception.
+        userArgs.add("-Dorg.lwjgl.util.NoChecks=true");
+
         // Some phones are not using the right number of cores, fix that. Capped at the core count the
         // device profile measured: the JVM otherwise spins GC and JIT workers for CPUs it is never
         // scheduled onto on a big.LITTLE phone.
@@ -779,6 +808,7 @@ public class JREUtils {
                 renderLibrary = "libgl4es_115.so"; break;
             case "vulkan_zink": renderLibrary = "libOSMesa.so"; break;
             case "opengles_mobileglues": renderLibrary = "libmobileglues.so"; break;
+            case "opengles_aperture": renderLibrary = "libaperture.so"; break;
             case "opengles3_desktopgl_zink":
             case "opengles3_desktopgl_zink_kopper": renderLibrary = "libglxshim.so"; break;
             case "opengles3_ltw" : renderLibrary = "libltw.so"; break;
@@ -795,7 +825,16 @@ public class JREUtils {
                 break;
         }
 
-        if (!dlopen(renderLibrary) && !dlopen(findInLdLibPath(renderLibrary))) {
+        boolean rendererLoaded = dlopen(renderLibrary) || dlopen(findInLdLibPath(renderLibrary));
+        if (!rendererLoaded && "libOSMesa.so".equals(renderLibrary)) {
+            // The loader path should already contain this directory, but some
+            // vendor linkers ignore LD_LIBRARY_PATH for absolute dlopen calls.
+            File osmesa = new File(Tools.getZinkNativesDir(), "libOSMesa.so");
+            if (osmesa.isFile()) {
+                rendererLoaded = dlopen(osmesa.getAbsolutePath());
+            }
+        }
+        if (!rendererLoaded) {
             // Never strand the user on legacy GL4ES 1.1.4 — it cannot run Sodium on
             // modern Minecraft (invisible chunks/blocks). Krypton Wrapper is the
             // maintained GL4ES successor and is bundled with the launcher.

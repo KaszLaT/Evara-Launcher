@@ -105,7 +105,8 @@ public class CsClientBuilderFragment extends Fragment {
 
         addRow("FABRIC LOADER", "Compatible stable channel", null, true, 0);
         addRow("EVARA CLIENT", version.build, null, true, 45);
-        addRow("FABRIC API", "Always included", null, true, 90);
+        boolean extraContent = CsClientSelection.modpack != null || !CsClientSelection.mods.isEmpty();
+        if (extraContent) addRow("FABRIC API", "Required by selected modules", null, true, 90);
 
         int delay = 135;
         if (CsClientSelection.modpack != null) {
@@ -126,8 +127,9 @@ public class CsClientBuilderFragment extends Fragment {
     /** Live counts so the player can see the shape of the install at a glance. */
     private void updateStats() {
         int mods = CsClientSelection.mods == null ? 0 : CsClientSelection.mods.size();
-        if (statModules != null) countTo(statModules, 3 + mods
-                + (CsClientSelection.modpack != null ? 1 : 0));
+        boolean extraContent = CsClientSelection.modpack != null || mods > 0;
+        if (statModules != null) countTo(statModules, 2 + mods
+                + (CsClientSelection.modpack != null ? 1 : 0) + (extraContent ? 1 : 0));
         if (statLoader != null) statLoader.setText("FABRIC");
         if (statPack != null) {
             statPack.setText(CsClientSelection.modpack != null

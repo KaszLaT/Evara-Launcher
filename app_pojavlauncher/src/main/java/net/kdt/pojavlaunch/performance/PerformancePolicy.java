@@ -149,9 +149,11 @@ public final class PerformancePolicy {
                 ? android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY
                 : android.os.Process.THREAD_PRIORITY_DISPLAY;
         // ADPF's Java performance-hint API is Android 12 (API 31); the NDK form arrived in 13.
+        // Both boost profiles request it: Performance asks the scheduler to hold the display
+        // target without the aggressive heap/GC choices reserved for Maximum.
         boolean adpfPossible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
-        b.adpfSession = mode == PerformanceMode.MAXIMUM && adpfPossible;
-        if (mode == PerformanceMode.MAXIMUM && !adpfPossible) {
+        b.adpfSession = mode.requestsBoost() && adpfPossible;
+        if (mode.requestsBoost() && !adpfPossible) {
             b.unavailable.add("ADPF performance hints need Android 12");
         }
 

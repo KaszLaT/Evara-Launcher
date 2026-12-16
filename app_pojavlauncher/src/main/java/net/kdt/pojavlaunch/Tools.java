@@ -42,6 +42,7 @@ import android.util.Log;
 import android.view.Display;
 import android.view.InputDevice;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -52,6 +53,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
@@ -1131,27 +1135,50 @@ public final class Tools {
     }
 
     public static void setFullscreen(Activity activity, boolean fullscreen) {
-        final View decorView = activity.getWindow().getDecorView();
-        View.OnSystemUiVisibilityChangeListener visibilityChangeListener = visibility -> {
-            boolean multiWindowMode = SDK_INT >= 24 && activity.isInMultiWindowMode();
-            // When in multi-window mode, asking for fullscreen makes no sense (cause the launcher runs in a window)
-            // So, ignore the fullscreen setting when activity is in multi window mode
-            if(fullscreen && !multiWindowMode){
-                if ((visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
-                    decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            | View.SYSTEM_UI_FLAG_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-                }
-            }else{
-                decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-            }
+        if (activity == null) return;
+        final Window window = activity.getWindow();
+        final View decorView = window.getDecorView();
 
-        };
-        decorView.setOnSystemUiVisibilityChangeListener(visibilityChangeListener);
-        visibilityChangeListener.onSystemUiVisibilityChange(decorView.getSystemUiVisibility()); //call it once since the UI state may not change after the call, so the activity wont become fullscreen
+        // Android 11+ ignores the old SYSTEM_UI_FLAG_* combination on a number of
+        // OEM builds, and Android 14/15 reset those flags after a focus change.
+        // WindowInsetsController is the supported API; the compat wrapper keeps
+        // the same behaviour on older releases.
+        WindowCompat.setDecorFitsSystemWindows(window, !fullscreen);
+
+        // Keep the legacy flags in sync as well. OxygenOS/ColorOS builds have
+        // been observed to honour the immersive flags even when the insets
+        // controller request is dropped, and clearing them when fullscreen is
+        // off is what makes the switch visibly restore the bars.
+        int legacyFlags = fullscreen
+                ? (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+                : View.SYSTEM_UI_FLAG_VISIBLE;
+        decorView.setSystemUiVisibility(legacyFlags);
+        if (fullscreen) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        }
+
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(window, decorView);
+        if (controller != null) {
+            controller.setSystemBarsBehavior(
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if (fullscreen) {
+                controller.hide(WindowInsetsCompat.Type.systemBars());
+            } else {
+                controller.show(WindowInsetsCompat.Type.systemBars());
+            }
+        }
+        // The old listener could fight the insets controller; there is exactly
+        // one owner of the system-bar state now.
+        decorView.setOnSystemUiVisibilityChangeListener(null);
+        decorView.requestApplyInsets();
     }
 
     public static DisplayMetrics currentDisplayMetrics;
@@ -2113,6 +2140,34 @@ public final class Tools {
         return weakReference.get();
     }
 
+    /**
+     * One canonical id per renderer. The old Kopper alias is folded into the
+     * OSMesa Zink route because that is the route this build's native bridge
+     * actually implements.
+     */
+    public static String normalizeRendererId(String rendererId) {
+        if (rendererId == null) return "";
+        if ("opengles3_desktopgl_zink".equals(rendererId)
+                || "opengles3_desktopgl_zink_kopper".equals(rendererId)) {
+            return "vulkan_zink";
+        }
+        return rendererId;
+    }
+
+    /** Directory holding the OSMesa/Zink natives (unpacked from the 3.3.3 assets). */
+    public static File getZinkNativesDir() {
+        return new File(Tools.DIR_DATA,
+                "lwjgl-3.3.3-natives/" + archAsStringAndroid(getDeviceArchitecture()));
+    }
+
+    private static boolean assetExists(Context context, String path) {
+        try (java.io.InputStream ignored = context.getAssets().open(path)) {
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /** Return the renderers that are compatible with this device */
     public static RenderersList getCompatibleRenderers(Context context) {
         if(sCompatibleRenderers != null) return sCompatibleRenderers;
@@ -2122,10 +2177,16 @@ public final class Tools {
         boolean deviceHasVulkan = checkVulkanSupport(context.getPackageManager());
         boolean deviceHasOpenGLES3 = JREUtils.getDetectedVersion() >= 3;
         File nativeDir = new File(Tools.NATIVE_LIB_DIR);
-        boolean appHasZink = new File(nativeDir, "libOSMesa.so").exists()
-                && new File(nativeDir, "libEGL_mesa.so").exists()
-                && new File(nativeDir, "libglxshim.so").exists();
+        // Zink runs through OSMesa here. The library is unpacked from the
+        // 3.3.3 LWJGL native set into the game data directory, not the APK
+        // native-library folder, so checking nativeDir alone hid Zink on every
+        // fresh install even when the device had Vulkan.
+        boolean appHasZink = new File(getZinkNativesDir(), "libOSMesa.so").exists()
+                || new File(nativeDir, "libOSMesa.so").exists()
+                || assetExists(context, "components/lwjgl-3.3.3-natives/"
+                        + archAsStringAndroid(getDeviceArchitecture()) + "/libOSMesa.so");
         boolean appHasMobileGlues = new File(nativeDir, "libmobileglues.so").exists();
+        boolean appHasAperture = new File(nativeDir, "libaperture.so").exists();
         boolean appHasLtw = new File(nativeDir, "libltw.so").exists();
         boolean appHasKrypton = new File(nativeDir, "libng_gl4es.so").exists();
         boolean appHasGl4es = new File(nativeDir, "libgl4es_115.so").exists();
@@ -2141,15 +2202,12 @@ public final class Tools {
         List<String> rendererIds = new ArrayList<>(defaultRenderers.length);
         List<String> rendererNames = new ArrayList<>(defaultRendererNames.length);
         for(int i = 0; i < defaultRenderers.length; i++) {
-            String rendererId = defaultRenderers[i];
-            // Migrate every historical Zink alias to the one route that sets
-            // Mesa EGL + Kopper correctly.
-            if ("vulkan_zink".equals(rendererId)
-                    || "opengles3_desktopgl_zink".equals(rendererId)) {
-                rendererId = "opengles3_desktopgl_zink_kopper";
-            }
+            String rendererId = normalizeRendererId(defaultRenderers[i]);
             if (rendererId.contains("zink") && (!deviceHasVulkan || !appHasZink)) continue;
             if (rendererId.equals("opengles_mobileglues") && !appHasMobileGlues) continue;
+            // Aperture is the arm64-only Evara fork; the native-library probe
+            // doubles as the ABI gate, same as the gallium entries.
+            if (rendererId.equals("opengles_aperture") && !appHasAperture) continue;
             if (rendererId.contains("ltw") && (!deviceHasOpenGLES3 || !appHasLtw)) continue;
             if (rendererId.equals("opengles3_KW") && !appHasKrypton) continue;
             if (rendererId.equals("opengles2") && !appHasGl4es) continue;
