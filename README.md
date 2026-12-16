@@ -165,5 +165,5 @@ affiliated with Mojang Studios, Microsoft or Craft Studio.
 
 <div align="center">
 <br>
-<sub>Made with ❤ by the Evara project and the open-source community.</sub>
+<sub>Solo development. | Evara project and the open-source community.</sub>
 </div>
