@@ -6,7 +6,7 @@ static def getDate() { return new Date().format('yyyyMMdd') }
 
 def getVersionName = {
     // Evara starts its own version line with the rebrand.
-    String semVer = "3.0.2"
+    String semVer = "3.1.0"
     
     // Try to get a git tag for the full version
     ByteArrayOutputStream TAG = new ByteArrayOutputStream()
@@ -84,7 +84,7 @@ android {
         applicationId "com.evara.launcher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 30000002
+        versionCode 30010000
         versionName getVersionName()
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
@@ -212,7 +212,7 @@ android {
     androidResources {
         // The Java 21/25 runtimes are already .tar.xz archives; recompressing
         // them makes the build slower and the APK no smaller.
-        noCompress += ['xz']
+        noCompress += ['xz', 'mp4']
     }
 
     buildFeatures {

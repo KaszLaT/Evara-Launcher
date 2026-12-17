@@ -67,6 +67,15 @@
             android:name="android.max_aspect"
             android:value="ratio_float" />
 
+        <!-- Evara startup intro: plays res/raw/evara_intro.mp4 fullscreen then
+             hands off to LauncherActivity. Home-screen app icon flow:
+             TestStorageActivity (storage + asset init) → IntroActivity → LauncherActivity. -->
+        <activity
+            android:name=".IntroActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+
         <activity
             android:name=".TestStorageActivity"
             android:exported="true"
