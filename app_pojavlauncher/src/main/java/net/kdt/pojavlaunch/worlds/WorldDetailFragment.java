@@ -34,6 +34,8 @@ import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
+import net.kdt.pojavlaunch.v3.ContinuityStore;
+import net.kdt.pojavlaunch.v3.WarpDeckStore;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
@@ -57,7 +59,7 @@ public class WorldDetailFragment extends Fragment {
     private ImageView icon;
     private EditText name;
     private TextView title, subtitle, status, identity, identityMeta;
-    private TextView version, size, seed, backups, lastPlayed, path;
+    private TextView version, size, seed, backups, lastPlayed, path, pin;
     private ProgressBar progress;
     private WorldEntry pendingExport;
 
@@ -99,6 +101,7 @@ public class WorldDetailFragment extends Fragment {
         backups = root.findViewById(R.id.world_studio_backup_count);
         lastPlayed = root.findViewById(R.id.world_studio_lastplayed);
         path = root.findViewById(R.id.world_studio_path);
+        pin = root.findViewById(R.id.world_studio_pin);
         progress = root.findViewById(R.id.world_studio_progress);
 
         root.findViewById(R.id.world_studio_back).setOnClickListener(v -> back());
@@ -114,6 +117,7 @@ public class WorldDetailFragment extends Fragment {
         root.findViewById(R.id.world_studio_compress).setOnClickListener(v -> compress());
         root.findViewById(R.id.world_studio_copy_path).setOnClickListener(v -> copyPath());
         root.findViewById(R.id.world_studio_delete).setOnClickListener(v -> delete());
+        root.findViewById(R.id.world_studio_pin).setOnClickListener(v -> togglePin());
 
         UiMotion.pressFeedback(root.findViewById(R.id.world_studio_back),
                 root.findViewById(R.id.world_studio_change_image), root.findViewById(R.id.world_studio_play),
@@ -121,7 +125,8 @@ public class WorldDetailFragment extends Fragment {
                 root.findViewById(R.id.world_studio_save_name), root.findViewById(R.id.world_studio_backup),
                 root.findViewById(R.id.world_studio_restore), root.findViewById(R.id.world_studio_export),
                 root.findViewById(R.id.world_studio_duplicate), root.findViewById(R.id.world_studio_compress),
-                root.findViewById(R.id.world_studio_copy_path), root.findViewById(R.id.world_studio_delete));
+                root.findViewById(R.id.world_studio_copy_path), root.findViewById(R.id.world_studio_delete),
+                root.findViewById(R.id.world_studio_pin));
         loadWorld();
         UiMotion.revealScreen(root);
     }
@@ -145,6 +150,7 @@ public class WorldDetailFragment extends Fragment {
                 lastPlayed.setText("Last played  " + WorldOps.formatLastPlayed(world.lastPlayedMs)
                         + "   •   Datapacks  " + Math.max(0, world.datapackCount));
                 path.setText(world.folder.getAbsolutePath());
+                refreshPinLabel();
                 loadIcon(); setBusy(false, "READY");
             });
         });
@@ -219,10 +225,42 @@ public class WorldDetailFragment extends Fragment {
             LauncherProfiles.load();
             MinecraftProfile profile = profileKey == null ? null : LauncherProfiles.mainProfileJson.profiles.get(profileKey);
             if (profile == null) { Toast.makeText(requireContext(), R.string.cs_world_play_no_profile, Toast.LENGTH_LONG).show(); return; }
+            if (profileKey != null) {
+                ContinuityStore.setPendingWorld(requireContext(), profileKey, world.displayName, world.folderName);
+            }
             String normalized = AsyncMinecraftDownloader.normalizeVersionId(profile.lastVersionId);
             JMinecraftVersionList.Version listed = AsyncMinecraftDownloader.getListedVersion(normalized);
             new MinecraftDownloader().start(act, listed, normalized, new ContextAwareDoneListener(act, normalized));
         } catch (Throwable t) { Tools.showError(requireContext(), t); }
+    }
+
+    private void refreshPinLabel() {
+        if (pin == null || profileKey == null) return;
+        boolean pinned = WarpDeckStore.isPinnedWorld(requireContext(), profileKey, world.folderName);
+        pin.setText(pinned ? "PINNED TO WARP DECK" : "PIN TO WARP DECK");
+    }
+
+    private void togglePin() {
+        if (profileKey == null) {
+            Toast.makeText(requireContext(), "Pick an instance for this world first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (WarpDeckStore.isPinnedWorld(requireContext(), profileKey, world.folderName)) {
+            boolean removed = false;
+            for (org.json.JSONObject p : WarpDeckStore.list(requireContext())) {
+                if (!"world".equals(p.optString("type", ""))) continue;
+                if (!profileKey.equals(p.optString("profileKey", ""))) continue;
+                if (!world.folderName.equalsIgnoreCase(p.optString("worldFolder", ""))) continue;
+                if (WarpDeckStore.remove(requireContext(), p.optString("id", ""))) removed = true;
+            }
+            Toast.makeText(requireContext(), removed ? "Removed from Warp Deck" : "Could not remove pin", Toast.LENGTH_SHORT).show();
+        } else {
+            boolean ok = WarpDeckStore.pinWorld(requireContext(), profileKey,
+                    profileName == null ? profileKey : profileName, world.displayName, world.folderName);
+            Toast.makeText(requireContext(), ok ? "Pinned to Warp Deck" : "Warp Deck is full (24 pins max)",
+                    Toast.LENGTH_SHORT).show();
+        }
+        refreshPinLabel();
     }
 
     private void changeWorldIcon(Uri uri) {

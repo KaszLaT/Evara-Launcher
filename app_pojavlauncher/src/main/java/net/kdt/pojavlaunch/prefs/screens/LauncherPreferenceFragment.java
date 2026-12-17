@@ -690,6 +690,12 @@ public class LauncherPreferenceFragment extends Fragment {
                 items.add(new SettingItem("check_for_update_btn", SettingItem.TYPE_ACTION,
                         "Check for updates", "See if a newer Evara is available", null)
                         .setAction(() -> net.kdt.pojavlaunch.remote.EvaraUpdates.checkForUpdateManual(requireActivity())));
+                items.add(new SettingItem("evara_hub_action", SettingItem.TYPE_ACTION,
+                        "Evara Hub", "Continuity, Flight Log, Warp Deck, Save Points, Integrity Radar, Drift and Black Box", null)
+                        .setAction(() -> startActivity(new android.content.Intent(requireActivity(),
+                                net.kdt.pojavlaunch.v3.V3HubActivity.class))));
+                items.add(new SettingItem(net.kdt.pojavlaunch.v3.DriftController.PREF_KEY, SettingItem.TYPE_SWITCH,
+                        "Evara Drift", "Subtle gyroscope parallax on the launcher backdrop", true));
                 items.add(new SettingItem("launcher_animations", SettingItem.TYPE_DROPDOWN,
                         "Animations", "Turn launcher animations on or off", "full")
                         .setDropdownOptions(new String[]{"On", "Off"}, new String[]{"full", "off"}));

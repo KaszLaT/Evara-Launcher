@@ -654,12 +654,21 @@ public class JREUtils {
             final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
             Logger.appendToLog("Java Exit code: " + exitCode);
             if (exitCode != 0) {
+                // Evara V3: close the Flight Log / Black Box session before leaving the process.
+                try {
+                    net.kdt.pojavlaunch.v3.V3Session.finalizeSession(activity, false, exitCode,
+                            net.kdt.pojavlaunch.profiles.ProfileLogStore.forCurrentProfile(activity));
+                } catch (Throwable ignored) {}
                 net.kdt.pojavlaunch.Tools.captureCrashLog();
                 net.kdt.pojavlaunch.Tools.routeToCrashScreen(activity, exitCode);
                 // Do not fall through to fullyExit(): the launcher process needs
                 // enough time to display the dedicated crash-analysis activity.
                 return;
             }
+            // Evara V3: finalize a clean session and expose the recap card on Home.
+            try {
+                net.kdt.pojavlaunch.v3.V3Session.finalizeSession(activity, true, 0, null);
+            } catch (Throwable ignored) {}
         } finally {
             if (shouldStopLocalSkinServerAfterLaunch && net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.getPort() > 0) {
                 net.kdt.pojavlaunch.yggdrasil.LocalYggdrasilServer.stop();

@@ -72,6 +72,15 @@
                     <ImageButton android:id="@+id/btn_copy_url" android:layout_width="30dp" android:layout_height="30dp" android:background="?attr/selectableItemBackgroundBorderless" android:padding="6dp" android:src="@drawable/ic_copy" app:tint="@color/evara_success" android:contentDescription="Copy link" />
                     <ImageButton android:id="@+id/btn_share_url" android:layout_width="30dp" android:layout_height="30dp" android:background="?attr/selectableItemBackgroundBorderless" android:padding="6dp" android:src="@drawable/ic_menu_share" app:tint="@color/evara_success" android:contentDescription="Share link" />
                 </LinearLayout>
+
+                <LinearLayout android:id="@+id/crash_blackbox_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_crash_culprit" android:orientation="vertical" android:padding="11dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BLACK BOX REPORT" android:textColor="@color/evara_gold" android:textSize="8sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/crash_blackbox_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:lineSpacingExtra="2dp" android:text="Capturing report…" android:textColor="@color/evara_ivory_dim" android:textSize="9sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:layout_marginTop="9dp" android:orientation="horizontal">
+                        <TextView android:id="@+id/btn_copy_report" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/bg_settings_deck_control" android:clickable="true" android:focusable="true" android:gravity="center" android:text="COPY REPORT" android:textColor="@color/evara_ivory_dim" android:textSize="8.5sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/btn_share_report" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:layout_weight="1" android:background="@drawable/bg_settings_deck_control" android:clickable="true" android:focusable="true" android:gravity="center" android:text="SHARE REPORT" android:textColor="@color/evara_ivory_dim" android:textSize="8.5sp" android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 
@@ -89,7 +98,7 @@
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="FULL TECHNICAL LOG" android:textColor="@color/evara_ivory_dim" android:textSize="8.5sp" android:textStyle="bold" />
                 <ProgressBar android:id="@+id/crash_loading" style="?android:attr/progressBarStyleSmall" android:layout_width="18dp" android:layout_height="18dp" android:indeterminateTint="@color/evara_ivory_dim" android:visibility="gone" />
             </LinearLayout>
-            <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:background="#A608090C" android:overScrollMode="ifContentScrolls" android:padding="10dp">
+            <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:background="@color/evara_surface_high" android:overScrollMode="ifContentScrolls" android:padding="10dp">
                 <TextView android:id="@+id/crash_log_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:lineSpacingExtra="2dp" android:textColor="@color/evara_ivory_dim" android:textIsSelectable="true" android:textSize="9sp" />
             </ScrollView>
         </LinearLayout>

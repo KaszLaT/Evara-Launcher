@@ -389,6 +389,14 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
                 String fileName = Tools.getFileName(requireContext(), uri);
                 if (fileName == null) fileName = "imported_" + System.currentTimeMillis() + ".zip";
 
+                if ("mods".equals(subDir) && mProfileKey != null && !mProfileKey.isEmpty()) {
+                    try {
+                        net.kdt.pojavlaunch.v3.SavePointStore.autoSnapshot(
+                                requireContext().getApplicationContext(), mProfileKey,
+                                "Before mod import: " + fileName);
+                    } catch (Throwable ignored) {}
+                }
+
                 File destFile = new File(destDir, fileName);
                 try (FileOutputStream os = new FileOutputStream(destFile)) {
                     IOUtils.copy(is, os);

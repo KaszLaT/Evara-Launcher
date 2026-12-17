@@ -673,6 +673,7 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    private net.kdt.pojavlaunch.v3.DriftController mDrift;
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
     private ActivityResultLauncher<String> mRequestMicrophonePermissionLauncher;
     private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
@@ -714,6 +715,7 @@ public class LauncherActivity extends BaseActivity {
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
 
         setContentView(R.layout.activity_pojav_launcher);
+        mDrift = net.kdt.pojavlaunch.v3.DriftController.attach(this, findViewById(R.id.v3_window_bg));
         // Cold-start title card. Warm resumes and shortcut launches go
         // straight to their destination; the splash suppresses the little
         // "welcome back" chip when it has already greeted the player.
@@ -1001,6 +1003,7 @@ public class LauncherActivity extends BaseActivity {
         try {
             net.kdt.pojavlaunch.prefs.SharedSettings.syncIntoPreferences(this);
         } catch (Throwable ignored) {}
+        if (mDrift != null) mDrift.resume();
         // The game process owns the session marker. Re-read it off the main thread on every return,
         // so the launcher's "quiet while you play" state and the sync gate below are accurate.
         try {
@@ -1038,6 +1041,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (mDrift != null) mDrift.pause();
         ContextExecutor.clearActivity();
         mInstallTracker.detach();
     }
@@ -1052,6 +1056,10 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (mDrift != null) {
+            mDrift.destroy();
+            mDrift = null;
+        }
         LauncherMusic.get(this).onActivityDestroyed(this);
         if (mBootOverlay != null) {
             mBootOverlay.removeCallbacks(mBootFailsafe);

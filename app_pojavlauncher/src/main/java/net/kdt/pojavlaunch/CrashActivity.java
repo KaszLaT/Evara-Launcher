@@ -35,16 +35,19 @@ import java.nio.charset.StandardCharsets;
 public class CrashActivity extends AppCompatActivity {
     public static final String EXTRA_LOG_PATH = "crash_log_path";
     public static final String EXTRA_EXIT_CODE = "crash_exit_code";
+    public static final String EXTRA_REPORT_ID = "crash_blackbox_report_id";
     private static final String MCLOGS_ENDPOINT = "https://api.mclo.gs/1/log";
 
     private TextView mCategory, mTitle, mSummary, mConfidence, mCulprit, mSolutions;
-    private TextView mLogView, mResultUrl;
+    private TextView mLogView, mResultUrl, mBlackBoxSummary;
     private ProgressBar mLoading;
     private View mCulpritCard, mUploadResultCard;
     private Button mUploadBtn;
     private String mFullLog = "";
     private int mExitCode = -1;
     private CrashAnalyzer.Result mAnalysis;
+    private String mReportId;
+    private JSONObject mBlackBox;
 
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,6 +64,8 @@ public class CrashActivity extends AppCompatActivity {
         mCulpritCard = findViewById(R.id.crash_culprit_card);
         mUploadResultCard = findViewById(R.id.upload_result_card);
         mUploadBtn = findViewById(R.id.btn_upload_log);
+        mBlackBoxSummary = findViewById(R.id.crash_blackbox_summary);
+        mReportId = getIntent().getStringExtra(EXTRA_REPORT_ID);
         mExitCode = getIntent().getIntExtra(EXTRA_EXIT_CODE, -1);
 
         loadLog(getIntent().getStringExtra(EXTRA_LOG_PATH));
@@ -68,6 +73,10 @@ public class CrashActivity extends AppCompatActivity {
         findViewById(R.id.btn_home).setOnClickListener(v -> goHome());
         mUploadBtn.setOnClickListener(v -> analyseUploadAndShare());
         findViewById(R.id.btn_copy_log).setOnClickListener(v -> copyLog());
+        View copyReport = findViewById(R.id.btn_copy_report);
+        if (copyReport != null) copyReport.setOnClickListener(v -> copyBlackBox());
+        View shareReport = findViewById(R.id.btn_share_report);
+        if (shareReport != null) shareReport.setOnClickListener(v -> shareBlackBox());
         findViewById(R.id.btn_copy_url).setOnClickListener(v ->
                 copyText(mResultUrl.getText().toString(), "Link copied"));
         findViewById(R.id.btn_share_url).setOnClickListener(v -> shareCrashLink());
@@ -107,7 +116,50 @@ public class CrashActivity extends AppCompatActivity {
             mLogView.setText("No crash log was found.");
         }
         mAnalysis = CrashAnalyzer.analyse(mFullLog, mExitCode);
+        loadBlackBox(logPath);
         renderAnalysis();
+    }
+
+    private void loadBlackBox(@Nullable String logPath) {
+        try {
+            if (mReportId != null && !mReportId.isEmpty()) {
+                mBlackBox = net.kdt.pojavlaunch.v3.BlackBoxStore.get(this, mReportId);
+            }
+            if (mBlackBox == null) {
+                // Fallback when a crash came from an older path or the report file was cleared.
+                mBlackBox = net.kdt.pojavlaunch.v3.BlackBoxStore.captureFromText(
+                        this, null, mExitCode, mFullLog, logPath == null ? "" : logPath);
+                if (mBlackBox != null) mReportId = mBlackBox.optString("id", "");
+            }
+        } catch (Throwable ignored) {
+            mBlackBox = null;
+        }
+        if (mBlackBoxSummary == null) return;
+        if (mBlackBox == null) {
+            mBlackBoxSummary.setText("Black Box report could not be saved on this device.");
+            return;
+        }
+        String summary = net.kdt.pojavlaunch.v3.BlackBoxStore.summarise(mBlackBox);
+        String id = mBlackBox.optString("id", mReportId == null ? "" : mReportId);
+        if (!id.isEmpty()) summary = summary + "\nReport ID: " + id;
+        mBlackBoxSummary.setText(summary);
+    }
+
+    private void copyBlackBox() {
+        if (mBlackBox == null) {
+            Toast.makeText(this, "No Black Box report available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        copyText(net.kdt.pojavlaunch.v3.BlackBoxStore.buildFullReport(this, mBlackBox),
+                "Black Box report copied");
+    }
+
+    private void shareBlackBox() {
+        if (mBlackBox == null) {
+            Toast.makeText(this, "No Black Box report available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        shareText(net.kdt.pojavlaunch.v3.BlackBoxStore.shareText(mBlackBox), "Share Black Box report");
     }
 
     private void renderAnalysis() {

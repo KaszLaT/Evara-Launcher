@@ -444,21 +444,34 @@ public final class Tools {
         // Pre-process specific files
         disableSplash(gamedir);
         String[] launchArgs = getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir);
-        // ── Plus V1.0 Server Hub: 1-click auto-join injection ──
-        // Two things happen here, and both used to be missing:
-        //  1. servers.dat is re-synced right before the game starts, so hub servers really do
-        //     appear in the in-game Multiplayer list (the game dir may not have existed when
-        //     the server was added).
-        //  2. the join flag is chosen per game version. --server/--port were REMOVED in 23w14a
-        //     (1.20); modern versions only understand --quickPlayMultiplayer <host:port>.
-        //     Sending the old flags to 1.20+ is silently ignored, which is exactly why
-        //     auto-join "did nothing" on modern versions.
+        // ── Evara V3 Continuity + Plus V1.0 Server Hub: 1-click quick join ──
+        // Pending targets come from the V3 hub/Home world/server actions; the legacy ServerStore
+        // pending is still honored for any older call path. Modern versions use Quick Play flags.
+        String curProfile = LauncherPreferences.DEFAULT_PREF.getString(
+                LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
+        net.kdt.pojavlaunch.v3.ContinuityStore.Target v3Pending =
+                net.kdt.pojavlaunch.v3.ContinuityStore.consumePending(activity);
+        if (v3Pending != null && v3Pending.profileKey != null && !v3Pending.profileKey.isEmpty()
+                && curProfile != null && !curProfile.isEmpty()
+                && !v3Pending.profileKey.equals(curProfile)) {
+            v3Pending = null;
+        }
+        net.kdt.pojavlaunch.v3.ContinuityStore.Target v3SessionTarget = v3Pending;
         try {
-            String curProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
             ServerListSync.syncToGameDir(activity, curProfile, gamedir);
-            String pending = ServerStore.getPending(activity, curProfile);
-            if (pending != null && !pending.isEmpty()) {
-                ServerEntry se = new ServerEntry(pending);
+            String serverAddress = null;
+            if (v3Pending != null && v3Pending.isServer()) {
+                serverAddress = v3Pending.serverAddress;
+                ServerStore.clearAllPending(activity);
+            } else {
+                String pending = ServerStore.getPending(activity, curProfile);
+                if (pending != null && !pending.isEmpty()) {
+                    serverAddress = pending;
+                    ServerStore.clearAllPending(activity);
+                }
+            }
+            if (serverAddress != null && !serverAddress.isEmpty()) {
+                ServerEntry se = new ServerEntry(serverAddress);
                 String host = se.getHost().replace("[", "").replace("]", "");
                 int port = se.getPort();
                 List<String> tmp = new ArrayList<>(Arrays.asList(launchArgs));
@@ -481,7 +494,33 @@ public final class Tools {
                 // One-shot: the next manual PLAY must not silently drag the player back in.
                 ServerStore.clearAllPending(activity);
             }
+            if (v3Pending != null && v3Pending.isWorld()) {
+                File worldDir = new File(new File(gamedir, "saves"), v3Pending.worldFolder);
+                if (worldDir.isDirectory() && supportsQuickPlay(versionInfo)) {
+                    List<String> tmp = new ArrayList<>(Arrays.asList(launchArgs));
+                    if (!tmp.contains("--quickPlaySingleplayer")) {
+                        tmp.add("--quickPlaySingleplayer");
+                        tmp.add(v3Pending.worldFolder);
+                    }
+                    launchArgs = tmp.toArray(new String[0]);
+                    Log.i("EvaraV3", "Quick play world: --quickPlaySingleplayer " + v3Pending.worldFolder);
+                } else {
+                    // Legacy versions have no Quick Play flag; open the normal menu instead of
+                    // pretending the world was joined.
+                    Log.w("EvaraV3", "World quick play unavailable for " + v3Pending.worldFolder
+                            + " (exists=" + worldDir.isDirectory()
+                            + ", quickPlay=" + supportsQuickPlay(versionInfo) + ")");
+                    if (v3SessionTarget == v3Pending) v3SessionTarget = null;
+                }
+            }
         } catch (Exception e) { Log.w("ServerHub", "auto-join injection failed", e); }
+        if (v3SessionTarget == null) {
+            try {
+                net.kdt.pojavlaunch.v3.ContinuityStore.Target last =
+                        net.kdt.pojavlaunch.v3.ContinuityStore.getLast(activity, curProfile);
+                if (last != null) v3SessionTarget = last;
+            } catch (Throwable ignored) {}
+        }
 
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
@@ -565,9 +604,37 @@ public final class Tools {
         String args = LauncherPreferences.PREF_CUSTOM_JAVA_ARGS;
         if(Tools.isValidString(minecraftProfile.javaArgs)) args = minecraftProfile.javaArgs;
         FFmpegPlugin.discover(activity);
+        // Evara V3: seed the session before the JVM starts so Flight Log, Continuity and
+        // Black Box can finalize it even when Android kills this process right after the game.
+        try {
+            org.json.JSONObject v3Seed = new org.json.JSONObject();
+            v3Seed.put("profileKey", curProfile == null ? "default" : curProfile);
+            v3Seed.put("profileName", minecraftProfile.name == null ? "" : minecraftProfile.name);
+            v3Seed.put("versionId", versionId == null ? "" : versionId);
+            v3Seed.put("renderer", Tools.LOCAL_RENDERER == null ? "" : Tools.LOCAL_RENDERER);
+            v3Seed.put("javaVersion", runtime.javaVersion);
+            v3Seed.put("ramMb", LauncherPreferences.PREF_RAM_ALLOCATION);
+            v3Seed.put("modCount", sLaunchSnapshot != null ? sLaunchSnapshot.modFileNames.size() : 0);
+            v3Seed.put("startedAt", System.currentTimeMillis());
+            if (v3SessionTarget != null) {
+                if (v3SessionTarget.isWorld()) {
+                    v3Seed.put("worldName", v3SessionTarget.name == null ? "" : v3SessionTarget.name);
+                    v3Seed.put("worldFolder", v3SessionTarget.worldFolder == null ? "" : v3SessionTarget.worldFolder);
+                } else if (v3SessionTarget.isServer()) {
+                    v3Seed.put("serverName", v3SessionTarget.name == null ? "" : v3SessionTarget.name);
+                    v3Seed.put("serverAddress", v3SessionTarget.serverAddress == null ? "" : v3SessionTarget.serverAddress);
+                }
+            }
+            net.kdt.pojavlaunch.v3.V3Session.startSession(activity, v3Seed);
+        } catch (Throwable ignored) {}
         try {
             JREUtils.launchJavaVM(activity, runtime, gamedir, javaArgList, args, minecraftAccount);
         } finally {
+            // If launchJavaVM threw before its own clean/crash finalize, close the session here.
+            try {
+                net.kdt.pojavlaunch.v3.V3Session.finalizeSession(activity, false, -1,
+                        net.kdt.pojavlaunch.profiles.ProfileLogStore.forCurrentProfile(activity));
+            } catch (Throwable ignored) {}
             stopControllableMitigation();
             sLaunchSnapshot = null;
         }
@@ -2012,6 +2079,12 @@ public final class Tools {
             Intent crashIntent = new Intent(activity, CrashActivity.class);
             crashIntent.putExtra(CrashActivity.EXTRA_LOG_PATH, logPath);
             crashIntent.putExtra(CrashActivity.EXTRA_EXIT_CODE, exitCode);
+            try {
+                String reportId = net.kdt.pojavlaunch.v3.V3Session.getLastCrashReportId(activity);
+                if (reportId != null && !reportId.isEmpty()) {
+                    crashIntent.putExtra(CrashActivity.EXTRA_REPORT_ID, reportId);
+                }
+            } catch (Throwable ignored) {}
             crashIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                     | Intent.FLAG_ACTIVITY_CLEAR_TOP
                     | Intent.FLAG_ACTIVITY_SINGLE_TOP);

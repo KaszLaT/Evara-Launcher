@@ -42,6 +42,8 @@ import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
+import net.kdt.pojavlaunch.v3.ContinuityStore;
+import net.kdt.pojavlaunch.v3.WarpDeckStore;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
@@ -474,6 +476,12 @@ public class WorldManagerFragment extends Fragment implements WorldListAdapter.L
             icon.setColorFilter(0xFF726E66);
         }
 
+        final TextView pinRow = content.findViewById(R.id.wdd_pin);
+        if (pinRow != null) {
+            boolean pinned = mProfileKey != null && WarpDeckStore.isPinnedWorld(requireContext(), mProfileKey, w.folderName);
+            pinRow.setText(pinned ? "Unpin from Warp Deck" : "Pin to Warp Deck");
+        }
+
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setView(content)
                 .create();
@@ -510,10 +518,11 @@ public class WorldManagerFragment extends Fragment implements WorldListAdapter.L
             else if (id == R.id.wdd_compress) { dialog.dismiss(); showCompressDialog(w); }
             else if (id == R.id.wdd_open_folder) { showFolderDialog(w); }
             else if (id == R.id.wdd_delete) { dialog.dismiss(); showDeleteDialog(w); }
+            else if (id == R.id.wdd_pin) { toggleWorldPin(w, pinRow); }
         };
         int[] ids = {R.id.wdd_change_image, R.id.wdd_play, R.id.wdd_datapacks_browse, R.id.wdd_rename,
                 R.id.wdd_duplicate, R.id.wdd_backup, R.id.wdd_restore, R.id.wdd_export,
-                R.id.wdd_compress, R.id.wdd_open_folder, R.id.wdd_delete};
+                R.id.wdd_compress, R.id.wdd_open_folder, R.id.wdd_delete, R.id.wdd_pin};
         for (int id : ids) {
             View row = content.findViewById(id);
             if (row != null) {
@@ -689,6 +698,9 @@ public class WorldManagerFragment extends Fragment implements WorldListAdapter.L
                 Toast.makeText(getContext(), R.string.cs_world_play_no_profile, Toast.LENGTH_LONG).show();
                 return;
             }
+            if (mProfileKey != null && !mProfileKey.isEmpty()) {
+                ContinuityStore.setPendingWorld(act, mProfileKey, w.displayName, w.folderName);
+            }
             String normalized = AsyncMinecraftDownloader.normalizeVersionId(prof.lastVersionId);
             JMinecraftVersionList.Version mcVersion = AsyncMinecraftDownloader.getListedVersion(normalized);
             Toast.makeText(getContext(),
@@ -698,6 +710,32 @@ public class WorldManagerFragment extends Fragment implements WorldListAdapter.L
                     new ContextAwareDoneListener(act, normalized));
         } catch (Throwable t) {
             Tools.showError(getContext(), t);
+        }
+    }
+
+    private void toggleWorldPin(@NonNull WorldEntry w, @Nullable TextView pinRow) {
+        if (mProfileKey == null || mProfileKey.isEmpty()) {
+            Toast.makeText(getContext(), "Pick an instance for this world first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (WarpDeckStore.isPinnedWorld(requireContext(), mProfileKey, w.folderName)) {
+            boolean removed = false;
+            for (org.json.JSONObject p : WarpDeckStore.list(requireContext())) {
+                if (!"world".equals(p.optString("type", ""))) continue;
+                if (!mProfileKey.equals(p.optString("profileKey", ""))) continue;
+                if (!w.folderName.equalsIgnoreCase(p.optString("worldFolder", ""))) continue;
+                if (WarpDeckStore.remove(requireContext(), p.optString("id", ""))) removed = true;
+            }
+            Toast.makeText(getContext(), removed ? "Removed from Warp Deck" : "Could not remove pin", Toast.LENGTH_SHORT).show();
+        } else {
+            boolean ok = WarpDeckStore.pinWorld(requireContext(), mProfileKey,
+                    mProfileName == null ? mProfileKey : mProfileName, w.displayName, w.folderName);
+            Toast.makeText(getContext(), ok ? "Pinned to Warp Deck" : "Warp Deck is full (24 pins max)",
+                    Toast.LENGTH_SHORT).show();
+        }
+        if (pinRow != null) {
+            pinRow.setText(WarpDeckStore.isPinnedWorld(requireContext(), mProfileKey, w.folderName)
+                    ? "Unpin from Warp Deck" : "Pin to Warp Deck");
         }
     }
 

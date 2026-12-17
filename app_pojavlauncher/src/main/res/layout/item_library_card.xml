@@ -73,7 +73,7 @@
             android:textSize="7.5sp" />
     </LinearLayout>
 
-    <!-- Unused compact action slots kept so legacy demo bindings never crash -->
+        <!-- Unused compact action slots kept so legacy demo bindings never crash -->
     <View
         android:id="@+id/lib_card_play"
         android:layout_width="0dp"
@@ -83,5 +83,16 @@
         android:id="@+id/lib_card_more"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <!-- Integrity Radar badge (warning / high risk only; hidden when clean). -->
+    <View
+        android:id="@+id/lib_risk_badge"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_v3_risk_dot_warn"
         android:visibility="gone" />
 </FrameLayout>

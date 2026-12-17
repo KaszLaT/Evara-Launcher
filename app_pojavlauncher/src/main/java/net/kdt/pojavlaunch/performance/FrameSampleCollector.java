@@ -119,6 +119,37 @@ public final class FrameSampleCollector {
         }
     }
 
+    /** Reduced live statistics for the Flight Log / recap hand-off. */
+    public static final class LiveStats {
+        public final int averageFps;
+        public final int worstFps;
+        public final int medianFps;
+        public final int samples;
+        LiveStats(int averageFps, int worstFps, int medianFps, int samples) {
+            this.averageFps = averageFps;
+            this.worstFps = worstFps;
+            this.medianFps = medianFps;
+            this.samples = samples;
+        }
+    }
+
+    /** Average, worst and median FPS over the samples collected so far, or null. */
+    public static LiveStats liveStats() {
+        Session s = sSession;
+        if (s == null) return null;
+        synchronized (s.samples) {
+            if (s.samples.isEmpty()) return null;
+            List<Integer> copy = new ArrayList<>(s.samples);
+            long sum = 0;
+            int worst = Integer.MAX_VALUE;
+            for (int v : copy) { sum += v; if (v < worst) worst = v; }
+            int avg = (int) Math.round(sum / (double) copy.size());
+            Collections.sort(copy);
+            int median = copy.get(copy.size() / 2);
+            return new LiveStats(avg, worst, median, copy.size());
+        }
+    }
+
     private static final Runnable tick = new Runnable() {
         @Override public void run() {
             sample();

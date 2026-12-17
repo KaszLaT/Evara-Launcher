@@ -51,6 +51,14 @@ import net.kdt.pojavlaunch.ui.SkinGLRenderer;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
+import net.kdt.pojavlaunch.v3.ContinuityStore;
+import net.kdt.pojavlaunch.v3.FlightLogStore;
+import net.kdt.pojavlaunch.v3.IntegrityScanner;
+import net.kdt.pojavlaunch.v3.V3HubActivity;
+import net.kdt.pojavlaunch.v3.V3Session;
+import net.kdt.pojavlaunch.v3.WarpDeckStore;
+
+import org.json.JSONObject;
 
 import java.io.File;
 import java.time.Instant;
@@ -144,6 +152,15 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private View mDlIconWrap;
     private TextView mDlTitle, mDlPercent, mDlDetail;
     private ProgressBar mDlBar;
+
+    // ── Evara v3 Home surfaces (all hidden until real state exists) ──
+    private View mContinuePill;
+    private TextView mContinueLabel, mContinueName;
+    private View mRecapCard, mRecapDot, mRecapClose;
+    private TextView mRecapTitle, mRecapSub;
+    private View mWarpStrip;
+    private LinearLayout mWarpChips;
+    @Nullable private ContinuityStore.Target mContinueTarget;
     private boolean mDlListening = false;
     private android.animation.ValueAnimator mDlIconPulse;
     private android.animation.ValueAnimator mDlShimmer;
@@ -182,6 +199,16 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mAccountStatusDot = view.findViewById(R.id.lh_account_status_dot);
         mEmptyHint = view.findViewById(R.id.lh_empty);
         mLibrary = view.findViewById(R.id.lh_library);
+        mContinuePill = view.findViewById(R.id.lh_continue_pill);
+        mContinueLabel = view.findViewById(R.id.lh_continue_label);
+        mContinueName = view.findViewById(R.id.lh_continue_name);
+        mRecapCard = view.findViewById(R.id.lh_recap_card);
+        mRecapDot = view.findViewById(R.id.lh_recap_dot);
+        mRecapTitle = view.findViewById(R.id.lh_recap_title);
+        mRecapSub = view.findViewById(R.id.lh_recap_sub);
+        mRecapClose = view.findViewById(R.id.lh_recap_close);
+        mWarpStrip = view.findViewById(R.id.lh_warp_strip);
+        mWarpChips = view.findViewById(R.id.lh_warp_chips);
 
         mDlPill = view.findViewById(R.id.lh_dl_pill);
         mDlIconWrap = view.findViewById(R.id.lh_dl_icon_wrap);
@@ -228,6 +255,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
 
         setupV3Dashboard(view);
+        setupV3HomeSurfaces();
 
         // One pass of elastic press feedback for everything on the stage.
         UiMotion.attachTouchFeedback(view.findViewById(R.id.lh_content));
@@ -396,17 +424,294 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             });
         }
 
-        // ── Extras header chevron → Settings › Display ──
+        // ── Evara Hub (all v3 tools) ──
         View extrasHeader = view.findViewById(R.id.lh_extras_header);
         if (extrasHeader != null) {
             UiMotion.pressFeedback(extrasHeader);
             extrasHeader.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                openSettingsCategory("Display");
+                openV3Hub(null);
             });
         }
 
         refreshV3PanelState();
+    }
+
+    // ═════════════════ Evara v3 Home surfaces ═════════════════
+
+    private void setupV3HomeSurfaces() {
+        if (mContinuePill != null) {
+            UiMotion.pressFeedback(mContinuePill);
+            mContinuePill.setOnClickListener(v -> {
+                if (mPrimaryKey == null || mContinueTarget == null) return;
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                mLaunchButton.beginLaunch();
+                playLaunchAnimationThenLaunch(mPrimaryKey, mContinueTarget);
+            });
+            mContinuePill.setOnLongClickListener(v -> {
+                if (mPrimaryKey == null) return false;
+                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                mLaunchButton.beginLaunch();
+                playLaunchAnimationThenLaunch(mPrimaryKey);
+                return true;
+            });
+        }
+        if (mRecapCard != null) {
+            UiMotion.pressFeedback(mRecapCard);
+            mRecapCard.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                openV3Hub(V3HubActivity.TAB_FLIGHT);
+            });
+        }
+        if (mRecapClose != null) {
+            mRecapClose.setOnClickListener(v -> {
+                Context ctx = getContext();
+                if (ctx == null) return;
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                FlightLogStore.dismissRecap(ctx);
+                hideRecapCard(true);
+            });
+        }
+    }
+
+    private void refreshV3HomeSurfaces() {
+        if (!isAdded() || getView() == null) return;
+        bindContinuityPill();
+        refreshRecapCard();
+        refreshWarpStrip();
+    }
+
+    private void bindContinuityPill() {
+        if (mContinuePill == null || !isAdded()) return;
+        Context ctx = getContext();
+        if (ctx == null || mPrimaryKey == null || mProfiles.isEmpty()
+                || mKeys.isEmpty() || !mPrimaryKey.equals(mKeys.get(0))) {
+            mContinueTarget = null;
+            mContinuePill.setVisibility(View.GONE);
+            return;
+        }
+        ContinuityStore.Target last = null;
+        try {
+            last = ContinuityStore.getLast(ctx, mPrimaryKey);
+        } catch (Throwable ignored) {}
+        MinecraftProfile primary = mProfiles.get(0);
+        if (last == null || !ContinuityStore.isAvailable(primary, last)) {
+            mContinueTarget = null;
+            mContinuePill.setVisibility(View.GONE);
+            return;
+        }
+        mContinueTarget = last;
+        if (mContinueLabel != null) {
+            mContinueLabel.setText(last.isWorld() ? "CONTINUE  ·  WORLD" : "CONTINUE  ·  SERVER");
+        }
+        if (mContinueName != null) mContinueName.setText(last.label());
+        mContinuePill.setContentDescription("Continue in " + last.label());
+        if (mContinuePill.getVisibility() != View.VISIBLE) {
+            mContinuePill.setVisibility(View.VISIBLE);
+            if (net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
+                float d = getResources().getDisplayMetrics().density;
+                mContinuePill.setAlpha(0f);
+                mContinuePill.setTranslationX(8f * d);
+                mContinuePill.animate().alpha(1f).translationX(0f)
+                        .setDuration(240)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                        .start();
+            }
+        }
+    }
+
+    private void refreshRecapCard() {
+        if (mRecapCard == null || !isAdded()) return;
+        Context ctx = getContext();
+        if (ctx == null) {
+            hideRecapCard(false);
+            return;
+        }
+        JSONObject rec = null;
+        try {
+            rec = FlightLogStore.getUnseenRecap(ctx);
+        } catch (Throwable ignored) {}
+        if (rec == null) {
+            if (mRecapCard.getVisibility() == View.VISIBLE) hideRecapCard(true);
+            return;
+        }
+        boolean crashed = rec.optBoolean("crashed", false) || !rec.optBoolean("clean", true);
+        String target = FlightLogStore.targetLabel(rec);
+        String title = (crashed ? "Crash  ·  " : "Flight recap  ·  ") + target;
+        String sub = FlightLogStore.formatDuration(rec.optLong("durationMs", 0L))
+                + "  ·  " + V3Session.describeFps(rec) + "  ·  Tap to review";
+        if (mRecapTitle != null) {
+            mRecapTitle.setText(title);
+            mRecapTitle.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    ctx, crashed ? R.color.evara_danger : R.color.evara_ivory));
+        }
+        if (mRecapSub != null) mRecapSub.setText(sub);
+        if (mRecapDot != null) {
+            int dotColor = androidx.core.content.ContextCompat.getColor(
+                    ctx, crashed ? R.color.evara_danger : R.color.evara_success);
+            mRecapDot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(dotColor));
+        }
+        mRecapCard.setContentDescription(title + ". " + sub);
+        if (mRecapCard.getVisibility() != View.VISIBLE) {
+            mRecapCard.setVisibility(View.VISIBLE);
+            if (net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
+                float d = getResources().getDisplayMetrics().density;
+                mRecapCard.setAlpha(0f);
+                mRecapCard.setTranslationY(-6f * d);
+                mRecapCard.animate().alpha(1f).translationY(0f)
+                        .setDuration(260)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                        .start();
+            }
+        }
+    }
+
+    private void hideRecapCard(boolean animate) {
+        if (mRecapCard == null) return;
+        mRecapCard.animate().cancel();
+        if (!animate || mRecapCard.getVisibility() != View.VISIBLE
+                || !net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
+            mRecapCard.setVisibility(View.GONE);
+            mRecapCard.setAlpha(1f);
+            mRecapCard.setTranslationY(0f);
+            return;
+        }
+        float d = getResources().getDisplayMetrics().density;
+        mRecapCard.animate().alpha(0f).translationY(-6f * d).setDuration(150)
+                .withEndAction(() -> {
+                    if (mRecapCard == null) return;
+                    mRecapCard.setVisibility(View.GONE);
+                    mRecapCard.setAlpha(1f);
+                    mRecapCard.setTranslationY(0f);
+                }).start();
+    }
+
+    private void refreshWarpStrip() {
+        if (mWarpStrip == null || mWarpChips == null || !isAdded()) return;
+        Context ctx = getContext();
+        if (ctx == null) {
+            mWarpStrip.setVisibility(View.GONE);
+            return;
+        }
+        List<JSONObject> pins = WarpDeckStore.list(ctx);
+        mWarpChips.removeAllViews();
+        if (pins.isEmpty()) {
+            mWarpStrip.setVisibility(View.GONE);
+            return;
+        }
+        float d = getResources().getDisplayMetrics().density;
+        for (JSONObject pin : pins) {
+            String name = pin.optString("name", "");
+            if (name.trim().isEmpty()) name = pin.optString("profileKey", "Shortcut");
+            String type = pin.optString("type", "");
+            TextView chip = new TextView(ctx);
+            chip.setText(name);
+            chip.setTextSize(8.5f);
+            chip.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+            chip.setTextColor(0xFF121318);
+            chip.setIncludeFontPadding(false);
+            chip.setSingleLine(true);
+            chip.setEllipsize(TextUtils.TruncateAt.END);
+            chip.setMaxWidth((int) (118 * d));
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding((int) (9 * d), 0, (int) (9 * d), 0);
+            chip.setBackgroundResource(R.drawable.bg_v3_warp_chip);
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            chip.setContentDescription("Launch " + name + " from Warp Deck");
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, (int) (23 * d));
+            lp.rightMargin = (int) (5 * d);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> launchWarpPin(pin, v));
+            chip.setOnLongClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                openV3Hub(V3HubActivity.TAB_WARP);
+                return true;
+            });
+            mWarpChips.addView(chip);
+        }
+        mWarpStrip.setVisibility(View.VISIBLE);
+        mWarpStrip.setContentDescription(pins.size()
+                + " Warp Deck shortcut" + (pins.size() == 1 ? "" : "s"));
+    }
+
+    private void launchWarpPin(JSONObject pin, View anchor) {
+        if (pin == null) return;
+        Context ctx = getContext();
+        if (ctx == null) return;
+        String type = pin.optString("type", "");
+        String key = pin.optString("profileKey", "");
+        if (TextUtils.isEmpty(key)) key = mPrimaryKey;
+        if (TextUtils.isEmpty(key) || !mKeys.contains(key)) {
+            Toast.makeText(ctx, "Instance for this shortcut was not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        anchor.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if ("instance".equals(type)) {
+            mLaunchButton.beginLaunch();
+            launch(key);
+            return;
+        }
+        ContinuityStore.Target target = WarpDeckStore.toTarget(pin);
+        if (target == null) {
+            Toast.makeText(ctx, "This shortcut cannot be launched", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (target.isWorld()) {
+            int idx = mKeys.indexOf(key);
+            MinecraftProfile owner = idx >= 0 && idx < mProfiles.size() ? mProfiles.get(idx) : null;
+            if (!ContinuityStore.isAvailable(owner, target)) {
+                Toast.makeText(ctx, "That world is no longer in this instance",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        target.profileKey = key;
+        mLaunchButton.beginLaunch();
+        playLaunchAnimationThenLaunch(key, target);
+    }
+
+    /** Removes every Warp Deck pin matching the given type/profile (and optional field). */
+    private boolean removeWarpPin(Context ctx, String type, @Nullable String profileKey,
+                                  @Nullable String field, @Nullable String value) {
+        boolean removed = false;
+        for (JSONObject pin : WarpDeckStore.list(ctx)) {
+            if (!type.equals(pin.optString("type", ""))) continue;
+            if (profileKey != null && !profileKey.equals(pin.optString("profileKey", ""))) continue;
+            if (field != null) {
+                String have = pin.optString(field, "");
+                if (value == null || !value.equalsIgnoreCase(have)) continue;
+            }
+            if (WarpDeckStore.remove(ctx, pin.optString("id", ""))) removed = true;
+        }
+        return removed;
+    }
+
+    private void openV3Hub(@Nullable String tab) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        Intent intent = new Intent(ctx, V3HubActivity.class);
+        if (tab != null) intent.putExtra(V3HubActivity.EXTRA_TAB, tab);
+        startActivity(intent);
+    }
+
+    private void scheduleIntegrityScans() {
+        if (!isAdded() || mKeys.isEmpty() || mKeys.size() != mProfiles.size()) return;
+        final Context app = requireContext().getApplicationContext();
+        final List<String> keys = new ArrayList<>(mKeys);
+        final List<MinecraftProfile> profiles = new ArrayList<>(mProfiles);
+        PojavApplication.sExecutorService.execute(() -> {
+            for (int i = 0; i < keys.size() && i < profiles.size(); i++) {
+                try {
+                    IntegrityScanner.scanIfNeeded(app, keys.get(i), profiles.get(i),
+                            profiles.get(i).lastVersionId);
+                } catch (Throwable ignored) {}
+            }
+            Tools.runOnUiThread(() -> {
+                if (isAdded() && mAdapter != null) mAdapter.notifyDataSetChanged();
+            });
+        });
     }
 
     /** Keeps the header music pill in sync with the persisted play/pause state. */
@@ -1160,6 +1465,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         bindAccount();
         refreshV3PanelState();
         refreshMusicButton();
+        refreshV3HomeSurfaces();
+        scheduleIntegrityScans();
         DiscordPresenceManager.get(requireContext()).setBrowsing();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
@@ -1245,6 +1552,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (mKeys.isEmpty()) {
             mPrimaryKey = null;
             mLaunchLabel.setText("CREATE");
+            mContinueTarget = null;
+            if (mContinuePill != null) mContinuePill.setVisibility(View.GONE);
             crossfadeBackground(null);
             if (mLaunchSpecs != null) mLaunchSpecs.setVisibility(View.GONE);
             return;
@@ -1253,12 +1562,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         MinecraftProfile p = mProfiles.get(0);
         mLaunchLabel.setText("LAUNCH");
         mLaunchButton.setContentDescription("Launch " + (p.name != null ? p.name : "instance"));
+        bindContinuityPill();
 
         if (mLaunchSpecs != null) {
             mLaunchSpecs.setVisibility(View.VISIBLE);
             if (mSpecJavaText != null) mSpecJavaText.setText(resolveJavaVersion(p));
             if (mSpecRamText != null) mSpecRamText.setText(resolveAllocatedRam());
         }
+        scheduleIntegrityScans();
 
         // Async: mods count + stage background artwork.
         final String key = mPrimaryKey;
@@ -1594,6 +1905,29 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
         panel.addView(menuRow(ctx, dp, R.drawable.ic_play_arrow, "Play",
                 () -> { mLaunchButton.beginLaunch(); launch(key); }));
+        final boolean warpPinned = WarpDeckStore.isPinnedInstance(ctx, key);
+        panel.addView(menuRow(ctx, dp,
+                warpPinned ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline,
+                warpPinned ? "Unpin from Warp Deck" : "Pin to Warp Deck",
+                () -> {
+                    boolean changed;
+                    if (warpPinned) {
+                        changed = removeWarpPin(ctx, "instance", key, null, null);
+                    } else {
+                        changed = WarpDeckStore.pinInstance(ctx, key, profile);
+                        if (!changed) {
+                            net.kdt.pojavlaunch.utils.CsPopup.show(ctx,
+                                    "Warp Deck is full (24 pins max) or already pinned");
+                        }
+                    }
+                    if (changed) {
+                        net.kdt.pojavlaunch.utils.CsPopup.show(ctx,
+                                warpPinned ? "Removed from Warp Deck" : "Pinned to Warp Deck");
+                        refreshWarpStrip();
+                    }
+                }));
+        panel.addView(menuRow(ctx, dp, R.drawable.ic_v3_star4, "Evara Hub",
+                () -> openV3Hub(null)));
         panel.addView(menuRow(ctx, dp, R.drawable.ic_edit_profile, "Edit Instance",
                 () -> {
                     LauncherPreferences.DEFAULT_PREF.edit()
@@ -1633,14 +1967,27 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 () -> confirmDeleteInstance(key, profile)));
 
         // Measure with a real width spec so wrap_content + clamping both work.
+        android.graphics.Rect screen = new android.graphics.Rect();
+        requireActivity().getWindow().getDecorView().getWindowVisibleDisplayFrame(screen);
+        int margin = (int) (6 * dp);
         panel.measure(
                 View.MeasureSpec.makeMeasureSpec((int) (232 * dp), View.MeasureSpec.AT_MOST),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int w = Math.max(panel.getMeasuredWidth(), (int) (196 * dp));
-        int h = panel.getMeasuredHeight();
+        int contentH = panel.getMeasuredHeight();
+        int maxH = Math.max((int) (140 * dp), screen.height() - 2 * margin);
+        int h = Math.min(contentH, maxH);
+        // Scrollable shell: the menu grew with the v3 actions, so it scrolls on short screens.
+        android.widget.ScrollView scroller = new android.widget.ScrollView(ctx);
+        scroller.setFillViewport(false);
+        scroller.setVerticalScrollBarEnabled(false);
+        scroller.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        panel.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroller.addView(panel);
 
-        final android.widget.PopupWindow popup = new android.widget.PopupWindow(panel, w,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        final android.widget.PopupWindow popup = new android.widget.PopupWindow(scroller, w, h, true);
         popup.setOutsideTouchable(true);
         popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         popup.setElevation(14 * dp);
@@ -1659,9 +2006,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         // ── Positioning: anchored to THIS card's ⋮ button, always fully on-screen.
         int[] loc = new int[2];
         anchor.getLocationOnScreen(loc);
-        android.graphics.Rect screen = new android.graphics.Rect();
-        requireActivity().getWindow().getDecorView().getWindowVisibleDisplayFrame(screen);
-        int margin = (int) (6 * dp);
 
         // Prefer opening toward the screen center, then clamp to the safe area.
         int x = loc[0] + anchor.getWidth() - w + (int) (8 * dp);   // left of the ⋮
@@ -1688,13 +2032,13 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         // ── Opening animation: fade + scale + drift from the anchor corner.
         boolean fromRight = (loc[0] + anchor.getWidth() / 2f) > screen.centerX();
-        panel.setPivotX(fromRight ? w * 0.9f : w * 0.1f);
-        panel.setPivotY(below ? 0f : h);
-        panel.setAlpha(0f);
-        panel.setScaleX(0.88f);
-        panel.setScaleY(0.88f);
-        panel.setTranslationY(below ? 10 * dp : -10 * dp);
-        panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+        scroller.setPivotX(fromRight ? w * 0.9f : w * 0.1f);
+        scroller.setPivotY(below ? 0f : h);
+        scroller.setAlpha(0f);
+        scroller.setScaleX(0.88f);
+        scroller.setScaleY(0.88f);
+        scroller.setTranslationY(below ? 10 * dp : -10 * dp);
+        scroller.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
                 .setDuration(190)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator())
                 .start();
@@ -1981,6 +2325,10 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     // ── Actions ─────────────────────────────────────────────────────────────
 
     private void playLaunchAnimationThenLaunch(String key) {
+        playLaunchAnimationThenLaunch(key, null);
+    }
+
+    private void playLaunchAnimationThenLaunch(String key, @Nullable ContinuityStore.Target target) {
         // Hero Skin / Character Launch Transition
         if (mPlayer != null && mPlayer.getVisibility() == View.VISIBLE) {
             mPlayer.animate().cancel();
@@ -2010,7 +2358,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
         getView().postDelayed(() -> {
             if (!isAdded()) return;
-            launch(key);
+            launchTo(key, target);
         }, 420);
     }
 
@@ -2032,6 +2380,25 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     }
 
     private void launch(String key) {
+        launchTo(key, null);
+    }
+
+    /**
+     * Real launch hand-off. Normal launches always clear any stale quick-join target;
+     * Continuity/Warp launches queue exactly one target for the next game start.
+     */
+    private void launchTo(String key, @Nullable ContinuityStore.Target target) {
+        Context ctx = getContext();
+        if (ctx != null) {
+            try {
+                if (target != null) {
+                    target.profileKey = key;
+                    ContinuityStore.setPending(ctx, target);
+                } else {
+                    ContinuityStore.clearPending(ctx);
+                }
+            } catch (Throwable ignored) {}
+        }
         LauncherPreferences.DEFAULT_PREF.edit()
                 .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, key).apply();
         ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);

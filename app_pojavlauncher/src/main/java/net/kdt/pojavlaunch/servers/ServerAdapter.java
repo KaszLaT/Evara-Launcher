@@ -30,6 +30,8 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         void onJoin(ServerEntry e);
         void onRemove(ServerEntry e);
         void onEdit(ServerEntry e);
+        /** Long-press on a server card → Warp Deck pin toggle. */
+        default void onLongPress(ServerEntry e) {}
     }
 
     private final List<ServerEntry> data;
@@ -105,6 +107,12 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             if (listener != null) listener.onJoin(e);
         });
         h.itemView.setOnClickListener(v -> { if (listener != null) listener.onJoin(e); });
+        h.itemView.setOnLongClickListener(v -> {
+            if (listener == null) return false;
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            listener.onLongPress(e);
+            return true;
+        });
 
         // ── entrance: card lifts in, icon pops, body fades up ──
         h.itemView.setAlpha(0f);
@@ -256,6 +264,12 @@ public class ServerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             h.btnEdit.setOnClickListener(v -> { if(listener!=null) listener.onEdit(e); });
         }
         h.itemView.setOnClickListener(v -> { if(listener!=null) listener.onEdit(e); });
+        h.itemView.setOnLongClickListener(v -> {
+            if (listener == null) return false;
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            listener.onLongPress(e);
+            return true;
+        });
         // entrance
         h.itemView.setAlpha(0f); h.itemView.setTranslationY(8f);
         h.itemView.animate().alpha(1f).translationY(0f).setStartDelay(pos*35L).setDuration(220).start();

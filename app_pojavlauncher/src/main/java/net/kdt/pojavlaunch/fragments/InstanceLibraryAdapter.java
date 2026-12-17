@@ -13,6 +13,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
+import net.kdt.pojavlaunch.v3.IntegrityScanner;
+
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -139,6 +142,24 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         holder.root.setContentDescription("Select " + displayName + " as primary");
 
         final boolean isDemo = mDemoKeys.contains(key);
+        if (holder.risk != null) {
+            if (isDemo) {
+                holder.risk.setVisibility(View.GONE);
+            } else {
+                JSONObject scan = IntegrityScanner.cached(holder.root.getContext(), key);
+                int level = IntegrityScanner.riskLevel(scan);
+                if (level <= 0) {
+                    holder.risk.setVisibility(View.GONE);
+                } else {
+                    holder.risk.setVisibility(View.VISIBLE);
+                    holder.risk.setBackgroundResource(level >= 2
+                            ? R.drawable.bg_v3_risk_dot_high : R.drawable.bg_v3_risk_dot_warn);
+                    holder.risk.setContentDescription(level >= 2
+                            ? "Integrity Radar: high risk conflicts found"
+                            : "Integrity Radar: conflicts need a check");
+                }
+            }
+        }
         if (isDemo) {
             holder.root.setOnClickListener(v -> { /* inert demo card */ });
             holder.root.setOnLongClickListener(v -> {
@@ -244,6 +265,7 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         final View root;
         final ImageView icon;
         final TextView name, meta;
+        final View risk;
 
         InstanceHolder(@NonNull View v) {
             super(v);
@@ -251,6 +273,7 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             icon = v.findViewById(R.id.lib_card_icon);
             name = v.findViewById(R.id.lib_card_name);
             meta = v.findViewById(R.id.lib_card_meta);
+            risk = v.findViewById(R.id.lib_risk_badge);
         }
     }
 

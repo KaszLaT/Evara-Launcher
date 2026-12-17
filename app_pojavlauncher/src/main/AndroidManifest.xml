@@ -63,6 +63,13 @@
             android:launchMode="singleTop"
             android:screenOrientation="sensorLandscape" />
 
+        <!-- Evara Hub: Continuity, Flight Log, Warp Deck, Save Points, Integrity, Drift, Black Box. -->
+        <activity
+            android:name=".v3.V3HubActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape" />
+
         <meta-data
             android:name="android.max_aspect"
             android:value="ratio_float" />

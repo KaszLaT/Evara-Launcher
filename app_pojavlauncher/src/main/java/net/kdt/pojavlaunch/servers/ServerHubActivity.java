@@ -21,6 +21,12 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.audio.LauncherMusic;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.v3.ContinuityStore;
+import net.kdt.pojavlaunch.v3.WarpDeckStore;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
+
+import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -284,6 +290,40 @@ public class ServerHubActivity extends AppCompatActivity implements ServerAdapte
         showEditor(entry);
     }
 
+    /** Long-press on any server card toggles its Warp Deck shortcut. */
+    @Override
+    public void onLongPress(ServerEntry entry) {
+        if (entry == null || TextUtils.isEmpty(entry.address)) return;
+        if (WarpDeckStore.isPinnedServer(this, mProfileKey, entry.address)) {
+            boolean removed = false;
+            for (JSONObject pin : WarpDeckStore.list(this)) {
+                if (!"server".equals(pin.optString("type", ""))) continue;
+                if (!mProfileKey.equals(pin.optString("profileKey", ""))) continue;
+                if (!entry.address.equalsIgnoreCase(pin.optString("serverAddress", ""))) continue;
+                if (WarpDeckStore.remove(this, pin.optString("id", ""))) removed = true;
+            }
+            Toast.makeText(this, removed ? "Removed from Warp Deck" : "Could not remove pin",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String pname = mProfileKey;
+        try {
+            if (LauncherProfiles.mainProfileJson == null
+                    || LauncherProfiles.mainProfileJson.profiles == null) {
+                LauncherProfiles.load();
+            }
+            if (LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles != null) {
+                MinecraftProfile p = LauncherProfiles.mainProfileJson.profiles.get(mProfileKey);
+                if (p != null && p.name != null && !p.name.trim().isEmpty()) pname = p.name.trim();
+            }
+        } catch (Throwable ignored) {}
+        boolean ok = WarpDeckStore.pinServer(this, mProfileKey, pname, labelOf(entry), entry.address);
+        Toast.makeText(this, ok ? "Pinned " + labelOf(entry) + " to Warp Deck"
+                        : "Warp Deck is full (24 pins max)",
+                Toast.LENGTH_SHORT).show();
+    }
+
     /**
      * The hand-off that makes "Play now" actually join: queue the address for this profile, make
      * sure the profile's {@code servers.dat} contains it, then start the launcher pointed at this
@@ -299,6 +339,7 @@ public class ServerHubActivity extends AppCompatActivity implements ServerAdapte
         } catch (Throwable t) {
             android.util.Log.w(TAG, "could not set current profile", t);
         }
+        ContinuityStore.setPendingServer(this, mProfileKey, labelOf(entry), entry.address);
         ServerStore.setPending(this, mProfileKey, entry.address);
         syncListIntoGameDir();
         Intent intent = new Intent(this, MainActivity.class);
