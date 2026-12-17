@@ -152,10 +152,30 @@
             </LinearLayout>
 
             <FrameLayout
-                android:id="@+id/lh_btn_discord"
+                android:id="@+id/lh_btn_music"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:layout_marginStart="8dp"
+                android:background="@drawable/bg_v3_glass_circle"
+                android:clickable="true"
+                android:contentDescription="@string/music_pause"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/lh_btn_music_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_pause"
+                    app:tint="#1A1C22" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/lh_btn_discord"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="5dp"
                 android:background="@drawable/bg_v3_glass_circle"
                 android:clickable="true"
                 android:contentDescription="Join the Evara Discord"

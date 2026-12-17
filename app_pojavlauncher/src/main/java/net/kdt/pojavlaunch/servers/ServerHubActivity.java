@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import net.kdt.pojavlaunch.MainActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.UiMotion;
+import net.kdt.pojavlaunch.audio.LauncherMusic;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.text.SimpleDateFormat;
@@ -107,10 +108,26 @@ public class ServerHubActivity extends AppCompatActivity implements ServerAdapte
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        LauncherMusic.get(this).onActivityStarted(this);
+    }
+
+    @Override
+    protected void onStop() {
+        LauncherMusic.get(this).onActivityStopped(this);
+        super.onStop();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         // Re-read on every visit: the in-game multiplayer list can add and drop entries while the
-        // launcher was in the background, and the launcher is the file's other writer.
+        // launcher was in the background, and the launcher is the file's other writer. Pull any
+        // server added/joined inside Minecraft back into the hub as well.
+        try {
+            ServerListSync.importFromGameDir(this, mProfileKey);
+        } catch (Throwable ignored) {}
         reload();
         pingAll();
     }
@@ -214,6 +231,7 @@ public class ServerHubActivity extends AppCompatActivity implements ServerAdapte
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        LauncherMusic.get(this).onActivityDestroyed(this);
         mWriter.shutdown(); // queued writes still run to completion, nothing is dropped
     }
 

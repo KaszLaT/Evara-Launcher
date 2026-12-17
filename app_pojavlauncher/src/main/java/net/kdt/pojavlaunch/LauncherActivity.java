@@ -44,6 +44,7 @@ import androidx.fragment.app.FragmentManager;
 import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcAccountSpinner;
 
+import net.kdt.pojavlaunch.audio.LauncherMusic;
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
 import net.kdt.pojavlaunch.discord.DiscordPresenceManager;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
@@ -982,6 +983,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        LauncherMusic.get(this).onActivityStopped(this);
         // The game starts on top of this activity and the marker is written by then, so this is the
         // moment the launcher UI learns it should stop animating and stop doing background work.
         try {
@@ -1043,12 +1045,14 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        LauncherMusic.get(this).onActivityStarted(this);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        LauncherMusic.get(this).onActivityDestroyed(this);
         if (mBootOverlay != null) {
             mBootOverlay.removeCallbacks(mBootFailsafe);
             mBootOverlay.removeCallbacks(mBootPostTaskHide);

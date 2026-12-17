@@ -41,9 +41,9 @@ public final class DiscordPresenceManager {
     /** Retained for preference compatibility. The embedded app ID is used. */
     public static final String PREF_CLIENT_ID = "discord_rpc_client_id";
 
-    private static final String PRESENCE_NAME = "Evara Launcher";
-    private static final String PRESENCE_IMAGE_URL = "https://imagepaste.org/i/qmqph7bt.gif";
-    private static final String PRESENCE_IMAGE_TEXT = "Evara Launcher";
+    private static final String PRESENCE_NAME = "Evara Launcher v3";
+    private static final String PRESENCE_IMAGE_URL = "https://yourimageshare.com/ib/QzcIcRzHeZ.gif";
+    private static final String PRESENCE_IMAGE_TEXT = "Evara Launcher v3";
     private static final long PRESENCE_REFRESH_SECONDS = 60L;
 
     private static volatile DiscordPresenceManager sInstance;
@@ -123,7 +123,7 @@ public final class DiscordPresenceManager {
             playing = false;
             startTimestampMs = System.currentTimeMillis();
         }
-        details = "In the Evara launcher";
+        details = "In Evara Launcher v3";
         state = "Browsing instances  ·  " + BuildConfig.VERSION_NAME;
         startTicker();
     }

@@ -1231,6 +1231,8 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="mod_detail_uninstall_confirm_message">Remove %1$s from this profile? The file is deleted from the game folder.</string>
 
     <!-- ═══ Server Hub (built-in + saved servers, opened from the profile editor) ═══ -->
+    <string name="music_pause">Pause background music</string>
+    <string name="music_play">Play background music</string>
     <string name="hub_title">Server Hub</string>
     <string name="hub_subtitle">Profile %1$s · live status and one-tap join</string>
     <string name="hub_add">Add</string>

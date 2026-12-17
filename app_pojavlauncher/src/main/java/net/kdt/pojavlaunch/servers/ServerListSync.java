@@ -27,6 +27,9 @@ import java.util.Set;
  *       at index 0 in the in-game multiplayer screen;</li>
  *   <li>Existing user servers in {@code servers.dat} are preserved without data loss or duplication;</li>
  *   <li>No invalid base64 string favicon tags that break 1.20.5+ Mojang NBT codecs;</li>
+ *   <li>Writes <b>uncompressed</b> NBT, exactly like vanilla Minecraft. The game reads
+ *       {@code servers.dat} with a raw NBT reader, so writing gzip here made the game discard
+ *       the entire list on every launch (servers added or joined in-game vanished again);</li>
  *   <li>Pre-launch sync ensures game directories created on first run get the server list.</li>
  * </ul>
  */
@@ -106,7 +109,9 @@ public class ServerListSync {
 
             Map<String, Object> root = new LinkedHashMap<>();
             root.put("servers", finalList);
-            NbtIO.writeGzipped(dat, root);
+            // servers.dat is raw, uncompressed NBT in vanilla Minecraft. Writing gzip here was
+            // why in-game / joined servers failed to load in the game's multiplayer screen.
+            NbtIO.writeUncompressed(dat, root);
             Log.i(TAG, "servers.dat synced (" + finalList.items.size() + " entries) -> " + dat);
         } catch (Exception ex) {
             Log.w(TAG, "sync failed", ex);

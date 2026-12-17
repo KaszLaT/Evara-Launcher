@@ -124,6 +124,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private androidx.appcompat.widget.SwitchCompat mFullscreenSwitch;
     private String mLastAccountLabel = null;
     private View mEmptyHint;
+    private View mMusicButton;
+    private ImageView mMusicIcon;
 
     // Library
     private RecyclerView mLibrary;
@@ -287,8 +289,19 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
      * real launcher state (shared prefs, routes, pages) — nothing is cosmetic.
      */
     private void setupV3Dashboard(@NonNull View view) {
-        // ── Top-right: Discord community, minimize, close ──
+        // ── Top-right: background music toggle, Discord community, minimize, close ──
         mLaunchPulse = view.findViewById(R.id.lh_launch_pulse);
+        mMusicButton = view.findViewById(R.id.lh_btn_music);
+        mMusicIcon = view.findViewById(R.id.lh_btn_music_icon);
+        if (mMusicButton != null) {
+            UiMotion.pressFeedback(mMusicButton);
+            mMusicButton.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                net.kdt.pojavlaunch.audio.LauncherMusic.get(requireContext()).toggleUserPaused();
+                refreshMusicButton();
+            });
+            refreshMusicButton();
+        }
         View discord = view.findViewById(R.id.lh_btn_discord);
         if (discord != null) {
             UiMotion.pressFeedback(discord);
@@ -394,6 +407,14 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         }
 
         refreshV3PanelState();
+    }
+
+    /** Keeps the header music pill in sync with the persisted play/pause state. */
+    private void refreshMusicButton() {
+        if (mMusicButton == null || mMusicIcon == null || !isAdded()) return;
+        boolean paused = net.kdt.pojavlaunch.audio.LauncherMusic.get(requireContext()).isUserPaused();
+        mMusicIcon.setImageResource(paused ? R.drawable.ic_play_arrow : R.drawable.ic_pause);
+        mMusicButton.setContentDescription(getString(paused ? R.string.music_play : R.string.music_pause));
     }
 
     private void bindRendererTile(@NonNull View root, int id, @NonNull String value) {
@@ -1138,6 +1159,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         loadData();
         bindAccount();
         refreshV3PanelState();
+        refreshMusicButton();
         DiscordPresenceManager.get(requireContext()).setBrowsing();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
@@ -1174,6 +1196,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         stopPoseDriver();
         stopLaunchPulse();
         mLaunchPulse = null;
+        mMusicButton = null;
+        mMusicIcon = null;
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         if (mMenu != null) { mMenu.dismiss(); mMenu = null; }
         super.onDestroyView();

@@ -144,9 +144,26 @@ public final class NbtIO {
 
     public static void writeGzipped(@NonNull File file,
                                     @NonNull Map<String, Object> root) throws IOException {
+        writeFile(file, root, true);
+    }
+
+    /**
+     * Writes raw (uncompressed) NBT. Vanilla Minecraft stores {@code servers.dat} this way and
+     * reads it with an uncompressed NBT reader, so a gzipped {@code servers.dat} is rejected as
+     * unreadable and the whole multiplayer server list appears to be gone.
+     */
+    public static void writeUncompressed(@NonNull File file,
+                                         @NonNull Map<String, Object> root) throws IOException {
+        writeFile(file, root, false);
+    }
+
+    private static void writeFile(@NonNull File file,
+                                  @NonNull Map<String, Object> root,
+                                  boolean gzip) throws IOException {
         File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
-        try (DataOutputStream out = new DataOutputStream(
-                new GZIPOutputStream(new FileOutputStream(tmp)))) {
+        java.io.OutputStream fileOut = new FileOutputStream(tmp);
+        if (gzip) fileOut = new GZIPOutputStream(fileOut);
+        try (DataOutputStream out = new DataOutputStream(fileOut)) {
             out.writeByte(TAG_COMPOUND);
             out.writeUTF("");
             writeCompoundPayload(out, root);
