@@ -301,16 +301,21 @@
                 android:id="@+id/lh_launch_row"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 app:layout_constraintBottom_toTopOf="@id/lh_launch_specs"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.455"
                 app:layout_constraintStart_toStartOf="parent">
 
-                <!-- Breathing silver glow behind the capsule -->
+                <!-- Breathing silver glow behind the capsule. Fixed size equal to
+                     the halo (capsule + 4dp padding per side): a match_parent view
+                     inside this wrap_content row would otherwise measure against
+                     the whole hero and drag the capsule up to the GitHub button. -->
                 <View
                     android:id="@+id/lh_launch_pulse"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="@dimen/v3_launch_row_w"
+                    android:layout_height="@dimen/v3_launch_row_h"
                     android:background="@drawable/bg_v3_launch_pulse"
                     android:clickable="false"
                     android:focusable="false" />

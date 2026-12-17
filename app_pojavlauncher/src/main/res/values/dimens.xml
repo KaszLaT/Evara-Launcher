@@ -54,6 +54,8 @@
     <dimen name="v3_version_card_w">44dp</dimen>
     <dimen name="v3_launch_h">34dp</dimen>
     <dimen name="v3_launch_w">196dp</dimen>
+    <dimen name="v3_launch_row_w">204dp</dimen>
+    <dimen name="v3_launch_row_h">42dp</dimen>
     <dimen name="v3_player_w">112dp</dimen>
     <dimen name="v3_player_h">84dp</dimen>
 </resources>
