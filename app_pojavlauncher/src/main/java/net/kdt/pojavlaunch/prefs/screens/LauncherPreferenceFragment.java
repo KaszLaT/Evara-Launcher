@@ -780,6 +780,17 @@ public class LauncherPreferenceFragment extends Fragment {
                                 new String[]{"0", "1", "2", "3", "4"}));
                 break;
             case "Controls":
+                // EVARA 3: the old dock shortcuts now live here so customisation
+                // stays one tap away from the workspace.
+                items.add(new SettingItem("cursor_customization_action", SettingItem.TYPE_ACTION,
+                        "Cursor Customisation", "Cursor style, size and click behaviour", null)
+                        .setAction(() -> Tools.swapFragment(requireActivity(),
+                                net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
+                                net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null)));
+                items.add(new SettingItem("custom_controls_action", SettingItem.TYPE_ACTION,
+                        "Custom Controls", "Design your own on-screen buttons and layout", null)
+                        .setAction(() -> startActivity(new android.content.Intent(
+                                requireContext(), net.kdt.pojavlaunch.CustomControlsActivity.class))));
                 items.add(new SettingItem("buttonscale", SettingItem.TYPE_SLIDER,
                         "Button size", "Size of the on-screen buttons", 100)
                         .setSliderConfig(20, 200, 10, " %"));

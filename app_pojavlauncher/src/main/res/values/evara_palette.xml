@@ -41,6 +41,7 @@
     <color name="evara_success">#1F7A4D</color>
     <color name="evara_danger">#C23B3B</color>
     <color name="evara_warning">#8A6A00</color>
+    <color name="evara_online">#39B96A</color>
 
     <!-- Glass fills -->
     <color name="evara_glass_top">#F2FFFFFF</color>

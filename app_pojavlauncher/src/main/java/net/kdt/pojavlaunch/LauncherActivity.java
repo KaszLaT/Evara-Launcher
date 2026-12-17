@@ -388,37 +388,53 @@ public class LauncherActivity extends BaseActivity {
 
     private void bindDockNavigation() {
         View home = findViewById(R.id.lh_nav_home);
-        View cursor = findViewById(R.id.lh_nav_cursor);
-        View controls = findViewById(R.id.lh_nav_controls);
-        View about = findViewById(R.id.lh_nav_about);
+        View versions = findViewById(R.id.lh_nav_versions);
+        View renderers = findViewById(R.id.lh_nav_renderers);
         View settings = findViewById(R.id.lh_nav_settings);
+        View about = findViewById(R.id.lh_nav_about);
         if (home == null) return;   // layout without the dock
 
-        UiMotion.pressFeedback(home, cursor, controls, about, settings);
+        UiMotion.pressFeedback(home, versions, renderers, settings, about);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             home.setTooltipText("Home");
-            cursor.setTooltipText("Cursor customization");
-            controls.setTooltipText("Custom controls");
-            about.setTooltipText("About");
+            versions.setTooltipText("Minecraft Versions");
+            renderers.setTooltipText("Graphics Renderers");
             settings.setTooltipText("Settings");
+            about.setTooltipText("About");
         }
 
-        home.setOnClickListener(v ->
-                Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.LauncherHomeFragment.class,
-                        "ROOT_HOME", null));
-        cursor.setOnClickListener(v ->
-                Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.class,
-                        net.kdt.pojavlaunch.fragments.CursorCustomizationFragment.TAG, null));
-        controls.setOnClickListener(v ->
-                startActivity(new Intent(this, CustomControlsActivity.class)));
-        about.setOnClickListener(v -> Tools.swapFragment(this,
-                net.kdt.pojavlaunch.fragments.AboutFragment.class,
-                net.kdt.pojavlaunch.fragments.AboutFragment.TAG, null));
-        settings.setOnClickListener(v -> Tools.swapFragment(this,
-                net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
-                "SETTINGS_FRAGMENT", null));
+        home.setOnClickListener(v -> {
+            // ROOT is already the Home dashboard — return to it instead of
+            // stacking another copy on the back stack.
+            androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
+            if (fm.getBackStackEntryCount() > 1) {
+                fm.popBackStackImmediate("ROOT", 0);
+            }
+        });
+        if (versions != null) versions.setOnClickListener(v ->
+                swapDockPage(net.kdt.pojavlaunch.fragments.VersionsFragment.class,
+                        net.kdt.pojavlaunch.fragments.VersionsFragment.TAG));
+        if (renderers != null) renderers.setOnClickListener(v ->
+                swapDockPage(net.kdt.pojavlaunch.fragments.RenderersFragment.class,
+                        net.kdt.pojavlaunch.fragments.RenderersFragment.TAG));
+        if (settings != null) settings.setOnClickListener(v ->
+                swapDockPage(net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
+                        "SETTINGS_FRAGMENT"));
+        if (about != null) about.setOnClickListener(v ->
+                swapDockPage(net.kdt.pojavlaunch.fragments.AboutFragment.class,
+                        net.kdt.pojavlaunch.fragments.AboutFragment.TAG));
 
-        animateDockEntrance(home, cursor, controls, about, settings);
+        animateDockEntrance(home, versions, renderers, settings, about);
+    }
+
+    /** Replaces the page without stacking duplicates when its dock item is tapped again. */
+    private void swapDockPage(@NonNull Class<? extends Fragment> cls, @NonNull String tag) {
+        getSupportFragmentManager().executePendingTransactions();
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.container_fragment);
+        if (current != null && cls.isInstance(current) && current.isVisible()) {
+            return;
+        }
+        Tools.swapFragment(this, cls, tag, null);
     }
 
     /** Staggered fade + slide-in-from-left so the dock feels alive on load. */
@@ -450,17 +466,17 @@ public class LauncherActivity extends BaseActivity {
     /** Keeps the dock communicating "you are here" for the resumed page. */
     private void updateDockSelection(@NonNull Fragment fragment) {
         setDockSelected(fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment,
-                fragment instanceof net.kdt.pojavlaunch.fragments.CursorCustomizationFragment,
-                false,   // Control Customization is a separate full-screen activity
+                fragment instanceof net.kdt.pojavlaunch.fragments.VersionsFragment,
+                fragment instanceof net.kdt.pojavlaunch.fragments.RenderersFragment,
                 fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment,
                 fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment);
     }
 
-    private void setDockSelected(boolean home, boolean cursor, boolean controls,
+    private void setDockSelected(boolean home, boolean versions, boolean renderers,
                                  boolean about, boolean settings) {
         applyDockState(findViewById(R.id.lh_nav_home), home);
-        applyDockState(findViewById(R.id.lh_nav_cursor), cursor);
-        applyDockState(findViewById(R.id.lh_nav_controls), controls);
+        applyDockState(findViewById(R.id.lh_nav_versions), versions);
+        applyDockState(findViewById(R.id.lh_nav_renderers), renderers);
         applyDockState(findViewById(R.id.lh_nav_about), about);
         applyDockState(findViewById(R.id.lh_nav_settings), settings);
     }

@@ -1,6 +1,5 @@
 package net.kdt.pojavlaunch.fragments;
 
-import android.graphics.drawable.Drawable;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,37 +9,39 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
-import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
-import net.kdt.pojavlaunch.Tools;
-import net.kdt.pojavlaunch.profiles.ProfileIconCache;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Horizontal instance library for the Launcher Home carousel.
+ * EVARA 3 home version strip.
  *
  * Interactions:
  *   tap card      → promote to primary (first in saved order)
- *   tap ▶         → launch that instance
- *   tap ⋮         → contextual action sheet (edit / mods / shortcut / directory / favorite)
  *   long-press    → drag to reorder (order persists; position 0 = primary)
+ *   More tile     → real creation chooser (Normal / Client / Modpack)
  *
- * Reorder/favorite semantics mirror the profile system: favorites stay grouped
- * ahead of plain instances (see ProfileOrderManager).
+ * Full management (edit / delete / shortcut / folder / download resources /
+ * favourite) lives on the Versions page, reached from "View All" or the dock.
  */
 public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final int TYPE_INSTANCE = 0;
     private static final int TYPE_CREATE = 1;
+    private static final Pattern TRAILING_VERSION =
+            Pattern.compile("(\\d+\\.\\d+(?:\\.\\d+)?)$");
+    private static final Pattern LEADING_VERSION =
+            Pattern.compile("^(\\d+\\.\\d+(?:\\.\\d+)?)");
 
     private final List<String> mProfileKeys;
     private final List<MinecraftProfile> mProfiles;
@@ -95,77 +96,51 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     @Override
     public int getItemCount() {
-        return mProfileKeys.size() + 1;   // + "New Instance" tile
+        return mProfileKeys.size() + 1;   // + "More" tile
     }
 
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         if (viewType == TYPE_CREATE) {
-            return new CreateHolder(LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_library_create, parent, false));
+            return new CreateHolder((FrameLayout) inflater.inflate(
+                    R.layout.item_library_create, parent, false));
         }
-        return new InstanceHolder(LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_library_card, parent, false));
+        return new InstanceHolder(inflater.inflate(R.layout.item_library_card, parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int position) {
         if (h instanceof CreateHolder) {
-            ((CreateHolder) h).root.setOnClickListener(v ->
-                    mListener.onCreateInstance());
+            FrameLayout root = ((CreateHolder) h).root;
+            root.setContentDescription("More creation options");
+            root.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                mListener.onCreateInstance();
+            });
             return;
         }
         InstanceHolder holder = (InstanceHolder) h;
         if (position >= mProfileKeys.size()) return;
-        String key = mProfileKeys.get(position);
-        MinecraftProfile profile = mProfiles.get(position);
+        final String key = mProfileKeys.get(position);
+        final MinecraftProfile profile = mProfiles.get(position);
 
-        holder.name.setText(profile.name != null ? profile.name : "Instance");
         String version = profile.lastVersionId == null ? "" : profile.lastVersionId;
+        holder.name.setText(compactVersion(version));
         String loader = loaderName(version);
-        holder.meta.setText(displayVersion(version)
-                + (loader != null ? "  •  " + loader : ""));
+        holder.meta.setText(loader != null ? loader : "Vanilla");
+        holder.root.setSelected(position == 0);
+        holder.icon.setImageResource(R.drawable.ic_v3_grass_block);
+        holder.icon.setImageTintList(null);
+        String displayName = profile.name != null && !profile.name.trim().isEmpty()
+                ? profile.name : compactVersion(version);
+        holder.name.setContentDescription(displayName + (position == 0 ? ", primary instance" : ""));
+        holder.root.setContentDescription("Select " + displayName + " as primary");
 
-        // Primary = first in the saved order → accent ring.
-        holder.primaryRing.setVisibility(position == 0 ? View.VISIBLE : View.GONE);
-        holder.fav.setVisibility(profile.favorite ? View.VISIBLE : View.GONE);
-
-        holder.icon.setImageResource(R.drawable.ic_layers);
-        holder.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFC8CBD0));
-        PojavApplication.sExecutorService.execute(() -> {
-            Drawable icon = ProfileIconCache.fetchIcon(holder.icon.getResources(), key, profile.icon);
-            Tools.runOnUiThread(() -> {
-                if (holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
-                if (icon != null) {
-                    holder.icon.setImageDrawable(icon);
-                    holder.icon.setImageTintList(null);
-                }
-            });
-        });
-        holder.bg.setVisibility(View.GONE);
-        PojavApplication.sExecutorService.execute(() -> {
-            Drawable bg = ProfileIconCache.fetchBackground(holder.bg.getResources(), key, profile.background);
-            Tools.runOnUiThread(() -> {
-                if (holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
-                if (bg != null) {
-                    holder.bg.setImageDrawable(bg);
-                    holder.bg.setVisibility(View.VISIBLE);
-                }
-            });
-        });
-
-        final String fKey = key;
-        final MinecraftProfile fProfile = profile;
         final boolean isDemo = mDemoKeys.contains(key);
-        // Demo cards are visual/practice objects: long-press→drag stays alive
-        // (it never touches persistence), every other action is inert so a
-        // demo key can never leak into promote/play/edit/shortcut paths.
         if (isDemo) {
             holder.root.setOnClickListener(v -> { /* inert demo card */ });
-            holder.play.setOnClickListener(v -> { /* inert demo card */ });
-            holder.more.setOnClickListener(v -> { /* inert demo card */ });
-            // Long-press still starts a REAL drag (visual-only; filtered from persistence).
             holder.root.setOnLongClickListener(v -> {
                 if (mDragStartListener == null) return false;
                 v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
@@ -176,35 +151,13 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         }
         holder.root.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            mListener.onPromote(fKey, fProfile);
+            mListener.onPromote(key, profile);
         });
         holder.root.setOnLongClickListener(v -> {
             if (mDragStartListener == null) return false;
             v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             mDragStartListener.onStartDrag(holder);
             return true;
-        });
-        // The ⋮ used to be a dead icon: no feedback at all. It now breathes
-        // while idle and springs when tapped, so the menu reads as reachable.
-        if (holder.more instanceof android.view.ViewGroup) {
-            for (int i = 0; i < ((android.view.ViewGroup) holder.more).getChildCount(); i++) {
-                View child = ((android.view.ViewGroup) holder.more).getChildAt(i);
-                if (child instanceof android.widget.ImageView) {
-                    net.kdt.pojavlaunch.UiMotion.breathPulse(
-                            child, 0.45f, 1f, 1500L);
-                }
-            }
-        }
-        net.kdt.pojavlaunch.UiMotion.pressFeedback(holder.more);
-        holder.more.setOnClickListener(v -> {
-            net.kdt.pojavlaunch.UiMotion.springScale(v, 1.12f);
-            v.animate().scaleX(1f).scaleY(1f)
-                    .setStartDelay(120L).setDuration(140L).start();
-            mListener.onMore(v, fKey, fProfile);
-        });
-        holder.play.setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            mListener.onPlay(fKey, fProfile);
         });
     }
 
@@ -233,7 +186,6 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
     public List<String> getOrderedProfileKeys() {
-        // Demo keys are filtered out: persistence can never observe them.
         if (mDemoKeys.isEmpty()) return new ArrayList<>(mProfileKeys);
         List<String> out = new ArrayList<>(mProfileKeys.size());
         for (String key : mProfileKeys) {
@@ -244,15 +196,12 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     public void dispatchOrderChanged() {
         List<String> ordered = getOrderedProfileKeys();
-        // With only demo cards present there is nothing real to persist —
-        // swallow the event instead of writing an empty order to storage.
         if (ordered.isEmpty() && !mDemoKeys.isEmpty()) return;
         mListener.onOrderChanged(ordered);
     }
 
     // ── Transient tutorial demo items (in-memory only) ─────────────────────
 
-    /** Inserts a demo card rendered by the real binder. No-op if already present. */
     public void insertDemoItem(@NonNull String key, @NonNull MinecraftProfile profile, int position) {
         if (mDemoKeys.contains(key)) return;
         position = Math.max(0, Math.min(position, mProfileKeys.size()));
@@ -262,7 +211,6 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         notifyItemInserted(position);
     }
 
-    /** Removes every demo card (real data untouched). */
     public void removeDemoItems() {
         if (mDemoKeys.isEmpty()) return;
         for (int i = mProfileKeys.size() - 1; i >= 0; i--) {
@@ -275,7 +223,6 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         mDemoKeys.clear();
     }
 
-    /** Removes one specific demo card. */
     public void removeDemoItem(@NonNull String key) {
         int idx = mProfileKeys.indexOf(key);
         if (idx < 0 || !mDemoKeys.contains(key)) return;
@@ -294,43 +241,45 @@ public class InstanceLibraryAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // ── View holders ────────────────────────────────────────────────────────
 
     static class InstanceHolder extends RecyclerView.ViewHolder {
-        final View root, primaryRing;
-        final ImageView bg, icon, fav;
+        final View root;
+        final ImageView icon;
         final TextView name, meta;
-        final View more, play;
 
         InstanceHolder(@NonNull View v) {
             super(v);
             root = v;
-            bg = v.findViewById(R.id.lib_card_bg);
-            primaryRing = v.findViewById(R.id.lib_card_primary);
-            fav = v.findViewById(R.id.lib_card_fav);
             icon = v.findViewById(R.id.lib_card_icon);
             name = v.findViewById(R.id.lib_card_name);
             meta = v.findViewById(R.id.lib_card_meta);
-            more = v.findViewById(R.id.lib_card_more);
-            play = v.findViewById(R.id.lib_card_play);
         }
     }
 
     static class CreateHolder extends RecyclerView.ViewHolder {
         final FrameLayout root;
-        CreateHolder(@NonNull View v) {
+        CreateHolder(@NonNull FrameLayout v) {
             super(v);
-            root = (FrameLayout) v;
+            root = v;
         }
     }
 
     // ── Helpers (same detection as everywhere in the launcher) ──────────────
 
-    private static String displayVersion(String raw) {
+    /** Compact release version for the small home card. */
+    static String compactVersion(String raw) {
         if (raw == null || raw.isEmpty()) return "—";
-        return raw;
+        String trimmed = raw.trim();
+        try {
+            Matcher lead = LEADING_VERSION.matcher(trimmed);
+            if (lead.find()) return lead.group(1);
+            Matcher trail = TRAILING_VERSION.matcher(trimmed);
+            if (trail.find()) return trail.group(1);
+        } catch (Throwable ignored) {}
+        return trimmed;
     }
 
     private static String loaderName(String versionId) {
         if (versionId == null) return null;
-        String v = versionId.toLowerCase(java.util.Locale.ROOT);
+        String v = versionId.toLowerCase(Locale.ROOT);
         if (v.contains("neoforge")) return "NeoForge";
         if (v.contains("forge")) return "Forge";
         if (v.contains("fabric")) return "Fabric";

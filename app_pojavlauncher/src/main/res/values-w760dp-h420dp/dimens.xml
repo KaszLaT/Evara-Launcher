@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide AND tall (tablets / foldables): keep the roomier 420dp card. -->
+<resources>
+    <dimen name="v3_version_card_w">52dp</dimen>
+</resources>

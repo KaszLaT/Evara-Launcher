@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One instance row on the Versions page. Tap row = make primary (or edit if
+     already primary) · play disc = launch · star = favourite · ⋮ = actions.
+     Long-press row = drag to reorder. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/version_row_root"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginBottom="7dp"
+    android:background="@drawable/bg_v3_manage_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="5dp">
+
+    <FrameLayout
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_v3_row_icon">
+
+        <ImageView
+            android:id="@+id/version_row_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_v3_grass_block" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="9dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/version_row_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="My Survival"
+                android:textColor="@color/evara_ivory"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/version_row_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_v3_badge_primary"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.08"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="PRIMARY"
+                android:textColor="#FFFFFFFF"
+                android:textSize="6.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/version_row_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="1.21.11  •  Fabric"
+            android:textColor="@color/evara_muted"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/version_row_fav"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Toggle favourite"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_csp_star_outline"
+        app:tint="#6A7080" />
+
+    <ImageButton
+        android:id="@+id/version_row_play"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:background="@drawable/bg_v3_play_circle"
+        android:contentDescription="Play instance"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_play_arrow"
+        app:tint="#FFFFFFFF" />
+
+    <ImageButton
+        android:id="@+id/version_row_more"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="1dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Instance actions"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_v3_more"
+        app:tint="#3A404C" />
+</LinearLayout>

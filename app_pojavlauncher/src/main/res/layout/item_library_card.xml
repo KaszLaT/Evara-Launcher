@@ -1,118 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ✦ Compact instance chip — icon + name + ⋮ (play + favorite kept small).
-     No large background imagery: the async background slot is zero-sized. -->
+<!-- EVARA 3 grass-block version card. Tap = make primary, long-press = drag
+     reorder. Selected state = luminous rim (first in saved order). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/lib_card_root"
-    android:layout_width="188dp"
-    android:layout_height="48dp"
-    android:layout_marginHorizontal="4dp"
-    android:background="@drawable/bg_lh_glass"
-    android:stateListAnimator="@animator/card_press_anim"
+    android:layout_width="@dimen/v3_version_card_w"
+    android:layout_height="@dimen/v3_card_height"
+    android:layout_marginHorizontal="1.5dp"
+    android:background="@drawable/bg_v3_version_card"
     android:clickable="true"
     android:focusable="true">
 
-    <!-- Async background slot (kept for the adapter; zero size = never shown) -->
+    <!-- Unused slots kept for adapter / tutorial compatibility -->
     <ImageView
         android:id="@+id/lib_card_bg"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone" />
 
-    <!-- Primary indicator: slim accent strip on the leading edge -->
     <View
         android:id="@+id/lib_card_primary"
-        android:layout_width="3dp"
-        android:layout_height="22dp"
-        android:layout_gravity="start|center_vertical"
-        android:layout_marginStart="7dp"
-        android:background="@drawable/bg_lh_primary_strip" />
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
 
-    <!-- Favorite star — tiny, pinned top-end -->
     <ImageView
         android:id="@+id/lib_card_fav"
-        android:layout_width="12dp"
-        android:layout_height="12dp"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="30dp"
-        android:src="@drawable/ic_csp_star_filled"
-        app:tint="@color/evara_gold"
-        android:contentDescription="@null" />
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="4dp">
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="2dp"
+        android:paddingVertical="4dp">
 
         <ImageView
             android:id="@+id/lib_card_icon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:scaleType="fitCenter"
-            android:contentDescription="@null" />
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_v3_grass_block" />
 
         <TextView
             android:id="@+id/lib_card_name"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="9dp"
-            android:layout_marginEnd="4dp"
-            android:singleLine="true"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="1.21.11"
             android:textColor="@color/evara_ivory"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:includeFontPadding="false" />
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
 
-        <!-- Meta slot (kept for the adapter; hidden in the compact chip) -->
         <TextView
             android:id="@+id/lib_card_meta"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone"
-            android:textSize="9sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Fabric"
             android:textColor="@color/evara_muted"
-            android:includeFontPadding="false" />
-
-        <!-- Quick play — small ghost circle -->
-        <FrameLayout
-            android:id="@+id/lib_card_play"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="@drawable/bg_cs_ghost_button"
-            android:clickable="true"
-            android:focusable="true">
-            <ImageView
-                android:layout_width="13dp"
-                android:layout_height="13dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_play_arrow"
-                app:tint="@color/evara_ivory_dim"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:contentDescription="@null" />
-        </FrameLayout>
-
-        <!-- ⋮ menu — always present -->
-        <FrameLayout
-            android:id="@+id/lib_card_more"
-            android:layout_width="34dp"
-            android:layout_height="40dp"
-            android:clickable="true"
-            android:focusable="true">
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_more_vert"
-                app:tint="@color/evara_ivory_dim"
-                xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:contentDescription="Instance menu" />
-        </FrameLayout>
+            android:textSize="7.5sp" />
     </LinearLayout>
+
+    <!-- Unused compact action slots kept so legacy demo bindings never crash -->
+    <View
+        android:id="@+id/lib_card_play"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+    <View
+        android:id="@+id/lib_card_more"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
 </FrameLayout>

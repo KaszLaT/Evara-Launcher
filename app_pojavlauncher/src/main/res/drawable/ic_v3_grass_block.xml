@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stylised voxel grass block for version cards. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path android:fillColor="#8FAE68" android:pathData="M16,3.2 L27.7,9.5 L16,15.8 L4.3,9.5 Z" />
+    <path android:fillColor="#A8C483" android:pathData="M16,3.2 L27.7,9.5 L16,13.2 L4.3,9.5 Z" />
+    <path android:fillColor="#6F5747" android:pathData="M4.3,9.5 L16,15.8 L16,28.8 L4.3,22.5 Z" />
+    <path android:fillColor="#6C8A50" android:pathData="M4.3,9.5 L16,15.8 L16,19.3 L4.3,13 Z" />
+    <path android:fillColor="#454A51" android:pathData="M16,15.8 L27.7,9.5 L27.7,22.5 L16,28.8 Z" />
+    <path android:fillColor="#587544" android:pathData="M16,15.8 L27.7,9.5 L27.7,13 L16,19.3 Z" />
+    <path android:fillColor="#40FFFFFF" android:pathData="M16,15.8 L16,28.8 L14.9,28.2 L14.9,15.2 Z" />
+</vector>

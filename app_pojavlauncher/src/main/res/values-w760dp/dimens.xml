@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Standard 800dp-wide landscape phones: slightly wider version tiles so four
+     instances plus the More tile sit flush inside the Minecraft Versions panel. -->
+<resources>
+    <dimen name="v3_version_card_w">49dp</dimen>
+</resources>

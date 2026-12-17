@@ -210,7 +210,8 @@ public final class DiscordPresenceManager {
                     nextStart,
                     DiscordSdkBridge.DISPLAY_NAME,
                     null, null,                  // largeUrl, detailsUrl
-                    null, null, null, null);     // no presence buttons
+                    "Join Discord", net.kdt.pojavlaunch.CsLinks.DISCORD, // button 1
+                    null, null);                 // button 2
         } catch (Throwable ignored) {
             // Presence is cosmetic; never let it affect the launcher.
         }

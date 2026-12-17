@@ -44,4 +44,16 @@
     <dimen name="lh_card_height">108dp</dimen>
     <dimen name="lh_carousel_height">72dp</dimen>
     <dimen name="lh_launch_button_h">56dp</dimen>
+
+    <!-- EVARA 3 dashboard metrics — compact baseline for <360dp-tall landscape. -->
+    <dimen name="v3_dock_width">90dp</dimen>
+    <dimen name="v3_panel_height">100dp</dimen>
+    <dimen name="v3_panel_bottom_margin">10dp</dimen>
+    <dimen name="v3_panel_radius">17dp</dimen>
+    <dimen name="v3_card_height">60dp</dimen>
+    <dimen name="v3_version_card_w">44dp</dimen>
+    <dimen name="v3_launch_h">34dp</dimen>
+    <dimen name="v3_launch_w">196dp</dimen>
+    <dimen name="v3_player_w">112dp</dimen>
+    <dimen name="v3_player_h">84dp</dimen>
 </resources>

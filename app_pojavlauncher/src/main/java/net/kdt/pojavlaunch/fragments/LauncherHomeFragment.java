@@ -111,12 +111,17 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private int mSkinRetries = 0;
     // Light-weight pose driver: idles the shared GL renderer only while visible.
     private android.animation.ValueAnimator mPoseAnim;
+    // Soft breathing halo behind the LAUNCH capsule.
+    private View mLaunchPulse;
+    private android.animation.ValueAnimator mLaunchPulseAnim;
     private static final float PLAYER_BASE_YAW = -32f;
 
     // Chrome
     private LinearLayout mAccountChip;
     private ImageView mAccountHead;
-    private TextView mAccountName, mAccountType;
+    private TextView mAccountName, mAccountType, mAccountStatus;
+    private View mAccountStatusDot;
+    private androidx.appcompat.widget.SwitchCompat mFullscreenSwitch;
     private String mLastAccountLabel = null;
     private View mEmptyHint;
 
@@ -171,6 +176,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mAccountHead = view.findViewById(R.id.lh_account_head);
         mAccountName = view.findViewById(R.id.lh_account_name);
         mAccountType = view.findViewById(R.id.lh_account_type);
+        mAccountStatus = view.findViewById(R.id.lh_account_status);
+        mAccountStatusDot = view.findViewById(R.id.lh_account_status_dot);
         mEmptyHint = view.findViewById(R.id.lh_empty);
         mLibrary = view.findViewById(R.id.lh_library);
 
@@ -182,18 +189,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mDlBar = view.findViewById(R.id.lh_dl_bar);
 
         setupLibrary();
-
-        // PENCIL → edit page of the SELECTED profile (same flow as ⋮ Edit Instance).
-        View editBtn = view.findViewById(R.id.lh_edit_btn);
-        if (editBtn != null) {
-            UiMotion.pressFeedback(editBtn);
-            editBtn.setOnClickListener(v -> {
-                if (mPrimaryKey == null) return;
-                LauncherPreferences.DEFAULT_PREF.edit()
-                        .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, mPrimaryKey).apply();
-                navigateTo(ProfileEditorFragment.class, ProfileEditorFragment.TAG, null);
-            });
-        }
 
         // Play / create — the one dominant action.
         mLaunchButton.setOnClickListener(v -> {
@@ -229,6 +224,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             net.kdt.pojavlaunch.Anime.in(github, net.kdt.pojavlaunch.Anime.Fx.POP, 420, 520, net.kdt.pojavlaunch.Anime.OUT_BACK);
             net.kdt.pojavlaunch.Anime.in(mAccountChip, net.kdt.pojavlaunch.Anime.Fx.FADE_LEFT, 80, 620, net.kdt.pojavlaunch.Anime.OUT_EXPO);
         }
+
+        setupV3Dashboard(view);
 
         // One pass of elastic press feedback for everything on the stage.
         UiMotion.attachTouchFeedback(view.findViewById(R.id.lh_content));
@@ -282,6 +279,185 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             if (PlusWelcomeDialog.maybeShow(getActivity())) return;
             HomeTutorial.maybeStart(getActivity());
         });
+    }
+
+    /**
+     * EVARA 3 dashboard chrome: top-right window/community actions, specs pill,
+     * renderer tiles, Extras switch and panel shortcuts. Every control maps to
+     * real launcher state (shared prefs, routes, pages) — nothing is cosmetic.
+     */
+    private void setupV3Dashboard(@NonNull View view) {
+        // ── Top-right: Discord community, minimize, close ──
+        mLaunchPulse = view.findViewById(R.id.lh_launch_pulse);
+        View discord = view.findViewById(R.id.lh_btn_discord);
+        if (discord != null) {
+            UiMotion.pressFeedback(discord);
+            discord.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                net.kdt.pojavlaunch.Anime.pop(v);
+                net.kdt.pojavlaunch.CsLinks.open(v.getContext(), net.kdt.pojavlaunch.CsLinks.DISCORD);
+            });
+        }
+        View minimize = view.findViewById(R.id.lh_btn_minimize);
+        if (minimize != null) {
+            UiMotion.pressFeedback(minimize);
+            minimize.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                Activity act = getActivity();
+                if (act != null) act.moveTaskToBack(true);
+            });
+        }
+        View close = view.findViewById(R.id.lh_btn_close);
+        if (close != null) {
+            UiMotion.pressFeedback(close);
+            close.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                Activity act = getActivity();
+                if (act != null) act.finish();
+            });
+        }
+
+        // ── Java / RAM specs pill → Settings › Game (RAM, Java runtime, JVM args) ──
+        if (mLaunchSpecs != null) {
+            UiMotion.pressFeedback(mLaunchSpecs);
+            mLaunchSpecs.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                openSettingsCategory("Game");
+            });
+        }
+
+        // ── Minecraft Versions panel → full Versions management page ──
+        View viewAll = view.findViewById(R.id.lh_versions_view_all);
+        if (viewAll != null) {
+            UiMotion.pressFeedback(viewAll);
+            viewAll.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                navigateTo(VersionsFragment.class, VersionsFragment.TAG, null);
+            });
+        }
+
+        // ── Graphics Renderers panel header + info → Renderers page ──
+        View.OnClickListener renderersOpen = v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            navigateTo(RenderersFragment.class, RenderersFragment.TAG, null);
+        };
+        View rHeader = view.findViewById(R.id.lh_renderers_header);
+        if (rHeader != null) {
+            UiMotion.pressFeedback(rHeader);
+            rHeader.setOnClickListener(renderersOpen);
+        }
+        View rInfo = view.findViewById(R.id.lh_renderers_info);
+        if (rInfo != null) {
+            rInfo.setClickable(true);
+            rInfo.setOnClickListener(renderersOpen);
+        }
+
+        // Renderer tiles (same shared write path as Settings + Renderers page)
+        bindRendererTile(view, R.id.lh_renderer_aperture,
+                net.kdt.pojavlaunch.prefs.RendererChooser.APERTURE);
+        bindRendererTile(view, R.id.lh_renderer_ltw,
+                net.kdt.pojavlaunch.prefs.RendererChooser.LTW);
+        bindRendererTile(view, R.id.lh_renderer_zink,
+                net.kdt.pojavlaunch.prefs.RendererChooser.ZINK);
+        bindRendererTile(view, R.id.lh_renderer_mobileglues,
+                net.kdt.pojavlaunch.prefs.RendererChooser.MOBILEGLUES);
+
+        // ── Extras → Fullscreen (real game_fullscreen pref, shared with game) ──
+        mFullscreenSwitch = view.findViewById(R.id.lh_fullscreen_switch);
+        View fullscreenRow = view.findViewById(R.id.lh_extras_fullscreen_row);
+        if (fullscreenRow != null) {
+            UiMotion.pressFeedback(fullscreenRow);
+            fullscreenRow.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                setFullscreenPref(!isFullscreenPref());
+            });
+        }
+
+        // ── Extras → Evara Client versions page ──
+        View clientRow = view.findViewById(R.id.lh_extras_client_row);
+        if (clientRow != null) {
+            UiMotion.pressFeedback(clientRow);
+            clientRow.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                navigateTo(CsClientVersionsFragment.class, CsClientVersionsFragment.TAG, null);
+            });
+        }
+
+        // ── Extras header chevron → Settings › Display ──
+        View extrasHeader = view.findViewById(R.id.lh_extras_header);
+        if (extrasHeader != null) {
+            UiMotion.pressFeedback(extrasHeader);
+            extrasHeader.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                openSettingsCategory("Display");
+            });
+        }
+
+        refreshV3PanelState();
+    }
+
+    private void bindRendererTile(@NonNull View root, int id, @NonNull String value) {
+        View tile = root.findViewById(id);
+        if (tile == null) return;
+        UiMotion.pressFeedback(tile);
+        tile.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            net.kdt.pojavlaunch.prefs.RendererChooser.select(requireContext(), value);
+            refreshV3PanelState();
+        });
+    }
+
+    private void openSettingsCategory(@NonNull String category) {
+        if (!isAdded()) return;
+        Bundle args = new Bundle();
+        args.putString("category", category);
+        Tools.swapFragment(requireActivity(),
+                net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
+                "SETTINGS_" + category, args);
+    }
+
+    private boolean isFullscreenPref() {
+        try {
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                return LauncherPreferences.DEFAULT_PREF.getBoolean("game_fullscreen", true);
+            }
+        } catch (Throwable ignored) {}
+        return LauncherPreferences.PREF_FULLSCREEN;
+    }
+
+    private void setFullscreenPref(boolean enabled) {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        net.kdt.pojavlaunch.prefs.SharedSettings.putBoolean(ctx, "game_fullscreen", enabled);
+        LauncherPreferences.PREF_FULLSCREEN = enabled;
+        // Mirror into the Settings draft so opening Settings shows the same state
+        // and a later Settings commit cannot restore the old toggle value.
+        try {
+            net.kdt.pojavlaunch.prefs.SettingsSaveManager.getDraftPrefs(ctx)
+                    .edit().putBoolean("game_fullscreen", enabled).apply();
+        } catch (Throwable ignored) {}
+        if (mFullscreenSwitch != null) mFullscreenSwitch.setChecked(enabled);
+    }
+
+    /** Re-reads persisted renderer + fullscreen state (e.g. returning from Settings). */
+    private void refreshV3PanelState() {
+        View v = getView();
+        if (v != null) {
+            String cur = net.kdt.pojavlaunch.prefs.RendererChooser.current(requireContext());
+            markSelected(v.findViewById(R.id.lh_renderer_aperture),
+                    net.kdt.pojavlaunch.prefs.RendererChooser.APERTURE.equals(cur));
+            markSelected(v.findViewById(R.id.lh_renderer_ltw),
+                    net.kdt.pojavlaunch.prefs.RendererChooser.LTW.equals(cur));
+            markSelected(v.findViewById(R.id.lh_renderer_zink),
+                    net.kdt.pojavlaunch.prefs.RendererChooser.ZINK.equals(cur));
+            markSelected(v.findViewById(R.id.lh_renderer_mobileglues),
+                    net.kdt.pojavlaunch.prefs.RendererChooser.MOBILEGLUES.equals(cur));
+        }
+        if (mFullscreenSwitch != null) mFullscreenSwitch.setChecked(isFullscreenPref());
+    }
+
+    private static void markSelected(@Nullable View v, boolean selected) {
+        if (v != null) v.setSelected(selected);
     }
 
     /**
@@ -591,6 +767,45 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
 
     private void stopPoseDriver() {
         if (mPoseAnim != null) { mPoseAnim.cancel(); mPoseAnim = null; }
+    }
+
+    /** Breathing white halo so the LAUNCH capsule feels luminous, not static. */
+    private void startLaunchPulse() {
+        if (mLaunchPulse == null) return;
+        stopLaunchPulse();
+        if (!net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
+            mLaunchPulse.setAlpha(0.7f);
+            mLaunchPulse.setScaleX(1.02f);
+            mLaunchPulse.setScaleY(1.02f);
+            return;
+        }
+        android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        va.setDuration(1800);
+        va.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        va.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        va.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        va.addUpdateListener(a -> {
+            if (mLaunchPulse == null) return;
+            float f = (float) a.getAnimatedValue();
+            mLaunchPulse.setAlpha(0.30f + 0.55f * f);
+            float s = 1.005f + 0.035f * f;
+            mLaunchPulse.setScaleX(s);
+            mLaunchPulse.setScaleY(s);
+        });
+        va.start();
+        mLaunchPulseAnim = va;
+    }
+
+    private void stopLaunchPulse() {
+        if (mLaunchPulseAnim != null) {
+            mLaunchPulseAnim.cancel();
+            mLaunchPulseAnim = null;
+        }
+        if (mLaunchPulse != null) {
+            mLaunchPulse.setAlpha(0.5f);
+            mLaunchPulse.setScaleX(1f);
+            mLaunchPulse.setScaleY(1f);
+        }
     }
 
     /**
@@ -922,9 +1137,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LauncherProfiles.addUpdateListener(mProfilesWrittenListener);
         loadData();
         bindAccount();
+        refreshV3PanelState();
         DiscordPresenceManager.get(requireContext()).setBrowsing();
         if (mPlayer != null) mPlayer.onResume();
         startPoseDriver();
+        startLaunchPulse();
         registerDlListeners();
         // Covers returning to Home later + activity recreation: the manager
         // itself dedupes (completed flag + already-showing guard). The Plus
@@ -943,6 +1160,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     public void onPause() {
         LauncherProfiles.removeUpdateListener(mProfilesWrittenListener);
         stopPoseDriver();
+        stopLaunchPulse();
         unregisterDlListeners();
         if (mPlayer != null) mPlayer.onPause();
         if (mRenderer != null) mRenderer.onPause();
@@ -954,6 +1172,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         DragTutorialHost.Registry.unregister(this);
         mDemoPracticeListener = null;
         stopPoseDriver();
+        stopLaunchPulse();
+        mLaunchPulse = null;
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         if (mMenu != null) { mMenu.dismiss(); mMenu = null; }
         super.onDestroyView();
@@ -1086,7 +1306,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         LinearLayoutManager lm = new LinearLayoutManager(getContext(),
                 LinearLayoutManager.HORIZONTAL, false);
         mLibrary.setLayoutManager(lm);
-        new LinearSnapHelper().attachToRecyclerView(mLibrary);
 
         mAdapter = new InstanceLibraryAdapter(mKeys, mProfiles, new InstanceLibraryAdapter.Listener() {
             @Override public void onPromote(String key, MinecraftProfile profile) {
@@ -1668,6 +1887,19 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mLastAccountLabel = label;
         mAccountName.setText(label);
         mAccountType.setText(type);
+        final boolean signedIn = account != null && account.username != null
+                && !account.username.trim().isEmpty();
+        if (mAccountStatus != null) {
+            mAccountStatus.setText(signedIn ? "Online" : "Tap to sign in");
+            mAccountStatus.setTextColor(signedIn ? 0xFF343A46 : 0xFF5C626E);
+        }
+        if (mAccountStatusDot != null) {
+            int dotColor = signedIn
+                    ? androidx.core.content.ContextCompat.getColor(requireContext(), R.color.evara_online)
+                    : 0xFF8A909C;
+            mAccountStatusDot.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(dotColor));
+        }
         if (mHeroName != null) {
             // The floating name tag over the character: real username, or a
             // clean "Player" default when logged out (never "Add account",
@@ -1695,6 +1927,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     /** 3D Minecraft head avatar (existing SkinHead3DRenderer, cached + invalidated on skin change). */
     private void loadAccountHead(MinecraftAccount account) {
         if (mAccountHead == null) return;
+        if (account == null) {
+            mAccountHead.setImageTintList(null);
+            mAccountHead.setImageResource(R.drawable.ic_profile_player);
+            return;
+        }
         PojavApplication.sExecutorService.execute(() -> {
             Bitmap head = net.kdt.pojavlaunch.ui.SkinHead3DRenderer.resolve(getResources(), account);
             Tools.runOnUiThread(() -> {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA 3 dashboard metrics for 360dp+ tall landscape (reference proportions). -->
+<resources>
+    <dimen name="v3_dock_width">92dp</dimen>
+    <dimen name="v3_panel_height">104dp</dimen>
+    <dimen name="v3_panel_bottom_margin">13dp</dimen>
+    <dimen name="v3_panel_radius">18dp</dimen>
+    <dimen name="v3_card_height">64dp</dimen>
+    <dimen name="v3_version_card_w">45dp</dimen>
+    <dimen name="v3_launch_h">38dp</dimen>
+    <dimen name="v3_launch_w">214dp</dimen>
+    <dimen name="v3_player_w">126dp</dimen>
+    <dimen name="v3_player_h">96dp</dimen>
+</resources>

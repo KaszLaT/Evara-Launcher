@@ -1,39 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "New Instance" chip — same proportions as the compact instance cards. -->
+<!-- "More" creation tile in the Minecraft Versions strip. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/lib_create_root"
-    android:layout_width="188dp"
-    android:layout_height="48dp"
-    android:layout_marginHorizontal="4dp"
-    android:background="@drawable/bg_lh_create_card"
-    android:clipToOutline="true"
+    android:layout_width="@dimen/v3_version_card_w"
+    android:layout_height="@dimen/v3_card_height"
+    android:layout_marginHorizontal="1.5dp"
+    android:background="@drawable/bg_v3_version_card"
     android:clickable="true"
     android:focusable="true">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:orientation="horizontal"
-        android:gravity="center">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
 
         <ImageView
-            android:layout_width="17dp"
-            android:layout_height="17dp"
-            android:src="@drawable/ic_add"
-            app:tint="@color/evara_gold"
-            android:contentDescription="@null" />
+            android:layout_width="19dp"
+            android:layout_height="19dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_v3_plus"
+            app:tint="@color/evara_ivory_dim" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="New Instance"
-            android:textColor="@color/evara_gold"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.04"
-            android:includeFontPadding="false" />
+            android:layout_marginTop="5dp"
+            android:includeFontPadding="false"
+            android:text="More"
+            android:textColor="@color/evara_ivory"
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>

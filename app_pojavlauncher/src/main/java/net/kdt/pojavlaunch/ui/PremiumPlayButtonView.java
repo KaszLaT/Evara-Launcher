@@ -40,6 +40,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
 
     private final Paint mBasePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mSheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mGlossPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mParticlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -48,6 +49,7 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
 
     private LinearGradient mBaseGradient;
     private LinearGradient mSheenGradient;
+    private LinearGradient mGlossGradient;
     private LinearGradient mWaveGradient;
 
     private ValueAnimator mIdleAnimator;
@@ -110,16 +112,20 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         mRoundPath.reset();
         mRoundPath.addRoundRect(mRect, h / 2f, h / 2f, Path.Direction.CW);
 
-        mBaseGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFF2B2B31, 0xFF111114, 0xFF050506},
-                new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
-        mSheenGradient = new LinearGradient(0, 0, w * 0.32f, h,
-                new int[]{0x00FFFFFF, 0x22FFFFFF, 0x00FFFFFF},
+        mBaseGradient = new LinearGradient(0, 0, 0, h,
+                new int[]{0xFF454B59, 0xFF1A1D25, 0xFF08090C},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+        mGlossGradient = new LinearGradient(0, 0, 0, h * 0.56f,
+                new int[]{0x42FFFFFF, 0x14FFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
+        mSheenGradient = new LinearGradient(0, 0, w * 0.34f, h,
+                new int[]{0x00FFFFFF, 0x38FFFFFF, 0x00FFFFFF},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         mWaveGradient = new LinearGradient(0, 0, Math.max(1, w), 0,
                 new int[]{0x00FFFFFF, 0x22FFFFFF, 0x99FFFFFF, 0x22C9CCD3, 0x00C9CCD3},
                 new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP);
         mBasePaint.setShader(mBaseGradient);
+        mGlossPaint.setShader(mGlossGradient);
         mSheenPaint.setShader(mSheenGradient);
         mWavePaint.setShader(mWaveGradient);
     }
@@ -314,6 +320,10 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
             mBasePaint.setColor(0xFF111114);
         }
         canvas.drawPath(mRoundPath, mBasePaint);
+        if (!mStopMode) {
+            // Polished chrome gloss across the upper half.
+            canvas.drawRect(0, 0, getWidth(), getHeight() * 0.56f, mGlossPaint);
+        }
         if (mStopMode) mBasePaint.setShader(mBaseGradient);
 
         // Idle sheen: a quiet diagonal sweep; runs only while visible.
@@ -339,11 +349,18 @@ public class PremiumPlayButtonView extends FrameLayout implements TaskCountListe
         // Glow + edge highlight above content.
         if (mLaunching) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(mLaunchFraction * Math.PI * 2.0);
-            mStrokePaint.setColor(0x55FFFFFF);
+            mStrokePaint.setColor(0x66FFFFFF);
             mStrokePaint.setStrokeWidth(dp(4.5f + pulse * 1.3f));
             canvas.drawPath(mRoundPath, mStrokePaint);
+        } else {
+            // Breathing silver rim so the idle capsule still feels alive.
+            float pulse = 0.5f + 0.5f * (float) Math.sin(mIdleFraction * Math.PI * 2.0);
+            int glowAlpha = (int) (0x30 + pulse * 0x42);
+            mStrokePaint.setColor((glowAlpha << 24) | 0xC4D2EA);
+            mStrokePaint.setStrokeWidth(dp(3.0f + pulse * 1.6f));
+            canvas.drawPath(mRoundPath, mStrokePaint);
         }
-        mStrokePaint.setColor(mStopMode ? 0x88FFFFFF : mLaunching ? 0xAAFFFFFF : 0x22FFFFFF);
+        mStrokePaint.setColor(mStopMode ? 0x88FFFFFF : mLaunching ? 0xAAFFFFFF : 0x4DFFFFFF);
         mStrokePaint.setStrokeWidth(dp(1.15f));
         canvas.drawPath(mRoundPath, mStrokePaint);
 
