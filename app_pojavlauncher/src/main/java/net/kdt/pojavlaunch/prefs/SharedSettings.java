@@ -58,6 +58,23 @@ public final class SharedSettings {
             "resolutionRatio",
             // written by the game process during launch
             "allocation",
+            // Evara 3.4 — switchable / tunable control style shared so a preset
+            // or slider changed in Settings previews live in-game and vice versa
+            "control_style_preset",
+            "control_style_fill",
+            "control_style_fill_opacity",
+            "control_style_gradient",
+            "control_style_stroke",
+            "control_style_stroke_width",
+            "control_style_corner_scale",
+            "control_style_shadow",
+            "control_style_glow",
+            "control_style_tint",
+            "control_style_pressed_color",
+            "control_style_pressed_alpha",
+            "control_style_toggled_color",
+            "control_style_toggled_alpha",
+            "control_style_toggle_dot",
     };
 
     private SharedSettings() {}

@@ -665,6 +665,20 @@ public class ControlLayout extends FrameLayout {
 		}
 	}
 
+	/**
+	 * Evara 3.4 — re-resolve the active control style on every existing control
+	 * (buttons, drawers, sub-buttons, joysticks and the FPS read-out) without
+	 * reloading the layout. Positions, sizes and input handling are untouched.
+	 */
+	public void refreshControlStyles() {
+		for (ControlInterface button : getButtonChildren()) {
+			try {
+				button.setBackground();
+				button.getControlView().invalidate();
+			} catch (Throwable ignored) {}
+		}
+	}
+
 	public void setModifiable(boolean isModifiable) {
 		if(!isModifiable){
 			removeEditWindow();

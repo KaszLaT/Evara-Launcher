@@ -95,6 +95,22 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 		mControlLayout.pushUndoSnapshot();
 	}
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Evara 3.4 — keep the editor preview in sync with the current global
+        // control style whenever this activity comes back to the foreground.
+        try {
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                net.kdt.pojavlaunch.prefs.SharedSettings
+                        .syncIntoPreferences(getApplicationContext());
+                net.kdt.pojavlaunch.customcontrols.ControlStyle
+                        .load(LauncherPreferences.DEFAULT_PREF);
+            }
+            if (mControlLayout != null) mControlLayout.refreshControlStyles();
+        } catch (Throwable ignored) {}
+    }
+
     // ───────────────────────── drawer: layout + wiring ─────────────────────────
 
     /** min 252dp — max 78% of the screen, hard cap 320dp. */

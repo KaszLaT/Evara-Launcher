@@ -22,6 +22,7 @@ import com.google.gson.JsonParser;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
 import net.kdt.pojavlaunch.utils.JREUtils;
+import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 
 import java.io.File;
 import java.io.IOException;
@@ -131,6 +132,13 @@ public class LauncherPreferences {
             SharedSettings.syncIntoPreferences(ctx);
         } catch (Throwable e) {
             Log.w("LauncherPreferences", "cross-process settings sync failed", e);
+        }
+        // Evara 3.4 — resolve the switchable control-style configuration right
+        // after syncing so both processes see the newest tuned preset.
+        try {
+            ControlStyle.load(DEFAULT_PREF);
+        } catch (Throwable e) {
+            Log.w("LauncherPreferences", "control style load failed", e);
         }
 
         PREF_BUTTONSIZE = DEFAULT_PREF.getInt("buttonscale", 100);

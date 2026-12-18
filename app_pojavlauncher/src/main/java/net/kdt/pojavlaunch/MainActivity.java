@@ -437,6 +437,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         DiscordPresenceManager.get(this).attach(this);
+        // Evara 3.4 — settings live in the launcher process; pull any changed
+        // control style/shared values and restyle the live controls in place.
+        try {
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                net.kdt.pojavlaunch.prefs.SharedSettings
+                        .syncIntoPreferences(getApplicationContext());
+                net.kdt.pojavlaunch.customcontrols.ControlStyle
+                        .load(LauncherPreferences.DEFAULT_PREF);
+            }
+            if (mControlLayout != null) mControlLayout.refreshControlStyles();
+        } catch (Throwable ignored) {}
         // CS PERFORMANCE ENGINE: raise the game threads for as long as the session is
         // foregrounded, attach the thermal governor to the same heartbeat, and start measuring.
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);

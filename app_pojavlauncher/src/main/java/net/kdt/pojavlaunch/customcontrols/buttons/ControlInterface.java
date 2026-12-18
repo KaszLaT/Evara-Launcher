@@ -21,6 +21,7 @@ import net.kdt.pojavlaunch.GrabListener;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 
 import org.lwjgl.glfw.CallbackBridge;
@@ -112,6 +113,16 @@ public interface ControlInterface extends View.OnLongClickListener, GrabListener
      * Apply the background according to properties
      */
     default void setBackground() {
+        // Evara 3.4 — a styled control draws its own frosted glass fill, rim,
+        // shadow and state overlay in ControlButton#onDraw; keeping a
+        // GradientDrawable around would paint the classic box underneath it.
+        if (ControlStyle.resolve(getProperties()).styled) {
+            if (getControlView().getBackground() != null) {
+                getControlView().setBackground(null);
+            }
+            getControlView().invalidate();
+            return;
+        }
         GradientDrawable gd = getControlView().getBackground() instanceof GradientDrawable
                 ? (GradientDrawable) getControlView().getBackground()
                 : new GradientDrawable();

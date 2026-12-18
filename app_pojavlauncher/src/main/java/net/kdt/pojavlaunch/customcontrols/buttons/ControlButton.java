@@ -10,9 +10,11 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.LinearGradient;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.Base64;
@@ -30,6 +32,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.customcontrols.commands.ChatCommandEngine;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
@@ -55,6 +58,19 @@ public class ControlButton extends TextView implements ControlInterface {
     private final RectF mIconDst = new RectF();
     /** fitCenter auto-padding: fraction of the button kept clear around the icon. */
     private static final float ICON_INSET = 0.14f;
+
+    /* ── Evara 3.4 switchable control style (frosted glass) ─────────── */
+    protected ControlStyle.Resolved mStyle = new ControlStyle.Resolved();
+    private final Paint mFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mStatePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mStylePill = new RectF();
+    private final RectF mStyleRect = new RectF();
+    private LinearGradient mFillGradient;
+    private int mGradientTopColor, mGradientBottomColor;
+    private float mGradientTopY, mGradientBottomY;
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -85,6 +101,7 @@ public class ControlButton extends TextView implements ControlInterface {
         mProperties = properties;
         ControlInterface.super.setProperties(properties, changePos);
         mComputedRadius = ControlInterface.super.computeCornerRadius(mProperties.cornerRadius);
+        mStyle = ControlStyle.resolve(mProperties);
 
         if (mProperties.isToggle) {
             //For the toggle layer
@@ -97,8 +114,31 @@ public class ControlButton extends TextView implements ControlInterface {
             mRectPaint.setAlpha(60);
         }
 
+        applyBaseTextTint();
         applyCustomIcon(properties);
     }
+
+    /**
+     * Re-resolves the global/per-control style, applies the right background
+     * and repaints. Used on layout changes, live settings sync and editor
+     * previews without touching positions, sizes or key handling.
+     */
+    @Override
+    public void setBackground() {
+        mStyle = ControlStyle.resolve(mProperties);
+        applyBaseTextTint();
+        ControlInterface.super.setBackground();
+        invalidate();
+        onStyleChanged();
+    }
+
+    protected void applyBaseTextTint() {
+        if (mStyle != null && mStyle.styled) setTextColor(mStyle.tintColor);
+        else setTextColor(Color.WHITE);
+    }
+
+    /** Hook for subclasses whose text is painted separately (e.g. FPS). */
+    protected void onStyleChanged() {}
 
     private void applyCustomIcon(ControlData properties) {
         setCompoundDrawables(null, null, null, null);
@@ -193,29 +233,173 @@ public class ControlButton extends TextView implements ControlInterface {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        final ControlStyle.Resolved style = mStyle;
+        final boolean styled = style != null && style.styled && mProperties != null
+                && getWidth() > 0 && getHeight() > 0;
+        float inset = 0f, radius = 0f;
+        if (styled) {
+            inset = getStyledInsetPx();
+            radius = getStyledRadiusPx(style, inset);
+            drawStyledGlass(canvas, style, inset, radius);
+        }
+
         super.onDraw(canvas);
 
         // ── Foreground icon pass (fitCenter, aspect ratio kept) ──
+        final int iconTint = mProperties == null || mProperties.iconTint == 0
+                ? (styled ? style.tintColor : 0)
+                : mProperties.iconTint;
         if (mGifDrawable != null) {
             computeIconDst(mGifDrawable.getIntrinsicWidth(), mGifDrawable.getIntrinsicHeight());
             mGifDrawable.setBounds((int) mIconDst.left, (int) mIconDst.top,
                     (int) mIconDst.right, (int) mIconDst.bottom);
-            if (mProperties.iconTint != 0)
-                mGifDrawable.setColorFilter(new PorterDuffColorFilter(mProperties.iconTint, PorterDuff.Mode.SRC_IN));
+            if (iconTint != 0)
+                mGifDrawable.setColorFilter(new PorterDuffColorFilter(iconTint, PorterDuff.Mode.SRC_IN));
             else mGifDrawable.setColorFilter(null);
             mGifDrawable.draw(canvas);
         } else if (mProperties != null && mProperties.hasIcon()) {
             if (mIconBitmap == null) requestIconBitmap();
             if (mIconBitmap != null && !mIconBitmap.isRecycled()) {
                 computeIconDst(mIconBitmap.getWidth(), mIconBitmap.getHeight());
-                mIconPaint.setColorFilter(mProperties.iconTint != 0
-                        ? new PorterDuffColorFilter(mProperties.iconTint, PorterDuff.Mode.SRC_IN) : null);
+                mIconPaint.setColorFilter(iconTint != 0
+                        ? new PorterDuffColorFilter(iconTint, PorterDuff.Mode.SRC_IN) : null);
                 canvas.drawBitmap(mIconBitmap, null, mIconDst, mIconPaint);
             }
         }
 
-        if (mIsToggled || (!mProperties.isToggle && isActivated()))
+        if (styled) {
+            drawStyledState(canvas, style, inset, radius);
+        } else if (mProperties != null && (mIsToggled || (!mProperties.isToggle && isActivated()))) {
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
+        }
+    }
+
+    private static int cl(int value) {
+        return Math.max(0, Math.min(255, value));
+    }
+
+    protected float getStyledInsetPx() {
+        float base = Tools.dpToPx(3f);
+        return Math.max(1f, Math.min(base, Math.min(getWidth(), getHeight()) * 0.08f));
+    }
+
+    protected float getStyledRadiusPx(ControlStyle.Resolved style, float inset) {
+        if (mProperties == null) return 0f;
+        return ControlStyle.computeCornerRadiusPx(
+                Math.max(0f, getWidth() - inset * 2f),
+                Math.max(0f, getHeight() - inset * 2f),
+                mProperties.cornerRadius, style.cornerScale);
+    }
+
+    /**
+     * Paints the frosted-white glass body: inset capsule/rounded tile with a
+     * soft diffuse shadow, a faint luminous halo, translucent top-to-bottom
+     * gradient fill and a thin rim stroke. Everything stays inside the view's
+     * own bounds so the touch box, layout and neighbours never move.
+     */
+    private void drawStyledGlass(Canvas canvas, ControlStyle.Resolved style, float inset, float radius) {
+        final float w = getWidth(), h = getHeight();
+        mStylePill.set(inset, inset, w - inset, h - inset);
+        final float pillW = mStylePill.width(), pillH = mStylePill.height();
+        if (pillW <= 0f || pillH <= 0f) return;
+
+        // Soft diffuse drop shadow. Kept inside the inset so the view's own
+        // clip bounds never cut it into a hard edge.
+        float shadow = style.shadowStrength / 100f;
+        if (shadow > 0f) {
+            mShadowPaint.setStyle(Paint.Style.FILL);
+            float maxGrow = inset * 0.55f;
+            float maxDy = inset * 0.45f;
+            for (int i = 4; i >= 1; i--) {
+                float t = i / 4f;
+                float grow = maxGrow * t;
+                float dy = maxDy * t;
+                int alpha = Math.round(74f * shadow * (1.08f - t));
+                mShadowPaint.setColor(Color.argb(Math.max(0, Math.min(255, alpha)), 0, 0, 0));
+                mStyleRect.set(mStylePill.left - grow, mStylePill.top - grow + dy,
+                        mStylePill.right + grow, mStylePill.bottom + grow + dy);
+                canvas.drawRoundRect(mStyleRect, radius + grow, radius + grow, mShadowPaint);
+            }
+        }
+
+        // Luminous halo hugging the rim.
+        float glow = style.glowStrength / 100f;
+        if (glow > 0f) {
+            mShadowPaint.setStyle(Paint.Style.STROKE);
+            int glowRgb = style.strokeColor & 0x00FFFFFF;
+            float unit = Tools.dpToPx(1.8f);
+            for (int i = 2; i >= 1; i--) {
+                float t = i / 2f;
+                float grow = inset * 0.45f * t;
+                int alpha = Math.round(58f * glow * (1.25f - t));
+                mShadowPaint.setStrokeWidth(unit * t);
+                mShadowPaint.setColor((cl(alpha) << 24) | glowRgb);
+                mStyleRect.set(mStylePill.left - grow, mStylePill.top - grow,
+                        mStylePill.right + grow, mStylePill.bottom + grow);
+                canvas.drawRoundRect(mStyleRect, radius + grow, radius + grow, mShadowPaint);
+            }
+        }
+
+        // Translucent gradient fill.
+        if (style.fillTopColor != style.fillBottomColor) {
+            if (mFillGradient == null
+                    || mGradientTopColor != style.fillTopColor
+                    || mGradientBottomColor != style.fillBottomColor
+                    || mGradientTopY != mStylePill.top
+                    || mGradientBottomY != mStylePill.bottom) {
+                mFillGradient = new LinearGradient(0f, mStylePill.top, 0f, mStylePill.bottom,
+                        style.fillTopColor, style.fillBottomColor, Shader.TileMode.CLAMP);
+                mGradientTopColor = style.fillTopColor;
+                mGradientBottomColor = style.fillBottomColor;
+                mGradientTopY = mStylePill.top;
+                mGradientBottomY = mStylePill.bottom;
+            }
+            mFillPaint.setShader(mFillGradient);
+        } else {
+            mFillPaint.setShader(null);
+            mFillPaint.setColor(style.fillColor);
+        }
+        mFillPaint.setStyle(Paint.Style.FILL);
+        canvas.drawRoundRect(mStylePill, radius, radius, mFillPaint);
+
+        // Thin luminous rim.
+        if (style.strokeWidthDp > 0) {
+            ControlLayout parent = getControlLayoutParent();
+            float scale = parent == null ? 1f : Math.max(0.2f, parent.getLayoutScale() / 100f);
+            float stroke = Math.max(1f, Tools.dpToPx(style.strokeWidthDp) * scale);
+            mStrokePaint.setStyle(Paint.Style.STROKE);
+            mStrokePaint.setStrokeWidth(stroke);
+            mStrokePaint.setColor(style.strokeColor);
+            canvas.drawRoundRect(mStylePill, radius, radius, mStrokePaint);
+        }
+    }
+
+    /** Pressed/toggled overlay plus the small circular toggle indicator dot. */
+    private void drawStyledState(Canvas canvas, ControlStyle.Resolved style, float inset, float radius) {
+        boolean toggle = mProperties.isToggle;
+        boolean active = toggle ? mIsToggled : isActivated();
+        if (active) {
+            int color = toggle ? style.toggledColor : style.pressedColor;
+            int alpha = toggle ? style.toggledAlpha : style.pressedAlpha;
+            mStatePaint.setStyle(Paint.Style.FILL);
+            mStatePaint.setShader(null);
+            mStatePaint.setColor(ControlStyle.overlayAlpha(color, alpha));
+            canvas.drawRoundRect(mStylePill, radius, radius, mStatePaint);
+        }
+        if (toggle && mIsToggled && style.toggleDot) {
+            float minSize = Math.min(getWidth(), getHeight());
+            float dotR = Math.max(Tools.dpToPx(1.8f), Math.min(Tools.dpToPx(3.5f), minSize * 0.065f));
+            float margin = Math.max(dotR * 1.6f, inset * 1.15f);
+            float cx = mStylePill.right - margin;
+            float cy = mStylePill.top + margin;
+            mDotPaint.setStyle(Paint.Style.FILL);
+            if (style.strokeWidthDp > 0) {
+                mDotPaint.setColor(style.strokeColor);
+                canvas.drawCircle(cx, cy, dotR + Tools.dpToPx(1.3f), mDotPaint);
+            }
+            mDotPaint.setColor(style.tintColor);
+            canvas.drawCircle(cx, cy, dotR, mDotPaint);
+        }
     }
 
 
@@ -319,6 +503,10 @@ public class ControlButton extends TextView implements ControlInterface {
 
     public void sendKeyPresses(boolean isDown){
         setActivated(isDown);
+        // Styled controls paint their pressed overlay from isActivated(); make
+        // sure a state flip always schedules a repaint even without a drawable
+        // background to propagate the state change through.
+        if (mStyle != null && mStyle.styled) invalidate();
         for(int keycode : mProperties.keycodes){
             if(keycode >= GLFW_KEY_UNKNOWN){
                 sendKeyPress(keycode, EfficientAndroidLWJGLKeycode.getLwjglChar(keycode), CallbackBridge.getCurrentMods(), isDown);

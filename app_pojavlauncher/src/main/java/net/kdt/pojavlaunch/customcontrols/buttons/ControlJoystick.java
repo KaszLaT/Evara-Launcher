@@ -11,6 +11,7 @@ import static net.kdt.pojavlaunch.customcontrols.gamepad.GamepadJoystick.DIRECTI
 import static net.kdt.pojavlaunch.customcontrols.gamepad.GamepadJoystick.DIRECTION_WEST;
 
 import android.annotation.SuppressLint;
+import android.graphics.Color;
 import android.view.View;
 
 import net.kdt.pojavlaunch.LwjglGlfwKeycode;
@@ -18,6 +19,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.customcontrols.gamepad.GamepadJoystick;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
 
@@ -112,9 +114,31 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
 
     @Override
     public void setBackground() {
-        setBorderWidth((int) Tools.dpToPx(getProperties().strokeWidth * (getControlLayoutParent().getLayoutScale()/100f)));
-        setBorderColor(getProperties().strokeColor);
-        setBackgroundColor(getProperties().bgColor);
+        ControlData props = getProperties();
+        ControlStyle.Resolved style = ControlStyle.resolve(props);
+        ControlLayout parent = getControlLayoutParent();
+        if (style.styled) {
+            setBackgroundColor(style.fillColor);
+            float strokeScale = parent == null ? 1f : Math.max(0.2f, parent.getLayoutScale() / 100f);
+            int widthPx = (int) (Tools.dpToPx(Math.max(0, style.strokeWidthDp)) * strokeScale);
+            int borderAlpha = style.strokeWidthDp <= 0
+                    ? 0 : ((style.strokeColor >>> 24) & 0xFF);
+            setBorderWidth(Math.max(0, widthPx));
+            // JoystickView re-applies mBorderAlpha inside setBorderColor, so
+            // alpha has to be stored before the colour is applied.
+            setBorderAlpha(borderAlpha);
+            setBorderColor((style.strokeColor & 0x00FFFFFF) | 0xFF000000);
+            setButtonColor(style.knobColor);
+            return;
+        }
+        // Classic Pojav joystick look — the original path, with the paint
+        // values a styled preset may have changed reset to their defaults.
+        float classicScale = parent == null ? 1f : parent.getLayoutScale() / 100f;
+        setBorderAlpha(255);
+        setButtonColor(Color.BLACK);
+        setBorderWidth((int) Tools.dpToPx(props.strokeWidth * classicScale));
+        setBorderColor(props.strokeColor);
+        setBackgroundColor(props.bgColor);
     }
 
     @Override

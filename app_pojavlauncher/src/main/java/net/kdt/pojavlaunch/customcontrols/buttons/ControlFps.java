@@ -118,6 +118,17 @@ public class ControlFps extends ControlButton {
     }
 
     @Override
+    protected void applyBaseTextTint() {
+        // ControlFps paints its own number/unit colours (classic warm white or
+        // the styled preset's glyph tint) inside render()/applyLook().
+    }
+
+    @Override
+    protected void onStyleChanged() {
+        render();
+    }
+
+    @Override
     protected void onVisibilityChanged(android.view.View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
         if (visibility == VISIBLE) {
@@ -166,6 +177,8 @@ public class ControlFps extends ControlButton {
                 : mState == STATE_WARMING ? "0" : "--";
         ControlData props = getProperties();
         boolean showUnit = props == null || props.fpsShowUnit;
+        boolean styled = mStyle != null && mStyle.styled;
+        setTextColor(styled ? mStyle.tintColor : 0xFFF7F4EE);
         applyLook(props);
         if (!showUnit) {
             setText(number);
@@ -176,7 +189,10 @@ public class ControlFps extends ControlButton {
         int unitStart = number.length();
         out.setSpan(new RelativeSizeSpan(0.66f), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        out.setSpan(new ForegroundColorSpan(0x9AF2F3F5), unitStart, text.length(),
+        int unitColor = styled
+                ? ((mStyle.tintColor & 0x00FFFFFF) | (0x9A << 24))
+                : 0x9AF2F3F5;
+        out.setSpan(new ForegroundColorSpan(unitColor), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         out.setSpan(new StyleSpan(Typeface.NORMAL), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -200,7 +216,8 @@ public class ControlFps extends ControlButton {
         if (Math.abs(getTextSize() / getResources().getDisplayMetrics().scaledDensity - sp) > 0.4f) {
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
         }
-        boolean transparent = ((props.bgColor >>> 24) == 0) && props.strokeWidth <= 0f;
+        boolean styled = mStyle != null && mStyle.styled;
+        boolean transparent = !styled && ((props.bgColor >>> 24) == 0) && props.strokeWidth <= 0f;
         if (transparent) setShadowLayer(6f, 0f, 1f, 0xCC000000);
         else setShadowLayer(0f, 0f, 0f, 0);
     }
@@ -237,11 +254,16 @@ public class ControlFps extends ControlButton {
         super.onDraw(canvas);
         if (mPulseAlpha <= 0) return;
         mPulsePaint.setAlpha(mPulseAlpha);
-        float radius = computeCornerRadius(getProperties().cornerRadius);
-        canvas.drawRoundRect(0, 0, getWidth(), getHeight(), radius, radius, mPulsePaint);
+        boolean styled = mStyle != null && mStyle.styled;
+        float inset = styled ? getStyledInsetPx() : 0f;
+        float radius = styled ? getStyledRadiusPx(mStyle, inset)
+                : computeCornerRadius(getProperties().cornerRadius);
+        float left = inset, top = inset;
+        float right = getWidth() - inset, bottom = getHeight() - inset;
+        canvas.drawRoundRect(left, top, right, bottom, radius, radius, mPulsePaint);
         // one brighter hairline along the top edge, so the flash reads as glass
         mPulsePaint.setAlpha(Math.min(255, mPulseAlpha * 3));
         float edge = 1.6f * getResources().getDisplayMetrics().density;
-        canvas.drawRoundRect(0, 0, getWidth(), edge * 2f, radius, radius, mPulsePaint);
+        canvas.drawRoundRect(left, top, right, top + edge * 2f, radius, radius, mPulsePaint);
     }
 }

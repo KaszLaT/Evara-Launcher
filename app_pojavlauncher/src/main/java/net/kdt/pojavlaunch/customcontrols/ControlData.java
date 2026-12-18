@@ -120,6 +120,19 @@ public class ControlData {
     /** Whether the small "FPS" unit is drawn after the number. */
     public boolean fpsShowUnit = true;
 
+    /* ── Evara 3.4 switchable control style overrides ─────────────────────
+       All four are optional and default to "inherit", so old layouts keep
+       their exact look while any single control can opt into (or out of) the
+       frosted-white glass style independently of the global preset. */
+    /** Per-control style preset override; null/empty inherits the global preset. */
+    public String stylePreset;
+    /** Custom glyph (text/icon) colour for styled presets; 0 = inherit global/preset. */
+    public int styleTint = 0;
+    /** Custom fill tint for styled presets; 0 = inherit preset/global. */
+    public int styleFill = 0;
+    /** Custom rim/border colour for styled presets; 0 = inherit global/preset. */
+    public int styleStroke = 0;
+
     /** {@code true} when this control is the live FPS read-out. */
     public boolean isFpsControl() {
         if (keycodes == null) return false;
@@ -228,6 +241,10 @@ public class ControlData {
         this.iconTint = controlData.iconTint;
         this.fpsTextSize = controlData.fpsTextSize;
         this.fpsShowUnit = controlData.fpsShowUnit;
+        this.stylePreset = controlData.stylePreset;
+        this.styleTint = controlData.styleTint;
+        this.styleFill = controlData.styleFill;
+        this.styleStroke = controlData.styleStroke;
     }
 
     public static ControlData[] getSpecialButtons() {

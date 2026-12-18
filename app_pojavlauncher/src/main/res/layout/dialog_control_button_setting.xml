@@ -585,6 +585,88 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- ── EVARA 3.4 · STYLE OVERRIDES (optional, inherit global) ── -->
+    <LinearLayout
+        android:id="@+id/btnedit_group_style"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:paddingEnd="5dp"
+            android:text="Button style"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/btnedit_row_style_preset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingEnd="8dp"
+                android:text="Style override" />
+
+            <Spinner
+                android:id="@+id/editStylePreset_spinner"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent" />
+        </LinearLayout>
+
+        <fr.spse.extended_view.ExtendedTextView
+            android:id="@+id/editStyleFill_textView"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:background="?attr/selectableItemBackground"
+            android:drawableEnd="@drawable/spinner_arrow_right"
+            android:gravity="center_vertical"
+            android:paddingEnd="5dp"
+            android:text="Fill override"
+            app:drawableEndIntegerScaling="true"
+            app:drawableEndSize="20dp" />
+
+        <fr.spse.extended_view.ExtendedTextView
+            android:id="@+id/editStyleStroke_textView"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:background="?attr/selectableItemBackground"
+            android:drawableEnd="@drawable/spinner_arrow_right"
+            android:gravity="center_vertical"
+            android:paddingEnd="5dp"
+            android:text="Rim override"
+            app:drawableEndIntegerScaling="true"
+            app:drawableEndSize="20dp" />
+
+        <fr.spse.extended_view.ExtendedTextView
+            android:id="@+id/editStyleTint_textView"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:background="?attr/selectableItemBackground"
+            android:drawableEnd="@drawable/spinner_arrow_right"
+            android:gravity="center_vertical"
+            android:paddingEnd="5dp"
+            android:text="Tint override"
+            app:drawableEndIntegerScaling="true"
+            app:drawableEndSize="20dp" />
+
+        <fr.spse.extended_view.ExtendedTextView
+            android:id="@+id/editStyleReset_textView"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:paddingEnd="5dp"
+            android:text="Reset style overrides (inherit global)" />
+    </LinearLayout>
+
     <!-- ── FPS ELEMENT (only shown for the FPS read-out) ── -->
     <LinearLayout
         android:id="@+id/btnedit_group_fps"

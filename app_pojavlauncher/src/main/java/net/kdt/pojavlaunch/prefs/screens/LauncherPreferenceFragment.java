@@ -47,6 +47,7 @@ import net.kdt.pojavlaunch.performance.SessionStats;
 import net.kdt.pojavlaunch.performance.ThermalGovernor;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
+import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.discord.DiscordPresenceManager;
 import net.kdt.pojavlaunch.fragments.GamepadMapperFragment;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
@@ -797,6 +798,56 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Custom Controls", "Design your own on-screen buttons and layout", null)
                         .setAction(() -> startActivity(new android.content.Intent(
                                 requireContext(), net.kdt.pojavlaunch.CustomControlsActivity.class))));
+                // ── Evara 3.4 · switchable control-button style ─────────
+                // Styling only: input, hit boxes, positions and layout stay
+                // identical. Classic is the default so nothing changes until
+                // the player opts into another preset.
+                items.add(new SettingItem(ControlStyle.KEY_PRESET, SettingItem.TYPE_DROPDOWN,
+                        "Control button style",
+                        "Frosted glass look for on-screen controls. Pojav Classic keeps the original buttons",
+                        ControlStyle.PRESET_CLASSIC)
+                        .setDropdownOptions(ControlStyle.PRESET_LABELS, ControlStyle.PRESET_VALUES));
+                items.add(new SettingItem(ControlStyle.KEY_FILL, SettingItem.TYPE_DROPDOWN,
+                        "Glass fill tint", "Base colour of the frosted button fill", "#FF111216")
+                        .setDropdownOptions(ControlStyle.FILL_LABELS, ControlStyle.FILL_VALUES));
+                items.add(new SettingItem(ControlStyle.KEY_FILL_OPACITY, SettingItem.TYPE_SLIDER,
+                        "Fill opacity", "How solid the glass fill looks", 30)
+                        .setSliderConfig(0, 100, 1, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_GRADIENT, SettingItem.TYPE_SLIDER,
+                        "Glass gradient", "Light-to-shade falloff across each button", 0)
+                        .setSliderConfig(0, 100, 1, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_STROKE, SettingItem.TYPE_DROPDOWN,
+                        "Rim colour", "Colour of the thin border around each button", "#FFFFFFFF")
+                        .setDropdownOptions(ControlStyle.STROKE_LABELS, ControlStyle.STROKE_VALUES));
+                items.add(new SettingItem(ControlStyle.KEY_STROKE_WIDTH, SettingItem.TYPE_SLIDER,
+                        "Rim thickness", "Border width in density-independent pixels", 0)
+                        .setSliderConfig(0, 8, 1, " dp"));
+                items.add(new SettingItem(ControlStyle.KEY_CORNER_SCALE, SettingItem.TYPE_SLIDER,
+                        "Corner roundness", "Scales each button's own corner radius (100% = original shape)", 100)
+                        .setSliderConfig(0, 400, 10, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_SHADOW, SettingItem.TYPE_SLIDER,
+                        "Drop shadow", "Soft shadow underneath the glass button", 0)
+                        .setSliderConfig(0, 100, 1, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_GLOW, SettingItem.TYPE_SLIDER,
+                        "Rim glow", "Luminous halo hugging the rim", 0)
+                        .setSliderConfig(0, 100, 1, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_TINT, SettingItem.TYPE_DROPDOWN,
+                        "Label & icon tint", "Colour of labels, arrows and monochrome icons", "#FFFFFFFF")
+                        .setDropdownOptions(ControlStyle.TINT_LABELS, ControlStyle.TINT_VALUES));
+                items.add(new SettingItem(ControlStyle.KEY_PRESSED_COLOR, SettingItem.TYPE_DROPDOWN,
+                        "Pressed overlay", "Tint shown while a button is held down", "#FFFFFFFF")
+                        .setDropdownOptions(ControlStyle.OVERLAY_LABELS, ControlStyle.OVERLAY_VALUES));
+                items.add(new SettingItem(ControlStyle.KEY_PRESSED_ALPHA, SettingItem.TYPE_SLIDER,
+                        "Pressed overlay strength", "How strongly the pressed tint shows", 24)
+                        .setSliderConfig(0, 100, 1, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_TOGGLED_COLOR, SettingItem.TYPE_DROPDOWN,
+                        "Toggled overlay", "Tint shown while a toggle button is active", "#FFFFFFFF")
+                        .setDropdownOptions(ControlStyle.OVERLAY_LABELS, ControlStyle.OVERLAY_VALUES));
+                items.add(new SettingItem(ControlStyle.KEY_TOGGLED_ALPHA, SettingItem.TYPE_SLIDER,
+                        "Toggled overlay strength", "How strongly active toggles are highlighted", 24)
+                        .setSliderConfig(0, 100, 1, " %"));
+                items.add(new SettingItem(ControlStyle.KEY_TOGGLE_DOT, SettingItem.TYPE_SWITCH,
+                        "Toggle indicator dot", "Show a small dot on buttons that are switched on", false));
                 items.add(new SettingItem("buttonscale", SettingItem.TYPE_SLIDER,
                         "Button size", "Size of the on-screen buttons", 100)
                         .setSliderConfig(20, 200, 10, " %"));
@@ -1426,6 +1477,14 @@ public class LauncherPreferenceFragment extends Fragment {
     }
 
     private boolean isItemVisibleInternal(SettingItem item, SharedPreferences draftPrefs) {
+        // Tuning rows only make sense while a styled preset is active; picking
+        // Pojav Classic (the default) leaves only the preset chooser visible.
+        if (item.key != null && item.key.startsWith("control_style_")
+                && !ControlStyle.KEY_PRESET.equals(item.key)) {
+            String preset = ControlStyle.validPreset(
+                    draftPrefs.getString(ControlStyle.KEY_PRESET, ControlStyle.PRESET_CLASSIC));
+            return !ControlStyle.PRESET_CLASSIC.equals(preset);
+        }
         if ("notification_permission_request".equals(item.key)) {
             Activity activity = getActivity();
             return !(activity instanceof LauncherActivity)
@@ -2052,11 +2111,26 @@ public class LauncherPreferenceFragment extends Fragment {
                                 .onPick(which -> {
                                     String chosenVal = item.dropdownValues[which];
                                     Runnable apply = () -> {
+                                        Context ctx = holder.itemView.getContext();
                                         mPrefs.edit().putString(item.key, chosenVal).apply();
                                         net.kdt.pojavlaunch.prefs.SharedSettings.mirror(
-                                                holder.itemView.getContext(), item.key, chosenVal);
+                                                ctx, item.key, chosenVal);
+                                        if (ControlStyle.KEY_PRESET.equals(item.key)) {
+                                            // Choosing a preset writes its coherent tuning defaults
+                                            // (fill, rim, shadow, glow, tint, overlays) so every
+                                            // slider below starts from a matching recipe; the user
+                                            // can then tweak any value individually.
+                                            Map<String, Object> presetValues =
+                                                    ControlStyle.presetPreferenceValues(chosenVal);
+                                            SharedPreferences.Editor styleEditor = mPrefs.edit();
+                                            for (Map.Entry<String, Object> entry : presetValues.entrySet()) {
+                                                ControlStyle.putPreference(styleEditor, entry.getKey(), entry.getValue());
+                                                net.kdt.pojavlaunch.prefs.SharedSettings.mirror(
+                                                        ctx, entry.getKey(), entry.getValue());
+                                            }
+                                            styleEditor.apply();
+                                        }
                                         if ("game_renderer".equals(item.key)) {
-                                            Context ctx = holder.itemView.getContext();
                                             if ("vulkan_zink".equals(chosenVal)
                                                     && !Tools.checkVulkanSupport(ctx.getPackageManager())) {
                                                 Toast.makeText(ctx,
@@ -2071,9 +2145,10 @@ public class LauncherPreferenceFragment extends Fragment {
                                         }
                                         tvSpinner.setText(item.dropdownEntries[which]);
                                         markDirty();
-                                        if (PerformanceMode.PREF_KEY.equals(item.key)) {
-                                            // The mode summary and the two policy cards are rendered
-                                            // from the resolved policy, so the list is rebuilt from the
+                                        if (PerformanceMode.PREF_KEY.equals(item.key)
+                                                || ControlStyle.KEY_PRESET.equals(item.key)) {
+                                            // The mode summary / style tuning rows are rendered from the
+                                            // resolved draft settings, so the list is rebuilt from the
                                             // draft settings — the refresh the search filter already
                                             // uses — rather than patching row text and risking stale copy.
                                             holder.itemView.post(() -> {

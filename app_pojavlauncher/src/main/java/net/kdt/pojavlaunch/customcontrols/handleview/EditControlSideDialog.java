@@ -30,6 +30,7 @@ import net.kdt.pojavlaunch.colorselector.ColorSelector;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
 import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
+import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.customcontrols.LauncherControlImportHost;
 import net.kdt.pojavlaunch.customcontrols.commands.ChatCommandEngine;
 import net.kdt.pojavlaunch.customcontrols.commands.CommandScriptHighlighter;
@@ -83,6 +84,9 @@ public class EditControlSideDialog extends SideDialogView {
     private int mFpsSavedBgColor = 0;
     private TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView;
     private TextView mSelectBackgroundColor, mSelectStrokeColor;
+    // Evara 3.4 — optional per-control style overrides (inherit global by default)
+    private Spinner mStylePresetSpinner;
+    private TextView mStyleFillRow, mStyleStrokeRow, mStyleTintRow, mStyleResetRow;
     private ArrayAdapter<String> mAdapter;
     private List<String> mSpecialArray;
     private CheckBox mDisplayInGameCheckbox, mDisplayInMenuCheckbox;
@@ -350,6 +354,18 @@ public class EditControlSideDialog extends SideDialogView {
         // Chat command field is only relevant for the "Command" special button
         mCommandEditText.setText(data.command == null ? "" : data.command);
         updateCommandVisibility();
+
+        // Evara 3.4 — reflect this control's optional style overrides.
+        if (mStylePresetSpinner != null) {
+            boolean previousInternal = internalChanges;
+            internalChanges = true;
+            int pos = ControlStyle.presetSpinnerIndex(data.stylePreset);
+            if (mStylePresetSpinner.getSelectedItemPosition() != pos) {
+                mStylePresetSpinner.setSelection(pos, false);
+            }
+            internalChanges = previousInternal;
+        }
+        updateStyleRowLabels(data);
     }
 
     /**
@@ -463,6 +479,14 @@ public class EditControlSideDialog extends SideDialogView {
         adapter.setDropDownViewResource(R.layout.item_editor_dropdown);
 
         mOrientationSpinner.setAdapter(adapter);
+
+        // Evara 3.4 — per-control style override spinner (first entry = inherit)
+        if (mStylePresetSpinner != null) {
+            ArrayAdapter<String> styleAdapter = new ArrayAdapter<>(mDialogContent.getContext(),
+                    R.layout.item_centered_textview, ControlStyle.PRESET_SPINNER_LABELS);
+            styleAdapter.setDropDownViewResource(R.layout.item_editor_dropdown);
+            mStylePresetSpinner.setAdapter(styleAdapter);
+        }
     }
 
     /**
@@ -582,6 +606,11 @@ public class EditControlSideDialog extends SideDialogView {
         mIconClearButton = mDialogContent.findViewById(R.id.control_icon_clear);
         mIconTintApplyButton = mDialogContent.findViewById(R.id.control_icon_tint_apply);
         mIconTintInput = mDialogContent.findViewById(R.id.control_icon_tint_input);
+        mStylePresetSpinner = mDialogContent.findViewById(R.id.editStylePreset_spinner);
+        mStyleFillRow = mDialogContent.findViewById(R.id.editStyleFill_textView);
+        mStyleStrokeRow = mDialogContent.findViewById(R.id.editStyleStroke_textView);
+        mStyleTintRow = mDialogContent.findViewById(R.id.editStyleTint_textView);
+        mStyleResetRow = mDialogContent.findViewById(R.id.editStyleReset_textView);
 
         mCommandTextView = mDialogContent.findViewById(R.id.editCommand_textView);
         mCommandEditText = mDialogContent.findViewById(R.id.editCommand_editText);
@@ -885,6 +914,162 @@ public class EditControlSideDialog extends SideDialogView {
             });
             appearColor(!isAtRight(), mCurrentlyEditedButton.getProperties().bgColor);
         });
+
+        // ── Evara 3.4 — per-control style overrides ────────────────────
+        if (mStylePresetSpinner != null) {
+            mStylePresetSpinner.setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
+                // Spinner notifications can arrive late (after loadValues has
+                // already moved the selection), so always read the live position
+                // and ignore no-op events instead of trusting `position`.
+                if (internalChanges || mCurrentlyEditedButton == null) return;
+                if (mStylePresetSpinner.getSelectedItemPosition() < 0) return;
+                int selected = mStylePresetSpinner.getSelectedItemPosition();
+                if (selected >= ControlStyle.PRESET_SPINNER_VALUES.length) return;
+                String value = ControlStyle.PRESET_SPINNER_VALUES[selected];
+                String normalized = (value == null || value.isEmpty()) ? null : value;
+                ControlData props = mCurrentlyEditedButton.getProperties();
+                boolean same = normalized == null
+                        ? (props.stylePreset == null || props.stylePreset.isEmpty())
+                        : normalized.equals(props.stylePreset);
+                if (same) return;
+                props.stylePreset = normalized;
+                refreshEditedControlStyle();
+            });
+        }
+
+        if (mStyleFillRow != null) {
+            mStyleFillRow.setOnClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return;
+                ControlData props = mCurrentlyEditedButton.getProperties();
+                ControlStyle.Resolved current = ControlStyle.resolve(props);
+                int startColor = props.styleFill != 0 ? props.styleFill
+                        : (current.styled ? current.fillSourceColor : 0xFFEFF1F6);
+                mColorSelector.setAlphaEnabled(true);
+                mColorSelector.setColorSelectionListener(color -> {
+                    if (mCurrentlyEditedButton == null) return;
+                    mCurrentlyEditedButton.getProperties().styleFill = color;
+                    refreshEditedControlStyle();
+                });
+                appearColor(!isAtRight(), startColor);
+            });
+            mStyleFillRow.setOnLongClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return false;
+                mCurrentlyEditedButton.getProperties().styleFill = 0;
+                refreshEditedControlStyle();
+                return true;
+            });
+        }
+
+        if (mStyleStrokeRow != null) {
+            mStyleStrokeRow.setOnClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return;
+                ControlData props = mCurrentlyEditedButton.getProperties();
+                ControlStyle.Resolved current = ControlStyle.resolve(props);
+                int startColor = props.styleStroke != 0 ? props.styleStroke
+                        : (current.styled ? current.strokeColor : 0xFFFFFFFF);
+                mColorSelector.setAlphaEnabled(true);
+                mColorSelector.setColorSelectionListener(color -> {
+                    if (mCurrentlyEditedButton == null) return;
+                    mCurrentlyEditedButton.getProperties().styleStroke = color;
+                    refreshEditedControlStyle();
+                });
+                appearColor(!isAtRight(), startColor);
+            });
+            mStyleStrokeRow.setOnLongClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return false;
+                mCurrentlyEditedButton.getProperties().styleStroke = 0;
+                refreshEditedControlStyle();
+                return true;
+            });
+        }
+
+        if (mStyleTintRow != null) {
+            mStyleTintRow.setOnClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return;
+                ControlData props = mCurrentlyEditedButton.getProperties();
+                ControlStyle.Resolved current = ControlStyle.resolve(props);
+                int startColor = props.styleTint != 0 ? props.styleTint
+                        : (current.styled ? current.tintColor : 0xFFFFFFFF);
+                startColor |= 0xFF000000;
+                mColorSelector.setAlphaEnabled(false);
+                mColorSelector.setColorSelectionListener(color -> {
+                    if (mCurrentlyEditedButton == null) return;
+                    mCurrentlyEditedButton.getProperties().styleTint = color | 0xFF000000;
+                    refreshEditedControlStyle();
+                });
+                appearColor(!isAtRight(), startColor);
+            });
+            mStyleTintRow.setOnLongClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return false;
+                mCurrentlyEditedButton.getProperties().styleTint = 0;
+                refreshEditedControlStyle();
+                return true;
+            });
+        }
+
+        if (mStyleResetRow != null) {
+            mStyleResetRow.setOnClickListener(v -> {
+                if (mCurrentlyEditedButton == null) return;
+                ControlData props = mCurrentlyEditedButton.getProperties();
+                props.stylePreset = null;
+                props.styleFill = 0;
+                props.styleStroke = 0;
+                props.styleTint = 0;
+                if (mStylePresetSpinner != null) {
+                    boolean previousInternal = internalChanges;
+                    internalChanges = true;
+                    mStylePresetSpinner.setSelection(0, false);
+                    internalChanges = previousInternal;
+                }
+                refreshEditedControlStyle();
+            });
+        }
+    }
+
+    /** Repaint the edited control after a style override changed. */
+    private void refreshEditedControlStyle() {
+        if (mCurrentlyEditedButton == null) return;
+        mCurrentlyEditedButton.setBackground();
+        mCurrentlyEditedButton.getControlView().invalidate();
+        updateStyleRowLabels(mCurrentlyEditedButton.getProperties());
+    }
+
+    private static String shortHexColor(int color) {
+        return String.format(java.util.Locale.US, "#%08X", color);
+    }
+
+    private void updateStyleRowLabels(ControlData data) {
+        if (data == null) return;
+        // Colour overrides only do something while the control resolves to a
+        // styled preset (global or per-control). Hide them for classic so no
+        // row offers a picker that would have no visible effect.
+        boolean styled = ControlStyle.resolve(data).styled;
+        int overrideVisibility = styled ? View.VISIBLE : View.GONE;
+        boolean hasOverride = (data.stylePreset != null && !data.stylePreset.trim().isEmpty())
+                || data.styleFill != 0 || data.styleStroke != 0 || data.styleTint != 0;
+        if (mStyleFillRow != null) {
+            mStyleFillRow.setVisibility(overrideVisibility);
+            mStyleFillRow.setText(data.styleFill != 0
+                    ? "Fill override (" + shortHexColor(data.styleFill) + ")"
+                    : "Fill override (inherit)");
+        }
+        if (mStyleStrokeRow != null) {
+            mStyleStrokeRow.setVisibility(overrideVisibility);
+            mStyleStrokeRow.setText(data.styleStroke != 0
+                    ? "Rim override (" + shortHexColor(data.styleStroke) + ")"
+                    : "Rim override (inherit)");
+        }
+        if (mStyleTintRow != null) {
+            mStyleTintRow.setVisibility(overrideVisibility);
+            mStyleTintRow.setText(data.styleTint != 0
+                    ? "Tint override (" + shortHexColor(data.styleTint) + ")"
+                    : "Tint override (inherit)");
+        }
+        if (mStyleResetRow != null) {
+            // Keep Reset reachable for a classic opt-out or hidden overrides
+            // so no stored override can become impossible to clear.
+            mStyleResetRow.setVisibility(styled || hasOverride ? View.VISIBLE : View.GONE);
+        }
     }
 
     // ═══════════════ Phase 3 — Command Studio editor ═══════════════
