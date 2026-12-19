@@ -14,6 +14,7 @@ public final class MacroPrinter {
         if (action == null) return "—";
         if (action.isWait()) return "WAIT " + action.delayMs + " ms";
         if (action.isKey()) return "KEY " + EfficientAndroidLWJGLKeycode.getKeyName(action.keycode);
+        if (action.isMouse()) return "MOUSE " + MacroAction.mouseButtonName(action.mouseButton);
         return "ACTION(" + action.normalizedType() + ")";
     }
 

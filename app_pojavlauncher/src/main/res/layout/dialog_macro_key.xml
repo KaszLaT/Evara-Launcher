@@ -18,12 +18,12 @@
     <TextView
         android:id="@+id/dmk_title"
         style="@style/AuHeroTitle"
-        android:text="Add key tap" />
+        android:text="Add tap" />
 
     <TextView
         style="@style/AuFieldLabel"
         android:layout_marginTop="16dp"
-        android:text="KEY" />
+        android:text="KEY OR MOUSE" />
 
     <Spinner
         android:id="@+id/dmk_spinner"
@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="9dp"
         android:lineSpacingExtra="1dp"
-        android:text="Sends one paired key down + up tap."
+        android:text="Sends one paired key or mouse down + up tap."
         android:textColor="@color/au_text_mid"
         android:textSize="11sp" />
 

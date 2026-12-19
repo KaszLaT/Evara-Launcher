@@ -26,6 +26,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import net.kdt.pojavlaunch.audio.LauncherMusic;
+import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.macros.MacroAction;
 import net.kdt.pojavlaunch.customcontrols.macros.MacroDefinition;
 import net.kdt.pojavlaunch.customcontrols.macros.MacroPrinter;
@@ -43,14 +44,17 @@ import java.util.Locale;
  *
  * <p>Two screens in one page: the macro library (create / rename / delete
  * independent macros) and the ordered step editor for the selected macro
- * (add / edit / reorder / remove key taps and millisecond waits). Every change
- * is written straight through {@link MacroRepository} so a macro button in the
- * game always reads the same persisted definitions.
+ * (add / edit / reorder / remove key taps, mouse clicks and millisecond
+ * waits). Every change is written straight through {@link MacroRepository} so
+ * a macro button in the game always reads the same persisted definitions.
  */
 public class MacroManagerActivity extends AppCompatActivity {
     private static final String STATE_EDITING_ID = "macro_editing_id";
     /** 24 hours — plenty for any macro, and keeps Handler delays sane. */
     private static final long MAX_WAIT_MS = 86_400_000L;
+    /** Picker-only tokens: the existing mouse-button control ids; keys are > 0. */
+    private static final int CHOICE_LMB = ControlData.SPECIALBTN_MOUSEPRI;
+    private static final int CHOICE_RMB = ControlData.SPECIALBTN_MOUSESEC;
     private static final String[] WAIT_PRESETS = {
             "0", "1", "5", "10",
             "20", "50", "100", "250",
@@ -62,7 +66,7 @@ public class MacroManagerActivity extends AppCompatActivity {
 
     private String mEditingId;
     private String mEditingName;
-    private int mLastKeycode = LwjglGlfwKeycode.GLFW_KEY_SPACE;
+    private int mLastChoice = LwjglGlfwKeycode.GLFW_KEY_SPACE;
     private Dialog mOpenDialog;
     private Dialog mConfirmDialog;
 
@@ -106,7 +110,7 @@ public class MacroManagerActivity extends AppCompatActivity {
         View back = findViewById(R.id.macro_back);
         back.setOnClickListener(v -> handleBack());
         mHeaderAction.setOnClickListener(v -> onHeaderAction());
-        findViewById(R.id.macro_add_key).setOnClickListener(v -> showKeyDialog(-1, 0));
+        findViewById(R.id.macro_add_key).setOnClickListener(v -> showKeyDialog(-1, null));
         findViewById(R.id.macro_add_wait).setOnClickListener(v -> showWaitDialog(-1, 0L));
 
         UiMotion.pressFeedback(back, mHeaderAction,
@@ -315,7 +319,7 @@ public class MacroManagerActivity extends AppCompatActivity {
 
         nameView.setText(name);
         summaryView.setText(steps == 0
-                ? "No steps yet — tap Edit steps to add key taps and waits."
+                ? "No steps yet — tap Edit steps to add key taps, mouse clicks and waits."
                 : MacroPrinter.summarize(actions, 4));
         countView.setText(steps + (steps == 1 ? " STEP" : " STEPS"));
 
@@ -353,7 +357,7 @@ public class MacroManagerActivity extends AppCompatActivity {
             }
         }
         if (steps == 0) {
-            mEditorSummary.setText("No steps yet — add key taps and waits in the exact order they should run.");
+            mEditorSummary.setText("No steps yet — add key taps, mouse clicks and waits in the exact order they should run.");
         } else {
             mEditorSummary.setText(steps + (steps == 1 ? " step" : " steps")
                     + "  ·  total wait " + totalWait + " ms"
@@ -395,6 +399,12 @@ public class MacroManagerActivity extends AppCompatActivity {
             typeChip.setText("WAIT");
             title.setText(delay + " ms");
             sub.setText(delay == 0L ? "Continues immediately" : "Exact wait · not rounded");
+        } else if (action.isMouse()) {
+            typeChip.setText("MOUSE");
+            title.setText(MacroAction.mouseButtonName(action.mouseButton));
+            sub.setText(action.mouseButton == LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT
+                    ? "Right mouse button · paired down + up click"
+                    : "Left mouse button · paired down + up click");
         } else {
             typeChip.setText("KEY");
             title.setText(EfficientAndroidLWJGLKeycode.getKeyName(action.keycode));
@@ -403,7 +413,7 @@ public class MacroManagerActivity extends AppCompatActivity {
 
         edit.setOnClickListener(v -> {
             if (action.isWait()) showWaitDialog(index, Math.max(0L, action.delayMs));
-            else showKeyDialog(index, action.keycode);
+            else showKeyDialog(index, action);
         });
         up.setAlpha(index == 0 ? 0.3f : 1f);
         down.setAlpha(index >= total - 1 ? 0.3f : 1f);
@@ -685,13 +695,8 @@ public class MacroManagerActivity extends AppCompatActivity {
         }
     }
 
-    private void showKeyDialog(final int editIndex, int initialKeycode) {
+    private void showKeyDialog(final int editIndex, @Nullable MacroAction existing) {
         final boolean editing = editIndex >= 0;
-        final List<Integer> keys = EfficientAndroidLWJGLKeycode.getSupportedKeys();
-        if (keys.isEmpty()) {
-            Toast.makeText(this, "No keyboard keys are available", Toast.LENGTH_SHORT).show();
-            return;
-        }
         View content = LayoutInflater.from(this).inflate(R.layout.dialog_macro_key, null, false);
         final TextView title = content.findViewById(R.id.dmk_title);
         final TextView preview = content.findViewById(R.id.dmk_preview);
@@ -699,43 +704,62 @@ public class MacroManagerActivity extends AppCompatActivity {
         final TextView ok = content.findViewById(R.id.dmk_ok);
         final Spinner spinner = content.findViewById(R.id.dmk_spinner);
 
-        title.setText(editing ? "Edit key tap" : "Add key tap");
+        title.setText(editing ? "Edit tap" : "Add tap");
         ok.setText(editing ? "Save" : "Add");
 
+        // The two primary mouse buttons share the picker with every mapped
+        // keyboard key. Their picker tokens are the existing special control
+        // ids: SPECIALBTN_MOUSEPRI = LMB, SPECIALBTN_MOUSESEC = RMB.
+        final List<Integer> choices = new ArrayList<>();
         final List<String> labels = new ArrayList<>();
-        for (int i = 0; i < keys.size(); i++) {
-            labels.add(EfficientAndroidLWJGLKeycode.getKeyName(keys.get(i)));
+        choices.add(CHOICE_LMB);
+        labels.add("LMB  ·  Left mouse click");
+        choices.add(CHOICE_RMB);
+        labels.add("RMB  ·  Right mouse click");
+        for (int key : EfficientAndroidLWJGLKeycode.getSupportedKeys()) {
+            choices.add(key);
+            labels.add(EfficientAndroidLWJGLKeycode.getKeyName(key));
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 R.layout.item_centered_textview, labels);
         adapter.setDropDownViewResource(R.layout.item_editor_dropdown);
         spinner.setAdapter(adapter);
 
-        int wanted = editing ? initialKeycode : mLastKeycode;
-        int start = keys.indexOf(wanted);
-        if (start < 0) start = keys.indexOf(LwjglGlfwKeycode.GLFW_KEY_SPACE);
+        int wanted = mLastChoice;
+        if (editing) {
+            if (existing != null && existing.isMouse()) {
+                wanted = existing.mouseButton == LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT
+                        ? CHOICE_RMB : CHOICE_LMB;
+            } else if (existing != null) {
+                wanted = existing.keycode;
+            } else {
+                wanted = LwjglGlfwKeycode.GLFW_KEY_SPACE;
+            }
+        }
+        int start = choices.indexOf(wanted);
+        if (start < 0) start = choices.indexOf(LwjglGlfwKeycode.GLFW_KEY_SPACE);
         if (start < 0) start = 0;
-        final int[] chosen = new int[]{keys.get(start)};
+        final int[] chosen = new int[]{choices.get(start)};
         spinner.setSelection(start, false);
-        preview.setText(describeKey(chosen[0]));
+        preview.setText(describeChoice(chosen[0]));
 
         spinner.setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
-            if (position < 0 || position >= keys.size()) return;
-            chosen[0] = keys.get(position);
-            preview.setText(describeKey(chosen[0]));
+            if (position < 0 || position >= choices.size()) return;
+            chosen[0] = choices.get(position);
+            preview.setText(describeChoice(chosen[0]));
         });
 
         cancel.setOnClickListener(v -> {
             if (mOpenDialog != null) mOpenDialog.dismiss();
         });
         ok.setOnClickListener(v -> {
-            int keycode = chosen[0];
-            if (!EfficientAndroidLWJGLKeycode.isSupportedKey(keycode)) {
-                Toast.makeText(this, "Pick a supported key", Toast.LENGTH_SHORT).show();
+            int choice = chosen[0];
+            MacroAction action = actionForChoice(choice);
+            if (action == null) {
+                Toast.makeText(this, "Pick a supported key or mouse button", Toast.LENGTH_SHORT).show();
                 return;
             }
             List<MacroAction> next = new ArrayList<>(mActions);
-            MacroAction action = MacroAction.key(keycode);
             if (editing) {
                 if (editIndex < 0 || editIndex >= next.size()) return;
                 next.set(editIndex, action);
@@ -743,7 +767,7 @@ public class MacroManagerActivity extends AppCompatActivity {
                 next.add(action);
             }
             if (commitActions(next)) {
-                mLastKeycode = keycode;
+                mLastChoice = choice;
                 if (mOpenDialog != null) mOpenDialog.dismiss();
             }
         });
@@ -751,9 +775,32 @@ public class MacroManagerActivity extends AppCompatActivity {
         showCardDialog(content, 440, null);
     }
 
-    private static String describeKey(int keycode) {
-        return "Sends " + EfficientAndroidLWJGLKeycode.getKeyName(keycode)
-                + " (GLFW " + keycode + ") as one paired key-down + key-up tap.";
+    @Nullable
+    private static MacroAction actionForChoice(int choice) {
+        if (choice == CHOICE_LMB) {
+            return MacroAction.mouse(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT);
+        }
+        if (choice == CHOICE_RMB) {
+            return MacroAction.mouse(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT);
+        }
+        if (EfficientAndroidLWJGLKeycode.isSupportedKey(choice)) {
+            return MacroAction.key(choice);
+        }
+        return null;
+    }
+
+    private static String describeChoice(int choice) {
+        if (choice == CHOICE_LMB) {
+            return "Sends LMB (left mouse button) as one paired mouse-down + mouse-up click.";
+        }
+        if (choice == CHOICE_RMB) {
+            return "Sends RMB (right mouse button) as one paired mouse-down + mouse-up click.";
+        }
+        if (!EfficientAndroidLWJGLKeycode.isSupportedKey(choice)) {
+            return "Pick a supported key or mouse button.";
+        }
+        return "Sends " + EfficientAndroidLWJGLKeycode.getKeyName(choice)
+                + " (GLFW " + choice + ") as one paired key-down + key-up tap.";
     }
 
     private void confirmDelete(final MacroDefinition macro) {

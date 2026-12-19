@@ -193,6 +193,14 @@ public final class MacroExecutor {
                 continue;
             }
 
+            if (MacroAction.TYPE_MOUSE.equals(type)) {
+                final int mouseButton = action.mouseButton;
+                sIndex++;
+                processed++;
+                dispatchMouseTap(mouseButton);
+                continue;
+            }
+
             // Unknown action type: skip defensively.
             sIndex++;
             processed++;
@@ -227,6 +235,42 @@ public final class MacroExecutor {
                 CallbackBridge.sendKeyPress(keycode, keyChar, mods, false);
             } catch (Throwable upError) {
                 Log.w(TAG, "Macro key up failed for key " + keycode, upError);
+            } finally {
+                CallbackBridge.holdingShift = savedShift;
+                CallbackBridge.holdingCtrl = savedCtrl;
+                CallbackBridge.holdingAlt = savedAlt;
+                CallbackBridge.holdingCapslock = savedCaps;
+                CallbackBridge.holdingNumlock = savedNum;
+            }
+        }
+    }
+
+    /**
+     * Sends one complete mouse-button click (down then up) through the same
+     * CallbackBridge path on-screen mouse buttons use. Modifiers are captured
+     * once and player-held modifier flags are restored afterwards.
+     */
+    private static void dispatchMouseTap(int mouseButton) {
+        if (!MacroAction.isSupportedMouseButton(mouseButton)) return;
+
+        final boolean savedShift = CallbackBridge.holdingShift;
+        final boolean savedCtrl = CallbackBridge.holdingCtrl;
+        final boolean savedAlt = CallbackBridge.holdingAlt;
+        final boolean savedCaps = CallbackBridge.holdingCapslock;
+        final boolean savedNum = CallbackBridge.holdingNumlock;
+        final int mods = CallbackBridge.getCurrentMods();
+
+        try {
+            try {
+                CallbackBridge.sendMouseKeycode(mouseButton, mods, true);
+            } catch (Throwable downError) {
+                Log.w(TAG, "Macro mouse down failed for button " + mouseButton, downError);
+            }
+        } finally {
+            try {
+                CallbackBridge.sendMouseKeycode(mouseButton, mods, false);
+            } catch (Throwable upError) {
+                Log.w(TAG, "Macro mouse up failed for button " + mouseButton, upError);
             } finally {
                 CallbackBridge.holdingShift = savedShift;
                 CallbackBridge.holdingCtrl = savedCtrl;

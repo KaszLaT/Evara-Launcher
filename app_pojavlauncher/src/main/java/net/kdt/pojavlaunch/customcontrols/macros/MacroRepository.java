@@ -205,6 +205,9 @@ public final class MacroRepository {
             if (MacroAction.TYPE_KEY.equals(type)) {
                 if (!EfficientAndroidLWJGLKeycode.isSupportedKey(action.keycode)) continue;
                 out.add(MacroAction.key(action.keycode));
+            } else if (MacroAction.TYPE_MOUSE.equals(type)) {
+                if (!MacroAction.isSupportedMouseButton(action.mouseButton)) continue;
+                out.add(MacroAction.mouse(action.mouseButton));
             } else if (MacroAction.TYPE_WAIT.equals(type)) {
                 out.add(MacroAction.waitMs(Math.max(0L, action.delayMs)));
             }
