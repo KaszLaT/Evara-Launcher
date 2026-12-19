@@ -772,6 +772,11 @@ public class ControlLayout extends FrameLayout {
 		if(mControlDialog != null) mControlDialog.adaptPanelPosition();
 	}
 
+	/** Refresh macro choices/bindings in the open control inspector. */
+	public void refreshMacroBindings(){
+		if(mControlDialog != null) mControlDialog.refreshMacros();
+	}
+
 
 	final HashMap<View, ControlInterface> mapTable = new HashMap<>();
 

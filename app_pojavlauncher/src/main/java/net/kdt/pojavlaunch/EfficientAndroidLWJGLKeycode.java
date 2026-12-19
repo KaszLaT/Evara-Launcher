@@ -207,6 +207,7 @@ public class EfficientAndroidLWJGLKeycode {
      * @param lwjglGlfwKeycode A GLFW key code macro (e.g., {@link LwjglGlfwKeycode#GLFW_KEY_W}).
      */
     public static char getLwjglChar(int lwjglGlfwKeycode){
+        if (!isSupportedKey(lwjglGlfwKeycode)) return '\u0000';
         int androidKeycode = sAndroidKeycodes[sLwjglKeycodesReversed[lwjglGlfwKeycode]];
         KeyEvent key = new KeyEvent(KeyEvent.ACTION_UP, androidKeycode);
         char charToSend;
@@ -223,6 +224,44 @@ public class EfficientAndroidLWJGLKeycode {
 
     public static short getValueByIndex(int index) {
         return sLwjglKeycodes[index];
+    }
+
+    /**
+     * True when {@code lwjglKey} is a real, mapped GLFW key that this class can
+     * dispatch (rejects {@link LwjglGlfwKeycode#GLFW_KEY_UNKNOWN} and any
+     * unmapped / out-of-range code). Used by the Macro Engine to validate
+     * actions and to keep its key picker honest.
+     */
+    public static boolean isSupportedKey(int lwjglKey) {
+        if (lwjglKey <= 0 || lwjglKey >= sLwjglKeycodesReversed.length) return false;
+        int index = sLwjglKeycodesReversed[lwjglKey];
+        return index >= 0 && index < sLwjglKeycodes.length && sLwjglKeycodes[index] == lwjglKey;
+    }
+
+    /**
+     * Human-readable name for a mapped GLFW key (the same label the control
+     * editing spinner shows, e.g. "A", "SPACE", "DPAD_UP"), or a safe fallback.
+     */
+    public static String getKeyName(int lwjglKey) {
+        if (!isSupportedKey(lwjglKey)) return "Key " + lwjglKey;
+        int index = getIndexByValue(lwjglKey);
+        String[] names = generateKeyName();
+        if (index >= 0 && index < names.length && names[index] != null) return names[index];
+        return "Key " + lwjglKey;
+    }
+
+    /**
+     * Stable list of every mapped GLFW key, deduplicated and in Android key
+     * order. Backs the key chooser in the macro editor.
+     */
+    public static java.util.List<Integer> getSupportedKeys() {
+        java.util.ArrayList<Integer> keys = new java.util.ArrayList<>();
+        java.util.HashSet<Integer> seen = new java.util.HashSet<>();
+        for (int i = 0; i < sAndroidKeycodes.length; i++) {
+            int key = sLwjglKeycodes[i];
+            if (isSupportedKey(key) && seen.add(key)) keys.add(key);
+        }
+        return keys;
     }
 
     public static int getIndexByKey(int key){

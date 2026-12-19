@@ -53,6 +53,8 @@ import net.kdt.pojavlaunch.customcontrols.ControlJoystickData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.CustomControls;
 import net.kdt.pojavlaunch.customcontrols.EditorExitable;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroExecutor;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroRepository;
 import net.kdt.pojavlaunch.customcontrols.keyboard.LwjglCharSender;
 import net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput;
 import net.kdt.pojavlaunch.customcontrols.mouse.GyroControl;
@@ -448,6 +450,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
             if (mControlLayout != null) mControlLayout.refreshControlStyles();
         } catch (Throwable ignored) {}
+        // Macro definitions may have been edited in the launcher process while
+        // the game was paused; pick up the new file and refresh any open
+        // macro-binding editor.
+        try {
+            MacroRepository.reloadIfChanged();
+            if (mControlLayout != null) mControlLayout.refreshMacroBindings();
+        } catch (Throwable ignored) {}
         // CS PERFORMANCE ENGINE: raise the game threads for as long as the session is
         // foregrounded, attach the thermal governor to the same heartbeat, and start measuring.
         net.kdt.pojavlaunch.performance.PerformanceEngine.onResume(this);
@@ -461,6 +470,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        // Never let a macro sequence keep injecting keys once the game loses
+        // foreground focus or the activity is torn down.
+        MacroExecutor.cancelAll();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onBackground(this);
         stopFpsTicker();
         if(mGameStateController!=null)mGameStateController.paused();
@@ -487,6 +499,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onStop() {
+        MacroExecutor.cancelAll();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onBackground(this);
         stopFpsTicker();
         net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setHostResumed(false);
@@ -497,6 +510,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
+        MacroExecutor.cancelAll();
         super.onDestroy();
         DiscordPresenceManager.get(this).setBrowsing();
         net.kdt.pojavlaunch.performance.GameSessionState.clear();
@@ -1074,6 +1088,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private void openCustomControls() {
         if(ingameControlsEditorListener == null || ingameControlsEditorArrayAdapter == null) return;
 
+        // Entering the in-game editor is a teardown boundary for macro runs.
+        MacroExecutor.cancelAll();
         mControlLayout.setModifiable(true);
         navDrawer.setAdapter(ingameControlsEditorArrayAdapter);
         navDrawer.setOnItemClickListener(ingameControlsEditorListener);
@@ -1232,6 +1248,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void exitEditor() {
+        MacroExecutor.cancelAll();
         try {
             mControlLayout.loadLayout((CustomControls)null);
             mControlLayout.setModifiable(false);

@@ -35,6 +35,7 @@ import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.customcontrols.commands.ChatCommandEngine;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroExecutor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import org.lwjgl.glfw.CallbackBridge;
@@ -450,8 +451,9 @@ public class ControlButton extends TextView implements ControlInterface {
                 //Else if we now are in bounds
                 if(mIsPointerOutOfBounds) {
                     getControlLayoutParent().onTouch(this, event);
-                    //RE-press the button
-                    if(getProperties().isSwipeable && !getProperties().isToggle){
+                    //RE-press the button (macro buttons fire once per gesture)
+                    if(getProperties().isSwipeable && !getProperties().isToggle
+                            && !getProperties().isMacroControl()){
                         sendKeyPresses(true);
                     }
                 }
@@ -460,7 +462,7 @@ public class ControlButton extends TextView implements ControlInterface {
 
             case MotionEvent.ACTION_DOWN: // 0
             case MotionEvent.ACTION_POINTER_DOWN: // 5
-                if(!getProperties().isToggle){
+                if(!getProperties().isToggle || getProperties().isMacroControl()){
                     sendKeyPresses(true);
                 }
                 break;
@@ -492,7 +494,9 @@ public class ControlButton extends TextView implements ControlInterface {
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean triggerToggle(){
         //returns true a the toggle system is triggered
-        if(mProperties.isToggle){
+        // Macro buttons are press-edge actions: a toggle flag must never turn
+        // them into "fire every other tap" or fire again on release.
+        if(mProperties.isToggle && !mProperties.isMacroControl()){
             mIsToggled = !mIsToggled;
             invalidate();
             sendKeyPresses(mIsToggled);
@@ -559,6 +563,12 @@ public class ControlButton extends TextView implements ControlInterface {
                 break;
             case ControlData.SPECIALBTN_FPS:
                 // Read-only control: ControlFps paints it, a press does nothing.
+                break;
+            case ControlData.SPECIALBTN_MACRO:
+                // Fire on the press edge only; release does nothing. The
+                // executor owns sequencing and cancellation, and a missing or
+                // cleared macro binding is a safe no-op there.
+                if (isDown) MacroExecutor.trigger(mProperties.macroId);
                 break;
         }
     }

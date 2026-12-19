@@ -41,6 +41,8 @@ public class ControlData {
      * path and undo snapshot keeps working with no schema change.
      */
     public static final int SPECIALBTN_FPS = -11;
+    /** Marker keycode for a control that triggers a Macro Engine sequence. */
+    public static final int SPECIALBTN_MACRO = -12;
 
     private static ControlData[] SPECIAL_BUTTONS;
     private static List<String> SPECIAL_BUTTON_NAME_ARRAY;
@@ -91,6 +93,13 @@ public class ControlData {
      * Null / empty for normal keycode-based buttons.
      */
     public String command;
+    /**
+     * Stable id of the {@link net.kdt.pojavlaunch.customcontrols.macros.MacroDefinition}
+     * this button triggers. Null for every non-macro button, so old layouts
+     * keep deserialising with no migration step.
+     */
+    public String macroId;
+
     /** Optional launcher-editor supplied PNG/WebP icon as a data URI. */
     public String customIcon;
 
@@ -138,6 +147,15 @@ public class ControlData {
         if (keycodes == null) return false;
         for (int keycode : keycodes) {
             if (keycode == SPECIALBTN_FPS) return true;
+        }
+        return false;
+    }
+
+    /** {@code true} when this control triggers a Macro Engine macro. */
+    public boolean isMacroControl() {
+        if (keycodes == null) return false;
+        for (int keycode : keycodes) {
+            if (keycode == SPECIALBTN_MACRO) return true;
         }
         return false;
     }
@@ -233,6 +251,7 @@ public class ControlData {
                 controlData.passThruEnabled
         );
         this.command = controlData.command;
+        this.macroId = controlData.macroId;
         this.customIcon = controlData.customIcon;
         this.iconType = controlData.iconType;
         this.iconPath = controlData.iconPath;
@@ -265,7 +284,11 @@ public class ControlData {
                     // this array and the keycode<->spinner mapping is derived from
                     // its size, so -1..-11 stay aligned; and the positional uses in
                     // CustomControls (indices 0..4) are untouched.
-                    new ControlData("FPS", new int[]{SPECIALBTN_FPS}, "${margin}", "${margin}")
+                    new ControlData("FPS", new int[]{SPECIALBTN_FPS}, "${margin}", "${margin}"),
+                    // Same append-last convention as FPS above: SPECIAL_Macro
+                    // lands at index 0 after buildSpecialButtonArray() reverses
+                    // the list, and no existing special index moves.
+                    new ControlData("Macro", new int[]{SPECIALBTN_MACRO}, "${margin}", "${margin}")
             };
         }
 

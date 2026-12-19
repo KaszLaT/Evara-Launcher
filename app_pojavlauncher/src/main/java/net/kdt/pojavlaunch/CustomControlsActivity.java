@@ -109,6 +109,12 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
             }
             if (mControlLayout != null) mControlLayout.refreshControlStyles();
         } catch (Throwable ignored) {}
+        // Macro definitions may have been edited while the Macro Engine page
+        // was open; refresh any inspector that is bound to a macro button.
+        try {
+            net.kdt.pojavlaunch.customcontrols.macros.MacroRepository.reloadIfChanged();
+            if (mControlLayout != null) mControlLayout.refreshMacroBindings();
+        } catch (Throwable ignored) {}
     }
 
     // ───────────────────────── drawer: layout + wiring ─────────────────────────
@@ -135,6 +141,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         bindDrawerAction(R.id.editor_tile_add_command, 3);
         bindDrawerAction(R.id.editor_tile_add_drawer, 1);
         bindDrawerAction(R.id.editor_tile_add_fps, 13);
+        bindDrawerAction(R.id.editor_tile_add_macro, 14);
         bindDrawerAction(R.id.editor_btn_undo, 10);
         bindDrawerAction(R.id.editor_btn_redo, 11);
         bindDrawerAction(R.id.editor_row_import, 4);
@@ -307,6 +314,39 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
                             net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface iface =
                                     (net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface) child;
                             if (iface.getProperties() == finalFps) {
+                                mControlLayout.editControlButton(iface);
+                                break;
+                            }
+                        }
+                    }
+                });
+                break;
+            }
+            case 14: {
+                android.util.Log.i("CustomControlsActivity", "Action: Add Macro button");
+                java.util.List<net.kdt.pojavlaunch.customcontrols.macros.MacroDefinition> macros =
+                        net.kdt.pojavlaunch.customcontrols.macros.MacroRepository.getAll();
+                net.kdt.pojavlaunch.customcontrols.macros.MacroDefinition chosen =
+                        macros.isEmpty()
+                                ? net.kdt.pojavlaunch.customcontrols.macros.MacroRepository.create("Macro")
+                                : macros.get(0);
+                if (chosen == null) {
+                    Toast.makeText(this, "Could not save macro — check storage", Toast.LENGTH_SHORT).show();
+                }
+                String label = chosen != null && chosen.name != null && !chosen.name.trim().isEmpty()
+                        ? chosen.name : "Macro";
+                ControlData macroData = new ControlData(label,
+                        new int[]{ControlData.SPECIALBTN_MACRO});
+                if (chosen != null) macroData.macroId = chosen.id;
+                mControlLayout.addControlButton(macroData);
+                final ControlData finalMacro = macroData;
+                mControlLayout.post(() -> {
+                    for (int i = 0; i < mControlLayout.getChildCount(); i++) {
+                        android.view.View child = mControlLayout.getChildAt(i);
+                        if (child instanceof net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface) {
+                            net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface iface =
+                                    (net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface) child;
+                            if (iface.getProperties() == finalMacro) {
                                 mControlLayout.editControlButton(iface);
                                 break;
                             }

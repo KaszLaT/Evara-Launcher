@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/mvs_card"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="18dp">
+
+    <TextView
+        android:id="@+id/dmk_title"
+        style="@style/AuHeroTitle"
+        android:text="Add key tap" />
+
+    <TextView
+        style="@style/AuFieldLabel"
+        android:layout_marginTop="16dp"
+        android:text="KEY" />
+
+    <Spinner
+        android:id="@+id/dmk_spinner"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:background="@drawable/bg_au_field"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp" />
+
+    <TextView
+        android:id="@+id/dmk_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="9dp"
+        android:lineSpacingExtra="1dp"
+        android:text="Sends one paired key down + up tap."
+        android:textColor="@color/au_text_mid"
+        android:textSize="11sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/dmk_cancel"
+            style="@style/AuBtnGhost"
+            android:layout_marginEnd="10dp"
+            android:text="Cancel" />
+
+        <TextView
+            android:id="@+id/dmk_ok"
+            style="@style/AuBtnPrimary"
+            android:text="Add" />
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>

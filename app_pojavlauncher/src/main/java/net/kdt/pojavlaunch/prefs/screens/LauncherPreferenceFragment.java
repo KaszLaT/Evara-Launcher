@@ -798,6 +798,12 @@ public class LauncherPreferenceFragment extends Fragment {
                         "Custom Controls", "Design your own on-screen buttons and layout", null)
                         .setAction(() -> startActivity(new android.content.Intent(
                                 requireContext(), net.kdt.pojavlaunch.CustomControlsActivity.class))));
+                // Evara 3.5 — Macro Engine manager: independent key/wait
+                // sequences bound to on-screen macro buttons.
+                items.add(new SettingItem("macro_engine_action", SettingItem.TYPE_ACTION,
+                        "Macro Engine", "Build ordered key-tap and wait sequences for macro buttons", null)
+                        .setAction(() -> startActivity(new android.content.Intent(
+                                requireContext(), net.kdt.pojavlaunch.MacroManagerActivity.class))));
                 // ── Evara 3.4 · switchable control-button style ─────────
                 // Styling only: input, hit boxes, positions and layout stay
                 // identical. Classic is the default so nothing changes until

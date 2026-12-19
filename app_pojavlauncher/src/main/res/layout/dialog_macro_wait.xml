@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/mvs_card"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="18dp">
+
+    <TextView
+        android:id="@+id/dmw_title"
+        style="@style/AuHeroTitle"
+        android:text="Add wait" />
+
+    <TextView
+        style="@style/AuFieldLabel"
+        android:layout_marginTop="16dp"
+        android:text="DELAY (MILLISECONDS)" />
+
+    <EditText
+        android:id="@+id/dmw_input"
+        style="@style/AuInput"
+        android:autofillHints="@null"
+        android:hint="e.g. 10"
+        android:imeOptions="actionDone"
+        android:inputType="number"
+        android:maxLength="15"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/dmw_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/au_danger"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="13dp"
+        android:text="QUICK VALUES"
+        android:textColor="@color/au_text_mid"
+        android:textSize="9.5sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/dmw_presets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:lineSpacingExtra="1dp"
+        android:text="Stored exactly as entered — 0 ms continues immediately, short delays are never rounded."
+        android:textColor="@color/au_text_dim"
+        android:textSize="10.5sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/dmw_cancel"
+            style="@style/AuBtnGhost"
+            android:layout_marginEnd="10dp"
+            android:text="Cancel" />
+
+        <TextView
+            android:id="@+id/dmw_ok"
+            style="@style/AuBtnPrimary"
+            android:text="Add" />
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>

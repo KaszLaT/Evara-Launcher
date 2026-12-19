@@ -7,6 +7,7 @@ import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.util.Log;
 import android.view.View;
@@ -24,6 +25,7 @@ import androidx.annotation.NonNull;
 import com.kdt.SideDialogView;
 
 import net.kdt.pojavlaunch.EfficientAndroidLWJGLKeycode;
+import net.kdt.pojavlaunch.MacroManagerActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.colorselector.ColorSelector;
@@ -37,10 +39,15 @@ import net.kdt.pojavlaunch.customcontrols.commands.CommandScriptHighlighter;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroAction;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroDefinition;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroPrinter;
+import net.kdt.pojavlaunch.customcontrols.macros.MacroRepository;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleItemSelectedListener;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleSeekBarListener;
 import net.kdt.pojavlaunch.utils.interfaces.SimpleTextWatcher;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class EditControlSideDialog extends SideDialogView {
@@ -93,6 +100,12 @@ public class EditControlSideDialog extends SideDialogView {
     private View mLauncherImportSection, mImportImageButton;
     private View mPickAtlasButton, mIconClearButton, mIconTintApplyButton;
     private EditText mIconTintInput;
+    // Macro Engine binding (only shown for a control with SPECIALBTN_MACRO)
+    private View mGroupMacro, mMacroManageButton;
+    private Spinner mMacroSpinner;
+    private TextView mMacroHintView;
+    private final List<String> mMacroIds = new ArrayList<>();
+    private String mMacroDisplayedId;
     private ControlInterface mCurrentlyEditedButton;
 
     // ── plain sheet (Phase 11: original simple column) ──
@@ -210,6 +223,12 @@ public class EditControlSideDialog extends SideDialogView {
         mHeaderClose = null;
         mTitleView = null;
         mSubtitleView = null;
+        mGroupMacro = null;
+        mMacroManageButton = null;
+        mMacroSpinner = null;
+        mMacroHintView = null;
+        mMacroDisplayedId = null;
+        mMacroIds.clear();
     }
 
     private void buildColorSelector() {
@@ -355,6 +374,9 @@ public class EditControlSideDialog extends SideDialogView {
         mCommandEditText.setText(data.command == null ? "" : data.command);
         updateCommandVisibility();
 
+        // Macro binding block is only relevant for a Macro special control.
+        syncMacroBlock(data);
+
         // Evara 3.4 — reflect this control's optional style overrides.
         if (mStylePresetSpinner != null) {
             boolean previousInternal = internalChanges;
@@ -487,6 +509,106 @@ public class EditControlSideDialog extends SideDialogView {
             styleAdapter.setDropDownViewResource(R.layout.item_editor_dropdown);
             mStylePresetSpinner.setAdapter(styleAdapter);
         }
+
+        if (mMacroSpinner != null) refreshMacroAdapter(null);
+    }
+
+    /**
+     * Re-reads macro definitions and refreshes the spinner binding. Called
+     * whenever the inspector becomes visible again (e.g. returning from the
+     * Macro Engine manager).
+     */
+    public void refreshMacros() {
+        if (mCurrentlyEditedButton == null) return;
+        if (!isSheetBound()) {
+            mPendingButtonSync = true;
+            return;
+        }
+        syncMacroBlock(mCurrentlyEditedButton.getProperties());
+    }
+
+    private void syncMacroBlock(ControlData data) {
+        if (!isSheetBound() || mGroupMacro == null) return;
+        boolean isMacro = data != null && data.isMacroControl();
+        mGroupMacro.setVisibility(isMacro ? VISIBLE : GONE);
+        if (mRowToggle != null) {
+            if (isMacro) {
+                mRowToggle.setVisibility(GONE);
+            } else if (data != null && !data.isFpsControl()) {
+                mRowToggle.setVisibility(VISIBLE);
+            }
+        }
+        if (!isMacro) return;
+        refreshMacroAdapter(data.macroId);
+    }
+
+    private void refreshMacroAdapter(String selectedId) {
+        if (!isSheetBound() || mMacroSpinner == null) return;
+        Context ctx = mDialogContent.getContext();
+        List<MacroDefinition> macros;
+        try {
+            macros = MacroRepository.getAll();
+        } catch (Throwable t) {
+            macros = new ArrayList<>();
+        }
+        mMacroIds.clear();
+        List<String> labels = new ArrayList<>();
+        mMacroIds.add(null);
+        labels.add(macros.isEmpty() ? "No macros yet — tap Manage" : "None");
+        String normalized = (selectedId == null || selectedId.trim().isEmpty()) ? null : selectedId;
+        boolean found = normalized == null;
+        MacroDefinition bound = null;
+        for (MacroDefinition macro : macros) {
+            if (macro == null) continue;
+            int count = macro.actions == null ? 0 : macro.actions.size();
+            mMacroIds.add(macro.id);
+            labels.add(macro.name + "  ·  " + count + (count == 1 ? " step" : " steps"));
+            if (normalized != null && normalized.equals(macro.id)) {
+                found = true;
+                bound = macro;
+            }
+        }
+        if (!found) {
+            mMacroIds.add(normalized);
+            labels.add(MacroRepository.describeMissing(normalized));
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(ctx,
+                R.layout.item_centered_textview, labels);
+        adapter.setDropDownViewResource(R.layout.item_editor_dropdown);
+        int selection = 0;
+        for (int i = 0; i < mMacroIds.size(); i++) {
+            String id = mMacroIds.get(i);
+            if (normalized == null ? id == null : normalized.equals(id)) {
+                selection = i;
+                break;
+            }
+        }
+        boolean previousInternal = internalChanges;
+        internalChanges = true;
+        mMacroDisplayedId = normalized;
+        mMacroSpinner.setAdapter(adapter);
+        mMacroSpinner.setSelection(selection, false);
+        internalChanges = previousInternal;
+        renderMacroHint(bound, normalized);
+    }
+
+    private void renderMacroHint(MacroDefinition macro, String selectedId) {
+        if (mMacroHintView == null) return;
+        if (selectedId == null) {
+            mMacroHintView.setText("No macro bound. Pick one or tap Manage to build a sequence.");
+            return;
+        }
+        if (macro == null) {
+            mMacroHintView.setText("This macro was deleted. Pick another or tap Manage.");
+            return;
+        }
+        List<MacroAction> actions = macro.actions;
+        if (actions == null || actions.isEmpty()) {
+            mMacroHintView.setText("No steps yet — tap Manage to add key and wait actions.");
+        } else {
+            mMacroHintView.setText(actions.size() + (actions.size() == 1 ? " step: " : " steps: ")
+                    + MacroPrinter.summarize(actions, 4));
+        }
     }
 
     /**
@@ -530,6 +652,7 @@ public class EditControlSideDialog extends SideDialogView {
         mRowOrientation.setVisibility(GONE);
         mRowForwardLock.setVisibility(GONE);
         mRowAbsoluteTracking.setVisibility(GONE);
+        if (mGroupMacro != null) mGroupMacro.setVisibility(GONE);
         // The mapping spinners stay parked UNDER their key chips — visible would
         // cover the label. They are only ever opened through the chip click.
         for (Spinner spinner : mKeycodeSpinners) {
@@ -611,6 +734,10 @@ public class EditControlSideDialog extends SideDialogView {
         mStyleStrokeRow = mDialogContent.findViewById(R.id.editStyleStroke_textView);
         mStyleTintRow = mDialogContent.findViewById(R.id.editStyleTint_textView);
         mStyleResetRow = mDialogContent.findViewById(R.id.editStyleReset_textView);
+        mGroupMacro = mDialogContent.findViewById(R.id.btnedit_group_macro);
+        mMacroSpinner = mDialogContent.findViewById(R.id.editMacro_spinner);
+        mMacroManageButton = mDialogContent.findViewById(R.id.editMacro_manage);
+        mMacroHintView = mDialogContent.findViewById(R.id.editMacro_hint);
 
         mCommandTextView = mDialogContent.findViewById(R.id.editCommand_textView);
         mCommandEditText = mDialogContent.findViewById(R.id.editCommand_editText);
@@ -852,6 +979,42 @@ public class EditControlSideDialog extends SideDialogView {
                 }
                 mKeycodeTextviews[finalI].setText((String) mKeycodeSpinners[finalI].getSelectedItem());
                 updateCommandVisibility();
+                syncMacroBlock(mCurrentlyEditedButton.getProperties());
+            });
+        }
+
+        if (mMacroSpinner != null) {
+            mMacroSpinner.setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
+                if (mCurrentlyEditedButton == null || mMacroSpinner == null || internalChanges) return;
+                int livePosition = mMacroSpinner.getSelectedItemPosition();
+                // Ignore late callbacks that no longer match the live selection.
+                if (livePosition < 0 || livePosition != position || livePosition >= mMacroIds.size()) return;
+                String selectedId = mMacroIds.get(livePosition);
+                boolean same = selectedId == null
+                        ? mMacroDisplayedId == null
+                        : selectedId.equals(mMacroDisplayedId);
+                if (same) return;
+                mMacroDisplayedId = selectedId;
+                mCurrentlyEditedButton.getProperties().macroId = selectedId;
+                MacroDefinition macro = selectedId == null ? null : MacroRepository.findById(selectedId);
+                renderMacroHint(macro, selectedId);
+            });
+        }
+
+        if (mMacroManageButton != null) {
+            mMacroManageButton.setOnClickListener(v -> {
+                if (!isSheetBound()) return;
+                Context ctx = mDialogContent.getContext();
+                Intent intent = new Intent(ctx, MacroManagerActivity.class);
+                if (!(ctx instanceof android.app.Activity)) {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                }
+                try {
+                    ctx.startActivity(intent);
+                } catch (Throwable t) {
+                    android.widget.Toast.makeText(ctx, "Unable to open Macro Engine",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
             });
         }
 
