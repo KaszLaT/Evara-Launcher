@@ -65,7 +65,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:lineSpacingExtra="1dp"
-        android:text="Stored exactly as entered — 0 ms means the next game tick (fastest). Taps always run one per game tick (about 50 ms), so short delays are never rounded up."
+        android:text="Stored exactly as entered — 0 ms adds no delay. Taps that do not conflict share one game tick, and the wait overlaps the tick gap, so short delays are never rounded up."
         android:textColor="@color/au_text_dim"
         android:textSize="10.5sp" />
 

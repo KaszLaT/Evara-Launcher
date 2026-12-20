@@ -40,6 +40,8 @@ public abstract class SideDialogView {
     protected boolean mDisplaying = false;
     /* Whether the layout is built */
     private boolean mIsInstantiated = false;
+    /* onDestroy() already ran and the layout is only waiting for its slide-out. */
+    private boolean mDestroyPending = false;
     /* Bounded re-posts while the freshly inflated panel awaits its first layout */
     private int mAppearLayoutRetries;
     /* Phase 10: the edge the sheet was last asked to dock on (true = right). X-based
@@ -153,6 +155,7 @@ public abstract class SideDialogView {
 
         mSideDialogAnimator.removeAllUpdateListeners();
         mSideDialogAnimator.removeAllListeners();
+        mDestroyPending = false;
         mHasDock = false;
         mAppearLayoutRetries = 0;
 
@@ -175,6 +178,15 @@ public abstract class SideDialogView {
      */
     @CallSuper
     public final void appear(final boolean fromRight) {
+        // Re-opening while the previous close animation is still running: its
+        // onDestroy() already dropped every binding, so finish the deflate now
+        // and rebuild a fresh tree instead of sliding in a dead sheet.
+        if (mDestroyPending) {
+            mSideDialogAnimator.removeAllUpdateListeners();
+            mSideDialogAnimator.removeAllListeners();
+            mSideDialogAnimator.cancel();
+            deflateLayout();
+        }
         if (!mIsInstantiated) {
             inflateLayout();
             onInflate();
@@ -265,6 +277,7 @@ public abstract class SideDialogView {
         if(destroy) {
             onDisappear();
             onDestroy();
+            mDestroyPending = true;
             mSideDialogAnimator.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {

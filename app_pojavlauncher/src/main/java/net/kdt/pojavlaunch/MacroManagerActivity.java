@@ -398,7 +398,7 @@ public class MacroManagerActivity extends AppCompatActivity {
             long delay = Math.max(0L, action.delayMs);
             typeChip.setText("WAIT");
             title.setText(delay + " ms");
-            sub.setText(delay == 0L ? "Next game tick · fastest" : "Exact wait · not rounded");
+            sub.setText(delay == 0L ? "No added delay · same tick when possible" : "Exact wait · not rounded");
         } else if (action.isMouse()) {
             typeChip.setText("MOUSE");
             title.setText(MacroAction.mouseButtonName(action.mouseButton));

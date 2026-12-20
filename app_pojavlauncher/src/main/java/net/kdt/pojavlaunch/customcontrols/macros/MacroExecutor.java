@@ -8,10 +8,13 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 
 import net.kdt.pojavlaunch.EfficientAndroidLWJGLKeycode;
+import net.kdt.pojavlaunch.LwjglGlfwKeycode;
 import org.lwjgl.glfw.CallbackBridge;
 
 import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Sequential, non-blocking macro runner living on the main looper.
@@ -22,21 +25,32 @@ import java.util.List;
  * cancelling is an O(1) {@code removeCallbacks}.
  *
  * <p>Input taps are paired down/up events (so no key can stay stuck) and are
- * paced to real game ticks. Minecraft records a tap through
- * {@code KeyBinding.wasPressed()}, which survives an immediate release, so the
- * down and up events can be queued together in one input pump. After that tap
- * has been delivered, the runner waits for the client tick counter to advance
- * once before sending the next action. Zero-delay sequences therefore execute
- * exactly one action per game tick - the fastest timing Minecraft can observe -
- * instead of collapsing several hotbar presses into one tick or waiting an
- * arbitrary frame interval between actions. This is what makes sequences such
- * as {@code 1 -> LMB -> 2 -> LMB} switch weapons and attack on consecutive
- * ticks.
+ * grouped into the same game tick whenever the game can observe them together.
+ * Minecraft reads input once per tick, so batching is what makes {@code 0 ms}
+ * actually fast: a key tap followed by a click, or a string of different keys,
+ * reaches the client in the same tick instead of one tick apart. The grouping
+ * is conservative where Minecraft is order sensitive:
+ *
+ * <ul>
+ *   <li>only one hotbar key (1-9) per tick, because several hotbar presses in
+ *       one tick collapse to the last selected slot;</li>
+ *   <li>a repeated key or the same mouse button gets its own tick, because
+ *       {@code wasPressed()} consumes one press per input pass;</li>
+ *   <li>an explicit wait always ends a group. A positive wait is measured from
+ *       dispatch and overlaps the tick wait, so it never silently gains a
+ *       whole tick; {@code 0 ms} adds no delay at all.</li>
+ * </ul>
+ *
+ * <p>This is what makes sequences such as {@code 1 -> LMB -> 2 -> LMB} switch
+ * weapons and attack on consecutive ticks ({@code 1+LMB} together, then
+ * {@code 2+LMB} together) instead of taking four ticks. A run is always paced
+ * by at least one client tick between groups, so hotbar changes can never
+ * collapse across groups.
  *
  * <p>The pump acknowledgement counters keep macros reliable even when the
  * input queue or render thread is briefly busy. If the game-tick bridge is
  * unavailable (an unsupported runtime), the runner falls back to a 50 ms
- * inter-action delay, which is still one Minecraft tick.
+ * inter-group delay, which is still one Minecraft tick.
  *
  * <p>Each trigger is queued FIFO (snapshotting the macro's ordered actions at
  * press time) and starts as soon as the previous run finishes, so fast
@@ -46,23 +60,26 @@ import java.util.List;
 public final class MacroExecutor {
     private static final String TAG = "MacroExecutor";
 
-    /** Upper bound on immediate actions per main-loop turn. */
-    private static final int MAX_ACTIONS_PER_SLICE = 96;
+    /** Upper bound on actions processed per main-loop turn. */
+    private static final int MAX_ACTIONS_PER_SLICE = 128;
     private static final long MAX_SLICE_MS = 4L;
     /** Generous cap for queued presses; far above human spamming while bounding memory. */
     private static final int MAX_PENDING_RUNS = 256;
+    /** Cap one tick group so a pathological macro cannot flood the input queue. */
+    private static final int MAX_TAPS_PER_GROUP = 64;
 
     /** One Minecraft client tick. Used only when the live tick bridge is unavailable. */
     private static final long FALLBACK_TICK_MS = 50L;
     private static final long SEND_RETRY_MS = 10L;
     private static final long TICK_POLL_MS = 2L;
+    /** If the bridge stops advancing, never leave a macro stuck forever. */
+    private static final long TICK_TIMEOUT_MS = 250L;
 
     private static final int PHASE_IDLE = 0;
-    private static final int PHASE_TRY_DOWN = 1;
-    private static final int PHASE_TRY_UP = 2;
-    private static final int PHASE_AWAIT_TAP = 3;
-    private static final int PHASE_AWAIT_TICK = 4;
-    private static final int PHASE_FALLBACK_WAIT = 5;
+    private static final int PHASE_DISPATCH = 1;
+    private static final int PHASE_AWAIT_ACK = 2;
+    private static final int PHASE_AWAIT_TICK = 3;
+    private static final int PHASE_FALLBACK_WAIT = 4;
 
     private static final Handler sHandler = new Handler(Looper.getMainLooper());
     private static final ArrayDeque<MacroDefinition> sPending = new ArrayDeque<>();
@@ -73,16 +90,26 @@ public final class MacroExecutor {
     private static boolean sWaitingForTarget = false;
     private static long sTargetUptime = 0L;
 
-    /* Per-tap state; captured once when a key/mouse action starts. */
-    private static int sTapPhase = PHASE_IDLE;
+    /* Current tick group. sIndex only advances once the group has been seen by a tick. */
+    private static int sPhase = PHASE_IDLE;
+    private static int sGroupEnd = 0;
+    private static int sGroupTaps = 0;
+    private static long sGroupDelayMs = 0L;
+    private static long sGroupDispatchedAt = 0L;
+    private static int sDispatchIndex = 0;
+    private static int sDispatchHalf = 0; // 0 = down pending, 1 = up pending
+    private static long sGroupTicket = 0L;
+    private static long sGroupTick = 0L;
+    private static long sGroupTickDeadline = 0L;
+    private static long sGroupFallbackEnd = 0L;
+    private static boolean sTickTimeoutWarned = false;
+
+    /* Tap currently being dispatched; captured once so down and up always match. */
     private static boolean sTapIsMouse = false;
     private static int sTapKeycode = 0;
     private static char sTapKeyChar = 0;
     private static int sTapMouseButton = 0;
     private static int sTapMods = 0;
-    private static long sTapUpTicket = 0L;
-    private static long sTapDispatchTick = 0L;
-    private static long sTapFallbackEnd = 0L;
 
     private MacroExecutor() {}
 
@@ -138,7 +165,7 @@ public final class MacroExecutor {
         sIndex = 0;
         sWaitingForTarget = false;
         sTargetUptime = 0L;
-        resetTapState();
+        resetRunState();
         pump();
     }
 
@@ -146,7 +173,7 @@ public final class MacroExecutor {
         sHandler.removeCallbacks(sStepRunnable);
         // The down half may have been accepted while its release is still
         // waiting for a retry. Emit the paired release with the captured mods.
-        if (sTapPhase == PHASE_TRY_UP) {
+        if (sPhase == PHASE_DISPATCH && sDispatchHalf == 1) {
             sendTap(false);
         }
         sActive = false;
@@ -155,7 +182,7 @@ public final class MacroExecutor {
         sWaitingForTarget = false;
         sTargetUptime = 0L;
         sPending.clear();
-        resetTapState();
+        resetRunState();
     }
 
     /**
@@ -171,7 +198,7 @@ public final class MacroExecutor {
             sIndex = 0;
             sWaitingForTarget = false;
             sTargetUptime = 0L;
-            resetTapState();
+            resetRunState();
             return true;
         }
         sActive = false;
@@ -179,7 +206,7 @@ public final class MacroExecutor {
         sIndex = 0;
         sWaitingForTarget = false;
         sTargetUptime = 0L;
-        resetTapState();
+        resetRunState();
         return false;
     }
 
@@ -213,177 +240,306 @@ public final class MacroExecutor {
                 sWaitingForTarget = false;
             }
 
-            if (sActions == null || sIndex >= sActions.size()) {
-                // Current press finished: immediately start the next queued
-                // press (if any) without interleaving or dropping inputs.
-                if (!beginNextPending()) {
-                    sHandler.removeCallbacks(sStepRunnable);
-                    return;
-                }
-                continue;
-            }
-
-            // Always make forward progress on at least one action before
-            // yielding, and keep immediate chains on the same frame.
             if (processed >= MAX_ACTIONS_PER_SLICE
                     || (processed > 0 && SystemClock.uptimeMillis() - startedAt >= MAX_SLICE_MS)) {
                 postStep(0L);
                 return;
             }
 
-            final MacroAction action = sActions.get(sIndex);
-            if (action == null) {
-                sIndex++;
-                processed++;
-                continue;
-            }
-
-            final String type = action.normalizedType();
-            if (MacroAction.TYPE_WAIT.equals(type)) {
-                long delay = action.delayMs;
-                if (delay < 0L) delay = 0L;
-                sIndex++;
-                processed++;
-                if (delay > 0L) {
-                    long now = SystemClock.uptimeMillis();
-                    long target = now + delay;
-                    if (target < now) target = Long.MAX_VALUE; // overflow guard
-                    sTargetUptime = target;
-                    sWaitingForTarget = true;
-                    postStep(delay);
-                    return;
-                }
-                // 0 ms wait: continue immediately. The tap pacing below still
-                // keeps each tap on its own game tick (the fastest possible).
-                continue;
-            }
-
-            if (MacroAction.TYPE_KEY.equals(type)) {
-                if (sTapPhase == PHASE_IDLE) {
-                    if (!EfficientAndroidLWJGLKeycode.isSupportedKey(action.keycode)) {
-                        sIndex++;
-                        processed++;
+            switch (sPhase) {
+                case PHASE_IDLE:
+                    if (sActions == null || sIndex >= sActions.size()) {
+                        // Current press finished: immediately start the next
+                        // queued press (if any) without interleaving or
+                        // dropping inputs.
+                        if (!beginNextPending()) {
+                            sHandler.removeCallbacks(sStepRunnable);
+                            return;
+                        }
                         continue;
                     }
+                    planGroup();
+                    continue;
+
+                case PHASE_DISPATCH:
+                    if (sDispatchIndex >= sGroupEnd) {
+                        sGroupTicket = CallbackBridge.getInputEventsSent();
+                        sGroupDispatchedAt = SystemClock.uptimeMillis();
+                        sPhase = PHASE_AWAIT_ACK;
+                        continue;
+                    }
+                    if (!dispatchNextTap()) return;
+                    processed++;
+                    continue;
+
+                case PHASE_AWAIT_ACK:
+                    if (!awaitGroupAck()) return;
+                    continue;
+
+                case PHASE_AWAIT_TICK:
+                    if (!awaitGroupTick()) return;
+                    continue;
+
+                case PHASE_FALLBACK_WAIT:
+                    if (!awaitFallback()) return;
+                    continue;
+
+                default:
+                    resetRunState();
+                    continue;
+            }
+        }
+    }
+
+    /**
+     * Builds the next tick group starting at {@link #sIndex}. Zero waits are
+     * transparent; the first positive wait ends the group and is remembered as
+     * the delay before the next one.
+     */
+    private static void planGroup() {
+        final List<MacroAction> actions = sActions;
+        final int total = actions == null ? 0 : actions.size();
+        int i = sIndex;
+        long delay = 0L;
+        int taps = 0;
+        boolean hasHotbar = false;
+        boolean hasMouse = false;
+        int mouseMask = 0;
+        Set<Integer> keys = new HashSet<>();
+
+        while (i < total && taps < MAX_TAPS_PER_GROUP) {
+            MacroAction action = actions.get(i);
+            if (action == null) {
+                i++;
+                continue;
+            }
+            String type = action.normalizedType();
+            if (MacroAction.TYPE_WAIT.equals(type)) {
+                long wait = Math.max(0L, action.delayMs);
+                i++;
+                if (wait == 0L) continue;
+                delay = wait;
+                break;
+            }
+            if (MacroAction.TYPE_KEY.equals(type)) {
+                int keycode = action.keycode;
+                if (!EfficientAndroidLWJGLKeycode.isSupportedKey(keycode)) {
+                    i++;
+                    continue;
+                }
+                boolean hotbar = isHotbarKey(keycode);
+                // A second hotbar press in the same tick would replace the
+                // first selection; a repeated key only produces one press.
+                // Minecraft handles hotbar keys before clicks, so a hotbar key
+                // written AFTER a click must wait for the next tick or the
+                // click would suddenly use the new slot.
+                if ((hotbar && (hasHotbar || hasMouse)) || keys.contains(keycode)) break;
+                keys.add(keycode);
+                if (hotbar) hasHotbar = true;
+                taps++;
+                i++;
+                continue;
+            }
+            if (MacroAction.TYPE_MOUSE.equals(type)) {
+                int button = action.mouseButton;
+                if (!MacroAction.isSupportedMouseButton(button)) {
+                    i++;
+                    continue;
+                }
+                int bit = 1 << button;
+                // One press per button per input pass: a second click of the
+                // same button must wait for the next tick.
+                if ((mouseMask & bit) != 0) break;
+                mouseMask |= bit;
+                hasMouse = true;
+                taps++;
+                i++;
+                continue;
+            }
+            // Unknown action type: skip defensively.
+            i++;
+        }
+
+        sGroupEnd = i;
+        sGroupTaps = taps;
+        sGroupDelayMs = delay;
+
+        if (taps == 0) {
+            // Wait-only group: consume it now, then sleep the requested time.
+            sIndex = sGroupEnd;
+            if (delay > 0L) {
+                setTargetDelay(delay);
+            }
+            return;
+        }
+
+        sDispatchIndex = sIndex;
+        sDispatchHalf = 0;
+        sPhase = PHASE_DISPATCH;
+    }
+
+    /**
+     * Sends the next paired tap of the current group. Returns false only when
+     * a half could not be queued and a retry was posted; the caller stops the
+     * slice in that case.
+     */
+    private static boolean dispatchNextTap() {
+        while (sDispatchIndex < sGroupEnd) {
+            MacroAction action = sActions.get(sDispatchIndex);
+            String type = action == null ? "" : action.normalizedType();
+
+            if (MacroAction.TYPE_KEY.equals(type)) {
+                if (!EfficientAndroidLWJGLKeycode.isSupportedKey(action.keycode)) {
+                    sDispatchIndex++;
+                    continue;
+                }
+                if (sDispatchHalf == 0) {
                     sTapIsMouse = false;
                     sTapKeycode = action.keycode;
                     sTapMouseButton = 0;
                     sTapMods = CallbackBridge.getCurrentMods();
                     sTapKeyChar = EfficientAndroidLWJGLKeycode.getLwjglChar(action.keycode);
-                    sTapPhase = PHASE_TRY_DOWN;
+                    long sentBefore = CallbackBridge.getInputEventsSent();
+                    sendTap(true);
+                    if (CallbackBridge.getInputEventsSent() <= sentBefore) {
+                        // Input queue unavailable / event dropped: retry the down half.
+                        postStep(SEND_RETRY_MS);
+                        return false;
+                    }
+                    sDispatchHalf = 1;
                 }
-                if (stepTap()) {
-                    resetTapState();
-                    sIndex++;
-                    processed++;
-                    continue;
+                long sentBefore = CallbackBridge.getInputEventsSent();
+                sendTap(false);
+                if (CallbackBridge.getInputEventsSent() <= sentBefore) {
+                    // Release was not accepted: retry the same release.
+                    postStep(SEND_RETRY_MS);
+                    return false;
                 }
-                return;
+                sDispatchHalf = 0;
+                sDispatchIndex++;
+                return true;
             }
 
             if (MacroAction.TYPE_MOUSE.equals(type)) {
-                if (sTapPhase == PHASE_IDLE) {
-                    if (!MacroAction.isSupportedMouseButton(action.mouseButton)) {
-                        sIndex++;
-                        processed++;
-                        continue;
-                    }
+                if (!MacroAction.isSupportedMouseButton(action.mouseButton)) {
+                    sDispatchIndex++;
+                    continue;
+                }
+                if (sDispatchHalf == 0) {
                     sTapIsMouse = true;
                     sTapKeycode = 0;
                     sTapKeyChar = '\u0000';
                     sTapMouseButton = action.mouseButton;
                     sTapMods = CallbackBridge.getCurrentMods();
-                    sTapPhase = PHASE_TRY_DOWN;
+                    long sentBefore = CallbackBridge.getInputEventsSent();
+                    sendTap(true);
+                    if (CallbackBridge.getInputEventsSent() <= sentBefore) {
+                        postStep(SEND_RETRY_MS);
+                        return false;
+                    }
+                    sDispatchHalf = 1;
                 }
-                if (stepTap()) {
-                    resetTapState();
-                    sIndex++;
-                    processed++;
-                    continue;
+                long sentBefore = CallbackBridge.getInputEventsSent();
+                sendTap(false);
+                if (CallbackBridge.getInputEventsSent() <= sentBefore) {
+                    postStep(SEND_RETRY_MS);
+                    return false;
                 }
-                return;
+                sDispatchHalf = 0;
+                sDispatchIndex++;
+                return true;
             }
 
-            // Unknown action type: skip defensively.
-            sIndex++;
-            processed++;
+            // Wait (only the trailing one can be here) or unknown: skip.
+            sDispatchIndex++;
         }
+        return true;
     }
 
     /**
-     * Advances the current tap state machine. Returns true only once the tap
-     * has been delivered and its game tick has passed; otherwise schedules the
-     * next poll/retry and returns false.
+     * Waits until every event of the group has been pumped into the JRE, then
+     * starts watching the client tick counter.
      */
-    private static boolean stepTap() {
-        switch (sTapPhase) {
-            case PHASE_TRY_DOWN: {
-                long sentBefore = CallbackBridge.getInputEventsSent();
-                sendTap(true);
-                long sentAfter = CallbackBridge.getInputEventsSent();
-                if (sentAfter <= sentBefore) {
-                    // Input queue unavailable / event dropped: retry the tap.
-                    postStep(SEND_RETRY_MS);
-                    return false;
-                }
-                sTapPhase = PHASE_TRY_UP;
-                return stepTap();
-            }
-            case PHASE_TRY_UP: {
-                long sentBefore = CallbackBridge.getInputEventsSent();
-                sendTap(false);
-                long sentAfter = CallbackBridge.getInputEventsSent();
-                if (sentAfter <= sentBefore) {
-                    // Release was not accepted: retry the same release.
-                    postStep(SEND_RETRY_MS);
-                    return false;
-                }
-                sTapUpTicket = sentAfter;
-                sTapPhase = PHASE_AWAIT_TAP;
-                return awaitTap();
-            }
-            case PHASE_AWAIT_TAP:
-                return awaitTap();
-            case PHASE_AWAIT_TICK: {
-                // The tap was delivered before a game tick. Once the client
-                // tick counter moves, that tick's input handler has consumed
-                // the tap, so the next action can be queued for the next tick.
-                if (CallbackBridge.getGameTick() != sTapDispatchTick) {
-                    sTapPhase = PHASE_IDLE;
-                    return true;
-                }
-                postStep(TICK_POLL_MS);
-                return false;
-            }
-            case PHASE_FALLBACK_WAIT: {
-                long now = SystemClock.uptimeMillis();
-                if (now >= sTapFallbackEnd) {
-                    sTapPhase = PHASE_IDLE;
-                    return true;
-                }
-                postStep(Math.min(TICK_POLL_MS, Math.max(1L, sTapFallbackEnd - now)));
-                return false;
-            }
-            default:
-                return false;
-        }
-    }
-
-    private static boolean awaitTap() {
-        if (CallbackBridge.getInputEventsDispatched() >= sTapUpTicket) {
+    private static boolean awaitGroupAck() {
+        if (CallbackBridge.getInputEventsDispatched() >= sGroupTicket) {
             if (CallbackBridge.isGameTickAvailable()) {
-                sTapDispatchTick = CallbackBridge.getGameTick();
-                sTapPhase = PHASE_AWAIT_TICK;
+                sGroupTick = CallbackBridge.getGameTick();
+                sGroupTickDeadline = SystemClock.uptimeMillis() + TICK_TIMEOUT_MS;
+                sPhase = PHASE_AWAIT_TICK;
                 postStep(TICK_POLL_MS);
             } else {
-                sTapFallbackEnd = SystemClock.uptimeMillis() + FALLBACK_TICK_MS;
-                sTapPhase = PHASE_FALLBACK_WAIT;
+                sGroupFallbackEnd = SystemClock.uptimeMillis() + FALLBACK_TICK_MS;
+                sPhase = PHASE_FALLBACK_WAIT;
                 postStep(FALLBACK_TICK_MS);
             }
-            return false;
+            return true;
         }
         postStep(TICK_POLL_MS);
         return false;
+    }
+
+    /**
+     * Once the tick counter moves, the client input pass has consumed the
+     * group. A stalled bridge is bounded by {@link #TICK_TIMEOUT_MS}.
+     */
+    private static boolean awaitGroupTick() {
+        if (CallbackBridge.getGameTick() != sGroupTick) {
+            finishGroup();
+            return true;
+        }
+        if (SystemClock.uptimeMillis() >= sGroupTickDeadline) {
+            if (!sTickTimeoutWarned) {
+                sTickTimeoutWarned = true;
+                Log.w(TAG, "Game tick bridge stalled; continuing with fallback pacing");
+            }
+            finishGroup();
+            return true;
+        }
+        postStep(TICK_POLL_MS);
+        return false;
+    }
+
+    private static boolean awaitFallback() {
+        long now = SystemClock.uptimeMillis();
+        if (now >= sGroupFallbackEnd) {
+            finishGroup();
+            return true;
+        }
+        postStep(Math.min(TICK_POLL_MS, Math.max(1L, sGroupFallbackEnd - now)));
+        return false;
+    }
+
+    /**
+     * Marks the group consumed and applies the explicit wait, if any. The wait
+     * is measured from dispatch and overlaps the tick wait, so a 0 ms step adds
+     * nothing and a 100 ms step really is ~100 ms instead of 100 ms + one tick.
+     */
+    private static void finishGroup() {
+        sIndex = sGroupEnd;
+        sPhase = PHASE_IDLE;
+        sDispatchIndex = 0;
+        sDispatchHalf = 0;
+        if (sGroupDelayMs > 0L) {
+            long elapsed = Math.max(0L, SystemClock.uptimeMillis() - sGroupDispatchedAt);
+            long remaining = sGroupDelayMs - elapsed;
+            if (remaining > 0L) setTargetDelay(remaining);
+        }
+        sGroupDelayMs = 0L;
+        sGroupTaps = 0;
+    }
+
+    private static void setTargetDelay(long delayMs) {
+        long now = SystemClock.uptimeMillis();
+        long target = now + delayMs;
+        if (target < now) target = Long.MAX_VALUE; // overflow guard
+        sTargetUptime = target;
+        sWaitingForTarget = true;
+    }
+
+    /** GLFW 1-9 are Minecraft's default hotbar slots. */
+    private static boolean isHotbarKey(int keycode) {
+        return keycode >= LwjglGlfwKeycode.GLFW_KEY_1
+                && keycode <= LwjglGlfwKeycode.GLFW_KEY_9;
     }
 
     /**
@@ -403,15 +559,23 @@ public final class MacroExecutor {
         }
     }
 
-    private static void resetTapState() {
-        sTapPhase = PHASE_IDLE;
+    private static void resetRunState() {
+        sPhase = PHASE_IDLE;
+        sGroupEnd = 0;
+        sGroupTaps = 0;
+        sGroupDelayMs = 0L;
+        sGroupDispatchedAt = 0L;
+        sDispatchIndex = 0;
+        sDispatchHalf = 0;
+        sGroupTicket = 0L;
+        sGroupTick = 0L;
+        sGroupTickDeadline = 0L;
+        sGroupFallbackEnd = 0L;
+        sTickTimeoutWarned = false;
         sTapIsMouse = false;
         sTapKeycode = 0;
         sTapKeyChar = '\u0000';
         sTapMouseButton = 0;
         sTapMods = 0;
-        sTapUpTicket = 0L;
-        sTapDispatchTick = 0L;
-        sTapFallbackEnd = 0L;
     }
 }

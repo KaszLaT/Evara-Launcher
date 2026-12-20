@@ -133,6 +133,11 @@ public class EditControlSideDialog extends SideDialogView {
     // calls must be deferred onto the fresh view tree, never dereferenced.
     // Reading mDialogContent straight away is the NPE that killed every reopen.
     private boolean mPendingButtonSync;
+    // onDestroy() drops every binding, but the base class only nulls
+    // mDialogContent after the slide-out animation ends. ControlLayout can
+    // legitimately push a new button into this dialog during that window, so
+    // mDialogContent alone is not a reliable "bindings are live" test.
+    private boolean mSheetBound;
     private View mHeaderClose;
     private TextView mTitleView, mSubtitleView;
     private View mRowName, mRowSize, mRowOrientation, mRowIngame,
@@ -173,9 +178,9 @@ public class EditControlSideDialog extends SideDialogView {
         // by applyEditedButtonContext() above, so nothing else has to be replayed.
     }
 
-    /** {@code true} while the base class holds an inflated content tree for us. */
+    /** {@code true} while the base class holds an inflated, fully bound tree. */
     private boolean isSheetBound() {
-        return mDialogContent != null;
+        return mSheetBound && mDialogContent != null;
     }
 
     /**
@@ -229,6 +234,7 @@ public class EditControlSideDialog extends SideDialogView {
 
     @Override
     protected void onDestroy() {
+        mSheetBound = false;
         dismissSlotPicker();
         if (mColorSelector != null) mColorSelector.disappear(true);
         // The base class deflates right after this: nothing may be painted onto a
@@ -883,7 +889,7 @@ public class EditControlSideDialog extends SideDialogView {
         mOrientationSpinner.setVisibility(GONE);
         mOrientationTextView.setVisibility(GONE);
         for (TextView keycodeView : mKeycodeTextviews) {
-            keycodeView.setVisibility(VISIBLE);
+            if (keycodeView != null) keycodeView.setVisibility(VISIBLE);
         }
     }
 
@@ -1002,6 +1008,9 @@ public class EditControlSideDialog extends SideDialogView {
         mVisibilityTextView = mDialogContent.findViewById(R.id.visibility_textview);
         mSizeTextview = mDialogContent.findViewById(R.id.editSize_textView);
         mSizeXTextView = mDialogContent.findViewById(R.id.editSize_x_textView);
+        // Last statement: isSheetBound() may only turn true once every view the
+        // loaders dereference has been bound.
+        mSheetBound = true;
     }
 
     /**
