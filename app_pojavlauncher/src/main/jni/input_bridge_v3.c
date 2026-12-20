@@ -32,6 +32,14 @@
 #define EVENT_TYPE_MOUSE_BUTTON 1006
 #define EVENT_TYPE_SCROLL 1007
 
+static inline void input_event_sent(void) {
+    atomic_fetch_add_explicit(&pojav_environ->inputEventsSent, 1, memory_order_release);
+}
+
+static inline void input_event_dispatched(void) {
+    atomic_fetch_add_explicit(&pojav_environ->inputEventsDispatched, 1, memory_order_release);
+}
+
 #define TRY_ATTACH_ENV(env_name, vm, error_message, then) JNIEnv* env_name;\
 do {                                                                       \
     env_name = get_attached_env(vm);                                       \
@@ -127,13 +135,15 @@ void updateWindowSize(void* window) {
 }
 
 void pojavPumpEvents(void* window) {
-    if(pojav_environ->shouldUpdateMouse) {
+    if(pojav_environ->shouldUpdateMouse && pojav_environ->GLFW_invoke_CursorPos) {
         // Floored because some anticheats (Hypixel) don't like the input being too accurate.
         // Actual GLFW actually uses doubles so this is totally wrong on their end.
         pojav_environ->GLFW_invoke_CursorPos(window, floor(pojav_environ->cursorX),
                                              floor(pojav_environ->cursorY));
     }
-    if(pojav_environ->shouldUpdateMonitorSize) {
+    if(pojav_environ->shouldUpdateMonitorSize
+       && pojav_environ->savedWidth > 0 && pojav_environ->savedHeight > 0
+       && pojav_environ->savedWidth <= 16384 && pojav_environ->savedHeight <= 16384) {
         updateWindowSize(window);
     }
 
@@ -162,6 +172,7 @@ void pojavPumpEvents(void* window) {
                 if(pojav_environ->GLFW_invoke_Scroll) pojav_environ->GLFW_invoke_Scroll(window, event.i1, event.i2);
                 break;
         }
+        input_event_dispatched();
 
         index++;
         if (index >= EVENT_WINDOW_SIZE)
@@ -190,7 +201,9 @@ void pojavStartPumping() {
         pojav_environ->cLastY = pojav_environ->cursorY;
         pojav_environ->shouldUpdateMouse = true;
     }
-    if(pojav_environ->shouldUpdateMonitorSize) {
+    if(pojav_environ->shouldUpdateMonitorSize
+       && pojav_environ->savedWidth > 0 && pojav_environ->savedHeight > 0
+       && pojav_environ->savedWidth <= 16384 && pojav_environ->savedHeight <= 16384) {
         // Perform a monitor size update here to avoid doing it on every single window
         updateMonitorSize(pojav_environ->savedWidth, pojav_environ->savedHeight);
         // Mark the monitor size as consumed (since GLFW was made aware of it)
@@ -213,7 +226,7 @@ void pojavStopPumping() {
         pojav_environ->shouldUpdateMonitorSize = false;
         pojav_environ->monitorSizeConsumed = false;
     }
-
+    atomic_fetch_add_explicit(&pojav_environ->inputPumpGeneration, 1, memory_order_release);
 }
 
 JNIEXPORT void JNICALL
@@ -261,6 +274,7 @@ void sendData(int type, int i1, int i2, int i3, int i4) {
         pojav_environ->inEventIndex -= EVENT_WINDOW_SIZE;
 
     atomic_fetch_add_explicit(&pojav_environ->eventCounter, 1, memory_order_acquire);
+    input_event_sent();
 }
 
 void critical_set_stackqueue(jboolean use_input_stack_queue) {
@@ -345,7 +359,9 @@ jboolean critical_send_char(jchar codepoint) {
         if (pojav_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_CHAR, codepoint, 0, 0, 0);
         } else {
+            input_event_sent();
             pojav_environ->GLFW_invoke_Char((void*) pojav_environ->showingWindow, (unsigned int) codepoint);
+            input_event_dispatched();
         }
         return JNI_TRUE;
     }
@@ -361,7 +377,9 @@ jboolean critical_send_char_mods(jchar codepoint, jint mods) {
         if (pojav_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_CHAR_MODS, (int) codepoint, mods, 0, 0);
         } else {
+            input_event_sent();
             pojav_environ->GLFW_invoke_CharMods((void*) pojav_environ->showingWindow, codepoint, mods);
+            input_event_dispatched();
         }
         return JNI_TRUE;
     }
@@ -393,14 +411,18 @@ void critical_send_cursor_pos(jfloat x, jfloat y) {
                 if (pojav_environ->isUseStackQueueCall) {
                     sendData(EVENT_TYPE_CURSOR_ENTER, 1, 0, 0, 0);
                 } else {
+                    input_event_sent();
                     pojav_environ->GLFW_invoke_CursorEnter((void*) pojav_environ->showingWindow, 1);
+                    input_event_dispatched();
                 }
             }
         }
 
         if (!pojav_environ->isUseStackQueueCall) {
             // Truncated by int cast in LWJGLX
+            input_event_sent();
             pojav_environ->GLFW_invoke_CursorPos((void*) pojav_environ->showingWindow, (double) (x), (double) (y));
+            input_event_dispatched();
         } else {
             // Floored in pojavPumpEvents
             pojav_environ->cursorX = x;
@@ -422,7 +444,9 @@ void critical_send_key(jint key, jint scancode, jint action, jint mods) {
         if (pojav_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_KEY, key, scancode, action, mods);
         } else {
+            input_event_sent();
             pojav_environ->GLFW_invoke_Key((void*) pojav_environ->showingWindow, key, scancode, action, mods);
+            input_event_dispatched();
         }
     }
 }
@@ -436,7 +460,9 @@ void critical_send_mouse_button(jint button, jint action, jint mods) {
         if (pojav_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_MOUSE_BUTTON, button, action, mods, 0);
         } else {
+            input_event_sent();
             pojav_environ->GLFW_invoke_MouseButton((void*) pojav_environ->showingWindow, button, action, mods);
+            input_event_dispatched();
         }
     }
 }
@@ -446,6 +472,10 @@ void noncritical_send_mouse_button(__attribute__((unused)) JNIEnv* env, __attrib
 }
 
 void critical_send_screen_size(jint width, jint height) {
+    if (width <= 0 || height <= 0 || width > 16384 || height > 16384) {
+        LOGW("Ignoring invalid screen size update (%d x %d)", width, height);
+        return;
+    }
     pojav_environ->savedWidth = width;
     pojav_environ->savedHeight = height;
     // Even if there was call to pojavStartPumping that consumed the size, this call
@@ -468,7 +498,9 @@ void critical_send_scroll(jdouble xoffset, jdouble yoffset) {
         if (pojav_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_SCROLL, (int)xoffset, (int)yoffset, 0, 0);
         } else {
+            input_event_sent();
             pojav_environ->GLFW_invoke_Scroll((void*) pojav_environ->showingWindow, (double) xoffset, (double) yoffset);
+            input_event_dispatched();
         }
     }
 }
@@ -507,6 +539,52 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
 
     // Attaching every time is annoying, so stick the attachment to the Android GUI thread around
 }
+jlong critical_get_input_events_sent(void) {
+    return (jlong) atomic_load_explicit(&pojav_environ->inputEventsSent, memory_order_acquire);
+}
+jlong noncritical_get_input_events_sent(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz) {
+    return critical_get_input_events_sent();
+}
+
+jlong critical_get_input_events_dispatched(void) {
+    return (jlong) atomic_load_explicit(&pojav_environ->inputEventsDispatched, memory_order_acquire);
+}
+jlong noncritical_get_input_events_dispatched(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz) {
+    return critical_get_input_events_dispatched();
+}
+
+jlong critical_get_input_pump_generation(void) {
+    return (jlong) atomic_load_explicit(&pojav_environ->inputPumpGeneration, memory_order_acquire);
+}
+jlong noncritical_get_input_pump_generation(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz) {
+    return critical_get_input_pump_generation();
+}
+
+jlong critical_get_game_tick(void) {
+    return (jlong) atomic_load_explicit(&pojav_environ->gameTick, memory_order_acquire);
+}
+jlong noncritical_get_game_tick(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz) {
+    return critical_get_game_tick();
+}
+
+jboolean critical_is_game_tick_available(void) {
+    return atomic_load_explicit(&pojav_environ->gameTickAvailable, memory_order_acquire)
+           ? JNI_TRUE : JNI_FALSE;
+}
+jboolean noncritical_is_game_tick_available(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz) {
+    return critical_is_game_tick_available();
+}
+
+/* Called from the JVM-side GLFW stub on the render thread after reading the
+ * running Minecraft client's tick counter. Shared through pojav_environ so
+ * the Dalvik-side MacroExecutor can align macro taps to real game ticks. */
+JNIEXPORT void JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativePublishGameTick(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz, jlong tick) {
+    if (tick < 0) return;
+    atomic_store_explicit(&pojav_environ->gameTick, (uint_fast64_t) tick, memory_order_release);
+    atomic_store_explicit(&pojav_environ->gameTickAvailable, 1, memory_order_release);
+}
+
 const static JNINativeMethod critical_fcns[] = {
         {"nativeSetUseInputStackQueue", "(Z)V", critical_set_stackqueue},
         {"nativeSendChar", "(C)Z", critical_send_char},
@@ -515,7 +593,12 @@ const static JNINativeMethod critical_fcns[] = {
         {"nativeSendCursorPos", "(FF)V", critical_send_cursor_pos},
         {"nativeSendMouseButton", "(III)V", critical_send_mouse_button},
         {"nativeSendScroll", "(DD)V", critical_send_scroll},
-        {"nativeSendScreenSize", "(II)V", critical_send_screen_size}
+        {"nativeSendScreenSize", "(II)V", critical_send_screen_size},
+        {"nativeGetInputEventsSent", "()J", critical_get_input_events_sent},
+        {"nativeGetInputEventsDispatched", "()J", critical_get_input_events_dispatched},
+        {"nativeGetInputPumpGeneration", "()J", critical_get_input_pump_generation},
+        {"nativeGetGameTick", "()J", critical_get_game_tick},
+        {"nativeIsGameTickAvailable", "()Z", critical_is_game_tick_available}
 };
 
 const static JNINativeMethod noncritical_fcns[] = {
@@ -526,7 +609,12 @@ const static JNINativeMethod noncritical_fcns[] = {
         {"nativeSendCursorPos", "(FF)V", noncritical_send_cursor_pos},
         {"nativeSendMouseButton", "(III)V", noncritical_send_mouse_button},
         {"nativeSendScroll", "(DD)V", noncritical_send_scroll},
-        {"nativeSendScreenSize", "(II)V", noncritical_send_screen_size}
+        {"nativeSendScreenSize", "(II)V", noncritical_send_screen_size},
+        {"nativeGetInputEventsSent", "()J", noncritical_get_input_events_sent},
+        {"nativeGetInputEventsDispatched", "()J", noncritical_get_input_events_dispatched},
+        {"nativeGetInputPumpGeneration", "()J", noncritical_get_input_pump_generation},
+        {"nativeGetGameTick", "()J", noncritical_get_game_tick},
+        {"nativeIsGameTickAvailable", "()Z", noncritical_is_game_tick_available}
 };
 
 

@@ -119,7 +119,7 @@ void gl_swap_surface(gl_render_window_t* bundle) {
     usleep(750000); // An overkill amount of time to wait for a surface to finish dying
     int32_t nativeWindowWidth = ANativeWindow_getWidth(pojav_environ->pojavWindow);
     int32_t nativeWindowHeight = ANativeWindow_getHeight(pojav_environ->pojavWindow);
-    if ((nativeWindowWidth > 0) || (nativeWindowHeight > 0)) {
+    if ((nativeWindowWidth > 0) && (nativeWindowHeight > 0)) {
         LOGI("Native surface dimensions (%d x %d)\n",
              nativeWindowWidth, nativeWindowHeight);
         if (bundle->nativeSurface != NULL) {

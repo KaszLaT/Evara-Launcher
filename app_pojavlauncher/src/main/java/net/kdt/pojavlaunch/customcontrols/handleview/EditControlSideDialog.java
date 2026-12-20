@@ -6,13 +6,21 @@ import static android.view.View.VISIBLE;
 import static net.kdt.pojavlaunch.Tools.currentDisplayMetrics;
 
 import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -21,13 +29,16 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.kdt.SideDialogView;
 
+import net.kdt.pojavlaunch.Anime;
 import net.kdt.pojavlaunch.EfficientAndroidLWJGLKeycode;
 import net.kdt.pojavlaunch.MacroManagerActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.UiMotion;
 import net.kdt.pojavlaunch.colorselector.ColorSelector;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlDrawerData;
@@ -49,10 +60,11 @@ import net.kdt.pojavlaunch.utils.interfaces.SimpleTextWatcher;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class EditControlSideDialog extends SideDialogView {
 
-    private final Spinner[] mKeycodeSpinners = new Spinner[4];
+    private final View[] mKeycodeSlots = new View[4];
     public boolean internalChanges = false; // True when we programmatically change stuff.
     private final View.OnLayoutChangeListener mLayoutChangedListener = new View.OnLayoutChangeListener() {
         @Override
@@ -94,8 +106,8 @@ public class EditControlSideDialog extends SideDialogView {
     // Evara 3.4 — optional per-control style overrides (inherit global by default)
     private Spinner mStylePresetSpinner;
     private TextView mStyleFillRow, mStyleStrokeRow, mStyleTintRow, mStyleResetRow;
-    private ArrayAdapter<String> mAdapter;
     private List<String> mSpecialArray;
+    private Dialog mSlotPickerDialog;
     private CheckBox mDisplayInGameCheckbox, mDisplayInMenuCheckbox;
     private View mLauncherImportSection, mImportImageButton;
     private View mPickAtlasButton, mIconClearButton, mIconTintApplyButton;
@@ -217,9 +229,14 @@ public class EditControlSideDialog extends SideDialogView {
 
     @Override
     protected void onDestroy() {
+        dismissSlotPicker();
         if (mColorSelector != null) mColorSelector.disappear(true);
         // The base class deflates right after this: nothing may be painted onto a
         // detached tree, so every binding is dropped and re-taken in onInflate().
+        for (int i = 0; i < mKeycodeSlots.length; i++) {
+            mKeycodeSlots[i] = null;
+            mKeycodeTextviews[i] = null;
+        }
         mHeaderClose = null;
         mTitleView = null;
         mSubtitleView = null;
@@ -357,18 +374,7 @@ public class EditControlSideDialog extends SideDialogView {
                     .recordHistory(mDialogContent.getContext(), commandText);
         }
 
-        for (int i = 0; i < data.keycodes.length; i++) {
-            if (data.keycodes[i] < 0) {
-                // Clamped on purpose: a layout file from another build can carry a
-                // special keycode this build does not know, and an out-of-range
-                // selection would throw while merely opening the sheet.
-                int specialSelection = data.keycodes[i] + mSpecialArray.size();
-                mKeycodeSpinners[i].setSelection(Math.max(0,
-                        Math.min(specialSelection, mAdapter.getCount() - 1)));
-            } else {
-                mKeycodeSpinners[i].setSelection(EfficientAndroidLWJGLKeycode.getIndexByValue(data.keycodes[i]) + mSpecialArray.size());
-            }
-        }
+        refreshKeycodeSlots(data);
 
         // Chat command field is only relevant for the "Command" special button
         mCommandEditText.setText(data.command == null ? "" : data.command);
@@ -483,17 +489,9 @@ public class EditControlSideDialog extends SideDialogView {
     }
 
     private void loadAdapter() {
-        //Initialize adapter for keycodes
-        mAdapter = new ArrayAdapter<>(mDialogContent.getContext(), R.layout.item_centered_textview);
+        // Keycode slot labels are rendered by refreshKeycodeSlots() and changed
+        // through the dedicated per-slot picker dialog; no Spinner is involved.
         mSpecialArray = ControlData.buildSpecialButtonArray();
-
-        mAdapter.addAll(mSpecialArray);
-        mAdapter.addAll(EfficientAndroidLWJGLKeycode.generateKeyName());
-        mAdapter.setDropDownViewResource(R.layout.item_editor_dropdown);
-
-        for (Spinner spinner : mKeycodeSpinners) {
-            spinner.setAdapter(mAdapter);
-        }
 
         // Orientation spinner
         ArrayAdapter<ControlDrawerData.Orientation> adapter = new ArrayAdapter<>(mDialogContent.getContext(), android.R.layout.simple_spinner_item);
@@ -511,6 +509,235 @@ public class EditControlSideDialog extends SideDialogView {
         }
 
         if (mMacroSpinner != null) refreshMacroAdapter(null);
+    }
+
+    // ── Mapping slots + dedicated key picker ────────────────────────────────
+
+    /** Paint the four slot labels from the control's current keycodes. */
+    private void refreshKeycodeSlots(ControlData data) {
+        if (!isSheetBound() || data == null) return;
+        for (int i = 0; i < mKeycodeTextviews.length; i++) {
+            TextView label = mKeycodeTextviews[i];
+            if (label == null) continue;
+            int keycode = i < data.keycodes.length ? data.keycodes[i] : 0;
+            label.setText(keycodeLabel(keycode));
+        }
+    }
+
+    private List<String> specialTokens() {
+        if (mSpecialArray == null) mSpecialArray = ControlData.buildSpecialButtonArray();
+        return mSpecialArray;
+    }
+
+    /** Human label for a stored control keycode (special token or GLFW key). */
+    private String keycodeLabel(int keycode) {
+        List<String> specials = specialTokens();
+        if (keycode < 0) {
+            int index = keycode + specials.size();
+            if (index >= 0 && index < specials.size()) return specials.get(index);
+            return "Key " + keycode;
+        }
+        String[] keyNames = EfficientAndroidLWJGLKeycode.generateKeyName();
+        for (int i = 0; i < keyNames.length; i++) {
+            if (EfficientAndroidLWJGLKeycode.getValueByIndex(i) == keycode) {
+                return keyNames[i];
+            }
+        }
+        return "Key " + keycode;
+    }
+
+    private static final class SlotChoice {
+        final int keycode;
+        final String label;
+
+        SlotChoice(int keycode, String label) {
+            this.keycode = keycode;
+            this.label = label;
+        }
+    }
+
+    /** Every special control token followed by every mapped GLFW key. */
+    private List<SlotChoice> buildSlotChoices() {
+        List<SlotChoice> choices = new ArrayList<>();
+        List<String> specials = specialTokens();
+        int specialCount = specials.size();
+        for (int i = 0; i < specialCount; i++) {
+            choices.add(new SlotChoice(i - specialCount, specials.get(i)));
+        }
+        String[] keyNames = EfficientAndroidLWJGLKeycode.generateKeyName();
+        for (int i = 0; i < keyNames.length; i++) {
+            choices.add(new SlotChoice(EfficientAndroidLWJGLKeycode.getValueByIndex(i), keyNames[i]));
+        }
+        return choices;
+    }
+
+    private void openSlotPicker(final int slot) {
+        if (!isSheetBound() || mCurrentlyEditedButton == null) return;
+        final ControlInterface target = mCurrentlyEditedButton;
+        ControlData props = target.getProperties();
+        if (slot < 0 || slot >= props.keycodes.length || mKeycodeTextviews[slot] == null) return;
+        dismissSlotPicker();
+
+        final Context activityContext = findActivityContext(mDialogContent.getContext());
+        View content = LayoutInflater.from(activityContext)
+                .inflate(R.layout.dialog_control_slot_picker, null, false);
+        TextView title = content.findViewById(R.id.dcsp_title);
+        TextView subtitle = content.findViewById(R.id.dcsp_subtitle);
+        TextView current = content.findViewById(R.id.dcsp_current);
+        EditText search = content.findViewById(R.id.dcsp_search);
+        LinearLayout grid = content.findViewById(R.id.dcsp_grid);
+        TextView cancel = content.findViewById(R.id.dcsp_cancel);
+
+        title.setText("Slot " + (slot + 1) + " mapping");
+        subtitle.setText("Tap a key or special control to assign it to slot " + (slot + 1) + ".");
+        current.setText("Current: " + keycodeLabel(props.keycodes[slot]));
+
+        final Dialog dialog = new Dialog(activityContext);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(content);
+        dialog.setCanceledOnTouchOutside(true);
+        Window pre = dialog.getWindow();
+        if (pre != null) {
+            pre.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            pre.setDimAmount(0.62f);
+            pre.setWindowAnimations(0);
+        }
+        mSlotPickerDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (mSlotPickerDialog == dialog) mSlotPickerDialog = null;
+        });
+
+        final List<SlotChoice> allChoices = buildSlotChoices();
+        final Runnable rebuild = () -> {
+            String query = search.getText() == null ? ""
+                    : search.getText().toString().trim().toLowerCase(Locale.ROOT);
+            buildSlotGrid(activityContext, grid, allChoices, query, slot, target, dialog);
+        };
+        search.addTextChangedListener(new SimpleTextWatcher() {
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                rebuild.run();
+            }
+        });
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        UiMotion.pressFeedback(cancel);
+
+        rebuild.run();
+        dialog.show();
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            float density = activityContext.getResources().getDisplayMetrics().density;
+            int screenWidth = activityContext.getResources().getDisplayMetrics().widthPixels;
+            int width = (int) Math.min(420 * density, screenWidth - 32 * density);
+            window.setLayout(Math.max(1, width), WindowManager.LayoutParams.WRAP_CONTENT);
+            window.setGravity(Gravity.CENTER);
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
+        content.setAlpha(0f);
+        content.setScaleX(0.92f);
+        content.setScaleY(0.92f);
+        content.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(380)
+                .setInterpolator(Anime.OUT_BACK).withLayer().start();
+    }
+
+    private void buildSlotGrid(Context ctx, LinearLayout grid, List<SlotChoice> choices,
+                               String query, int slot, ControlInterface target, Dialog dialog) {
+        grid.removeAllViews();
+        ControlData liveProps = target.getProperties();
+        int currentKeycode = slot < liveProps.keycodes.length ? liveProps.keycodes[slot] : 0;
+        String currentLabel = keycodeLabel(currentKeycode);
+        LinearLayout row = null;
+        int shown = 0;
+        for (SlotChoice choice : choices) {
+            if (!query.isEmpty() && !matchesSlotChoice(choice, query)) continue;
+            if (shown % 2 == 0) {
+                row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                if (shown > 0) rowParams.topMargin = dp(ctx, 7);
+                row.setLayoutParams(rowParams);
+                grid.addView(row);
+            }
+            final int column = shown % 2;
+            final SlotChoice picked = choice;
+            final TextView chip = new TextView(ctx);
+            LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(0, dp(ctx, 44), 1f);
+            if (column == 0) chipParams.setMargins(0, 0, dp(ctx, 4), 0);
+            else chipParams.setMargins(dp(ctx, 4), 0, 0, 0);
+            chip.setLayoutParams(chipParams);
+            chip.setGravity(Gravity.CENTER);
+            boolean selected = choice.keycode == currentKeycode && choice.label.equals(currentLabel);
+            chip.setBackgroundResource(selected ? R.drawable.bg_au_card_on : R.drawable.bg_au_chip_neutral);
+            chip.setTextColor(ContextCompat.getColor(ctx, selected ? R.color.au_accent : R.color.au_text));
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            chip.setIncludeFontPadding(false);
+            chip.setSingleLine(true);
+            chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            chip.setPadding(dp(ctx, 8), 0, dp(ctx, 8), 0);
+            chip.setText(choice.label);
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            chip.setOnClickListener(v -> {
+                if (slot >= target.getProperties().keycodes.length) return;
+                target.getProperties().keycodes[slot] = picked.keycode;
+                if (isSheetBound() && mKeycodeTextviews[slot] != null) {
+                    mKeycodeTextviews[slot].setText(keycodeLabel(picked.keycode));
+                }
+                updateCommandVisibility();
+                syncMacroBlock(target.getProperties());
+                Anime.pulse(chip);
+                dialog.dismiss();
+            });
+            UiMotion.pressFeedback(chip);
+            if (row != null) row.addView(chip);
+            shown++;
+        }
+        if (shown == 0) {
+            TextView empty = new TextView(ctx);
+            empty.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(ctx, 96)));
+            empty.setGravity(Gravity.CENTER);
+            empty.setText("No keys match \"" + query + "\"");
+            empty.setTextColor(ContextCompat.getColor(ctx, R.color.au_text_mid));
+            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            grid.addView(empty);
+        }
+    }
+
+    private static boolean matchesSlotChoice(SlotChoice choice, String query) {
+        return choice.label.toLowerCase(Locale.ROOT).contains(query)
+                || String.valueOf(choice.keycode).equals(query);
+    }
+
+    private void dismissSlotPicker() {
+        Dialog dialog = mSlotPickerDialog;
+        mSlotPickerDialog = null;
+        if (dialog != null) {
+            try {
+                if (dialog.isShowing()) dialog.dismiss();
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    private static Context findActivityContext(Context context) {
+        Context current = context;
+        int guard = 0;
+        while (current instanceof android.content.ContextWrapper && guard++ < 8) {
+            if (current instanceof android.app.Activity) return current;
+            Context base = ((android.content.ContextWrapper) current).getBaseContext();
+            if (base == null || base == current) break;
+            current = base;
+        }
+        return current instanceof android.app.Activity ? current : context;
+    }
+
+    private static int dp(Context context, int value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
     /**
@@ -653,11 +880,6 @@ public class EditControlSideDialog extends SideDialogView {
         mRowForwardLock.setVisibility(GONE);
         mRowAbsoluteTracking.setVisibility(GONE);
         if (mGroupMacro != null) mGroupMacro.setVisibility(GONE);
-        // The mapping spinners stay parked UNDER their key chips — visible would
-        // cover the label. They are only ever opened through the chip click.
-        for (Spinner spinner : mKeycodeSpinners) {
-            spinner.setVisibility(View.INVISIBLE);
-        }
         mOrientationSpinner.setVisibility(GONE);
         mOrientationTextView.setVisibility(GONE);
         for (TextView keycodeView : mKeycodeTextviews) {
@@ -699,10 +921,10 @@ public class EditControlSideDialog extends SideDialogView {
         mSwipeableSwitch = mDialogContent.findViewById(R.id.checkboxSwipeable);
         mForwardLockSwitch = mDialogContent.findViewById(R.id.checkboxForwardLock);
         mAbsoluteTrackingSwitch = mDialogContent.findViewById(R.id.checkboxAbsoluteFingerTracking);
-        mKeycodeSpinners[0] = mDialogContent.findViewById(R.id.editMapping_spinner_1);
-        mKeycodeSpinners[1] = mDialogContent.findViewById(R.id.editMapping_spinner_2);
-        mKeycodeSpinners[2] = mDialogContent.findViewById(R.id.editMapping_spinner_3);
-        mKeycodeSpinners[3] = mDialogContent.findViewById(R.id.editMapping_spinner_4);
+        mKeycodeSlots[0] = mDialogContent.findViewById(R.id.editMapping_slot_1);
+        mKeycodeSlots[1] = mDialogContent.findViewById(R.id.editMapping_slot_2);
+        mKeycodeSlots[2] = mDialogContent.findViewById(R.id.editMapping_slot_3);
+        mKeycodeSlots[3] = mDialogContent.findViewById(R.id.editMapping_slot_4);
         mKeycodeTextviews[0] = mDialogContent.findViewById(R.id.mapping_1_textview);
         mKeycodeTextviews[1] = mDialogContent.findViewById(R.id.mapping_2_textview);
         mKeycodeTextviews[2] = mDialogContent.findViewById(R.id.mapping_3_textview);
@@ -965,22 +1187,13 @@ public class EditControlSideDialog extends SideDialogView {
         });
 
 
-        for (int i = 0; i < mKeycodeSpinners.length; ++i) {
-            int finalI = i;
-            mKeycodeTextviews[i].setOnClickListener(v -> mKeycodeSpinners[finalI].performClick());
-
-            mKeycodeSpinners[i].setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
-                // Side note, spinner listeners are fired later than all the other ones.
-                // Meaning the internalChanges bool is useless here.
-                if (position < mSpecialArray.size()) {
-                    mCurrentlyEditedButton.getProperties().keycodes[finalI] = mKeycodeSpinners[finalI].getSelectedItemPosition() - mSpecialArray.size();
-                } else {
-                    mCurrentlyEditedButton.getProperties().keycodes[finalI] = EfficientAndroidLWJGLKeycode.getValueByIndex(mKeycodeSpinners[finalI].getSelectedItemPosition() - mSpecialArray.size());
-                }
-                mKeycodeTextviews[finalI].setText((String) mKeycodeSpinners[finalI].getSelectedItem());
-                updateCommandVisibility();
-                syncMacroBlock(mCurrentlyEditedButton.getProperties());
-            });
+        for (int i = 0; i < mKeycodeSlots.length; ++i) {
+            final int slot = i;
+            View slotView = mKeycodeSlots[i];
+            if (slotView != null) {
+                slotView.setOnClickListener(v -> openSlotPicker(slot));
+                UiMotion.pressFeedback(slotView);
+            }
         }
 
         if (mMacroSpinner != null) {

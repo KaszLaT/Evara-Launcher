@@ -326,6 +326,16 @@ public class CallbackBridge {
     @Keep @CriticalNative private static native void nativeSendMouseButton(int button, int action, int mods);
     @Keep @CriticalNative private static native void nativeSendScroll(double xoffset, double yoffset);
     @Keep @CriticalNative private static native void nativeSendScreenSize(int width, int height);
+    @Keep @CriticalNative private static native long nativeGetInputEventsSent();
+    @Keep @CriticalNative private static native long nativeGetInputEventsDispatched();
+    @Keep @CriticalNative private static native long nativeGetInputPumpGeneration();
+    @Keep @CriticalNative private static native long nativeGetGameTick();
+    @Keep @CriticalNative private static native boolean nativeIsGameTickAvailable();
+    public static long getInputEventsSent() { return nativeGetInputEventsSent(); }
+    public static long getInputEventsDispatched() { return nativeGetInputEventsDispatched(); }
+    public static long getInputPumpGeneration() { return nativeGetInputPumpGeneration(); }
+    public static long getGameTick() { return nativeGetGameTick(); }
+    public static boolean isGameTickAvailable() { return nativeIsGameTickAvailable(); }
     public static native void nativeSetWindowAttrib(int attrib, int value);
     private static native ByteBuffer nativeCreateGamepadButtonBuffer();
     private static native ByteBuffer nativeCreateGamepadAxisBuffer();

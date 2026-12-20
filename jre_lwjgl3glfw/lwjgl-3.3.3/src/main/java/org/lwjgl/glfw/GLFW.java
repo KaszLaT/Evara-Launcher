@@ -676,10 +676,28 @@ public class GLFW
         return GLFW;
     }
 
+    private static final int MAX_SAFE_WINDOW_DIMENSION = 16384;
+    private static final int DEFAULT_SAFE_WINDOW_WIDTH = 1280;
+    private static final int DEFAULT_SAFE_WINDOW_HEIGHT = 720;
+
+    private static int safeWindowDimension(int value, int fallback, int defaultSize) {
+        if (value > 0 && value <= MAX_SAFE_WINDOW_DIMENSION) return value;
+        if (value > MAX_SAFE_WINDOW_DIMENSION) return MAX_SAFE_WINDOW_DIMENSION;
+        if (fallback > 0 && fallback <= MAX_SAFE_WINDOW_DIMENSION) return fallback;
+        if (fallback > MAX_SAFE_WINDOW_DIMENSION) return MAX_SAFE_WINDOW_DIMENSION;
+        return defaultSize;
+    }
+
     @SuppressWarnings("unused") // Used by pojavexec
     public static void internalChangeMonitorSize(int width, int height) {
-        mGLFWWindowWidth = width;
-        mGLFWWindowHeight = height;
+        int safeWidth = safeWindowDimension(width, mGLFWWindowWidth, DEFAULT_SAFE_WINDOW_WIDTH);
+        int safeHeight = safeWindowDimension(height, mGLFWWindowHeight, DEFAULT_SAFE_WINDOW_HEIGHT);
+        if (safeWidth != width || safeHeight != height) {
+            System.err.println("GLFW: Ignoring invalid monitor size " + width + "x" + height
+                    + ", using " + safeWidth + "x" + safeHeight);
+        }
+        mGLFWWindowWidth = safeWidth;
+        mGLFWWindowHeight = safeHeight;
         if (mGLFWVideoMode == null) return;
         memPutInt(mGLFWVideoMode.address() + (long) mGLFWVideoMode.WIDTH, mGLFWWindowWidth);
         memPutInt(mGLFWVideoMode.address() + (long) mGLFWVideoMode.HEIGHT, mGLFWWindowHeight);
@@ -1228,10 +1246,19 @@ public class GLFW
     }
 
     public static void glfwSetWindowSize(long window, int width, int height) {
-        internalGetWindow(window).width = width;
-        internalGetWindow(window).height = height;
+        GLFWWindowProperties win = internalGetWindow(window);
+        int fallbackWidth = safeWindowDimension(win.width, mGLFWWindowWidth, DEFAULT_SAFE_WINDOW_WIDTH);
+        int fallbackHeight = safeWindowDimension(win.height, mGLFWWindowHeight, DEFAULT_SAFE_WINDOW_HEIGHT);
+        int safeWidth = safeWindowDimension(width, fallbackWidth, DEFAULT_SAFE_WINDOW_WIDTH);
+        int safeHeight = safeWindowDimension(height, fallbackHeight, DEFAULT_SAFE_WINDOW_HEIGHT);
+        if (safeWidth != width || safeHeight != height) {
+            System.err.println("GLFW: Ignoring invalid window size " + width + "x" + height
+                    + " for window " + window + ", using " + safeWidth + "x" + safeHeight);
+        }
+        win.width = safeWidth;
+        win.height = safeHeight;
 
-        System.out.println("GLFW: Set size for window " + window + ", width=" + width + ", height=" + height);
+        System.out.println("GLFW: Set size for window " + window + ", width=" + safeWidth + ", height=" + safeHeight);
     }
 
     public static float glfwGetWindowOpacity(@NativeType("GLFWwindow *") long window) {
@@ -1298,7 +1325,96 @@ public class GLFW
 
     public static void glfwSetWindowIcon(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("GLFWimage const *") GLFWImage.Buffer images) {}
 
+    private static Object sGameTickClient;
+    private static Field sGameTickField;
+    private static long sLastPublishedGameTick = Long.MIN_VALUE;
+    private static long sGameTickNextLookupTime;
+    private static long sGameTickFirstLookupTime;
+    private static boolean sGameTickLookupWarned;
+    private static boolean sGameTickActiveLogged;
+
+    private static Class<?> findGameTickClass(String name) {
+        ClassLoader[] loaders = new ClassLoader[] {
+                Thread.currentThread().getContextClassLoader(),
+                GLFW.class.getClassLoader(),
+                ClassLoader.getSystemClassLoader()
+        };
+        for (ClassLoader loader : loaders) {
+            if (loader == null) continue;
+            try {
+                return Class.forName(name, false, loader);
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
+    private static boolean tryBindGameTickClient(String className, String getterName, String fieldName) {
+        try {
+            Class<?> clientClass = findGameTickClass(className);
+            if (clientClass == null) return false;
+            Method getter = clientClass.getDeclaredMethod(getterName);
+            getter.setAccessible(true);
+            Object client = getter.invoke(null);
+            if (client == null) return false;
+            Field field = clientClass.getDeclaredField(fieldName);
+            if (field.getType() != long.class) return false;
+            field.setAccessible(true);
+            sGameTickField = field;
+            sGameTickClient = client;
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Publishes the running Minecraft client's tick counter to the shared
+     * native environment so MacroExecutor can align taps to real game ticks.
+     * Works on Fabric/Quilt (intermediary names) and Yarn-named runtimes, and
+     * safely falls back to timed pacing when those fields are unavailable.
+     */
+    private static void updateGameTickBridge() {
+        try {
+            if (sGameTickClient == null) {
+                long now = System.nanoTime();
+                if (sGameTickFirstLookupTime == 0L) sGameTickFirstLookupTime = now;
+                if (now < sGameTickNextLookupTime) return;
+                sGameTickNextLookupTime = now + 500_000_000L;
+                String bound = null;
+                if (tryBindGameTickClient("net.minecraft.class_310", "method_1551", "field_46553")) {
+                    bound = "intermediary";
+                } else if (tryBindGameTickClient("net.minecraft.client.MinecraftClient", "getInstance", "uptimeInTicks")) {
+                    bound = "named";
+                }
+                if (bound == null) {
+                    if (!sGameTickLookupWarned && now - sGameTickFirstLookupTime >= 5_000_000_000L) {
+                        sGameTickLookupWarned = true;
+                        System.err.println("GLFW: Game tick bridge unavailable, using 50 ms macro tick pacing");
+                    }
+                    return;
+                }
+                if (!sGameTickActiveLogged) {
+                    sGameTickActiveLogged = true;
+                    System.err.println("GLFW: Game tick bridge active (" + bound + ")");
+                }
+            }
+            long tick = sGameTickField.getLong(sGameTickClient);
+            if (tick != sLastPublishedGameTick) {
+                sLastPublishedGameTick = tick;
+                CallbackBridge.nativePublishGameTick(tick);
+            }
+        } catch (Throwable error) {
+            if (!sGameTickLookupWarned) {
+                sGameTickLookupWarned = true;
+                System.err.println("GLFW: Game tick bridge failed: " + error);
+            }
+            sGameTickClient = null;
+            sGameTickField = null;
+        }
+    }
+
     public static void glfwPollEvents() {
+        updateGameTickBridge();
         if (!mGLFWIsInputReady) {
             mGLFWIsInputReady = true;
             CallbackBridge.nativeSetInputReady(true);
@@ -1316,9 +1432,20 @@ public class GLFW
     @SuppressWarnings("unused") // Used by pojavexec
     public static void internalWindowSizeChanged(long window) {
         try {
-            glfwSetWindowSize(window, mGLFWWindowWidth, mGLFWWindowHeight);
-            if(mGLFWFramebufferSizeCallbackI != null) mGLFWFramebufferSizeCallbackI.invoke(window, mGLFWWindowWidth, mGLFWWindowHeight);
-            if(mGLFWWindowSizeCallbackI != null) mGLFWWindowSizeCallbackI.invoke(window, mGLFWWindowWidth, mGLFWWindowHeight);
+            GLFWWindowProperties win = internalGetWindow(window);
+            int width = safeWindowDimension(mGLFWWindowWidth, win.width, DEFAULT_SAFE_WINDOW_WIDTH);
+            int height = safeWindowDimension(mGLFWWindowHeight, win.height, DEFAULT_SAFE_WINDOW_HEIGHT);
+            if (width != mGLFWWindowWidth || height != mGLFWWindowHeight) {
+                mGLFWWindowWidth = width;
+                mGLFWWindowHeight = height;
+                if (mGLFWVideoMode != null) {
+                    memPutInt(mGLFWVideoMode.address() + (long) mGLFWVideoMode.WIDTH, width);
+                    memPutInt(mGLFWVideoMode.address() + (long) mGLFWVideoMode.HEIGHT, height);
+                }
+            }
+            glfwSetWindowSize(window, width, height);
+            if(mGLFWFramebufferSizeCallbackI != null) mGLFWFramebufferSizeCallbackI.invoke(window, width, height);
+            if(mGLFWWindowSizeCallbackI != null) mGLFWWindowSizeCallbackI.invoke(window, width, height);
         }catch (Exception e) {
             e.printStackTrace();
         }

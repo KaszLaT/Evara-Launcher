@@ -64,6 +64,7 @@ public class CallbackBridge {
     private static native boolean nativeEnableGamepadDirectInput();
     public static native float nativeGetAndroidDPI();
     public static native boolean nativeNotifyLauncher(int type, int... action);
+    public static native void nativePublishGameTick(long tick);
     public static void glfwSetCursor(long window, long cursor) {}
 }
 

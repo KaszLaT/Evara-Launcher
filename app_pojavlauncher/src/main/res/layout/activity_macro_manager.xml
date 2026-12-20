@@ -244,7 +244,7 @@
                         android:background="@drawable/bg_au_group"
                         android:lineSpacingExtra="2dp"
                         android:padding="12dp"
-                        android:text="Waits use exact milliseconds — 0 runs immediately and short delays are never rounded up. Keys and mouse buttons send a paired down + up press."
+                        android:text="Waits use exact milliseconds — 0 runs on the next game tick (fastest). Each key or mouse tap runs on its own tick, one action per tick, with a paired down + up press."
                         android:textColor="@color/au_text_dim"
                         android:textSize="11sp" />
                 </LinearLayout>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dedicated key/special-control picker for one button-editor mapping slot.
+     The picker owns selection: tapping a chip applies it to the slot and
+     dismisses; the sheet never uses a Spinner for mapping. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/mvs_card"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="18dp">
+
+    <TextView
+        android:id="@+id/dcsp_title"
+        style="@style/AuHeroTitle"
+        android:text="Slot 1 mapping" />
+
+    <TextView
+        android:id="@+id/dcsp_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:includeFontPadding="false"
+        android:text="Tap a key or special control to assign it to this slot."
+        android:textColor="@color/au_text_mid"
+        android:textSize="11.5sp" />
+
+    <TextView
+        android:id="@+id/dcsp_current"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_au_group"
+        android:ellipsize="end"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="9dp"
+        android:singleLine="true"
+        android:textColor="@color/au_accent"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
+        tools:text="Current: SPACE" />
+
+    <EditText
+        android:id="@+id/dcsp_search"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_au_field"
+        android:hint="Search keys…"
+        android:imeOptions="actionDone|flagNoExtractUi"
+        android:inputType="text"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:singleLine="true"
+        android:textColor="@color/au_text"
+        android:textColorHint="@color/au_text_faint"
+        android:textSize="13sp" />
+
+    <ScrollView
+        android:id="@+id/dcsp_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="320dp"
+        android:layout_marginTop="10dp"
+        android:fadeScrollbars="false"
+        android:overScrollMode="never"
+        android:scrollbarStyle="outsideOverlay">
+
+        <LinearLayout
+            android:id="@+id/dcsp_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/dcsp_cancel"
+        style="@style/AuBtnGhost"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="0"
+        android:text="Cancel" />
+</LinearLayout>

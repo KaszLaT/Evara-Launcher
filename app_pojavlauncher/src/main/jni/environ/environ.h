@@ -7,6 +7,7 @@
 
 #include <ctxbridges/common.h>
 #include <stdatomic.h>
+#include <stdint.h>
 #include <jni.h>
 
 /* How many events can be handled at the same time */
@@ -65,6 +66,18 @@ struct pojav_environ_s {
     bool isInputReady, isCursorEntered, isUseStackQueueCall, shouldUpdateMouse;
     bool shouldUpdateMonitorSize, monitorSizeConsumed;
     int savedWidth, savedHeight;
+    /* Input delivery accounting shared between Dalvik (event producers) and
+     * the render thread (pump). Used by MacroExecutor to confirm a macro
+     * event was accepted and actually dispatched before it sends the paired
+     * release or advances to the next action. */
+    atomic_uint_fast64_t inputEventsSent;
+    atomic_uint_fast64_t inputEventsDispatched;
+    atomic_uint_fast64_t inputPumpGeneration;
+    /* Client game tick counter published by the JVM-side GLFW stub on each
+     * input poll (read from the running game) and consumed by MacroExecutor
+     * from Dalvik so taps can be aligned to exactly one game tick. */
+    atomic_uint_fast64_t gameTick;
+    atomic_int gameTickAvailable;
     GLFWgamepadstate gamepadState;
 #define ADD_CALLBACK_WWIN(NAME) \
     GLFW_invoke_##NAME##_func* GLFW_invoke_##NAME;

@@ -65,7 +65,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:lineSpacingExtra="1dp"
-        android:text="Stored exactly as entered — 0 ms continues immediately, short delays are never rounded."
+        android:text="Stored exactly as entered — 0 ms means the next game tick (fastest). Taps always run one per game tick (about 50 ms), so short delays are never rounded up."
         android:textColor="@color/au_text_dim"
         android:textSize="10.5sp" />
 

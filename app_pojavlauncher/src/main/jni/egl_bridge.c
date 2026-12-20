@@ -25,6 +25,8 @@
 #include <string.h>
 #include <environ/environ.h>
 #include <android/dlext.h>
+#define TAG __FILE_NAME__
+#include <log.h>
 #include "utils.h"
 #include "ctxbridges/bridge_tbl.h"
 #include "ctxbridges/osm_bridge.h"
@@ -193,10 +195,22 @@ EXTERNAL_API int pojavInit() {
         return 0;
     }
     ANativeWindow_acquire(pojav_environ->pojavWindow);
-    pojav_environ->savedWidth = ANativeWindow_getWidth(pojav_environ->pojavWindow);
-    pojav_environ->savedHeight = ANativeWindow_getHeight(pojav_environ->pojavWindow);
-    ANativeWindow_setBuffersGeometry(pojav_environ->pojavWindow,pojav_environ->savedWidth,pojav_environ->savedHeight,AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM);
-    updateMonitorSize(pojav_environ->savedWidth, pojav_environ->savedHeight);
+    int nativeWidth = ANativeWindow_getWidth(pojav_environ->pojavWindow);
+    int nativeHeight = ANativeWindow_getHeight(pojav_environ->pojavWindow);
+    int fallbackWidth = (pojav_environ->savedWidth > 0 && pojav_environ->savedWidth <= 16384)
+            ? pojav_environ->savedWidth : 1280;
+    int fallbackHeight = (pojav_environ->savedHeight > 0 && pojav_environ->savedHeight <= 16384)
+            ? pojav_environ->savedHeight : 720;
+    int safeWidth = (nativeWidth > 0 && nativeWidth <= 16384) ? nativeWidth : fallbackWidth;
+    int safeHeight = (nativeHeight > 0 && nativeHeight <= 16384) ? nativeHeight : fallbackHeight;
+    if (safeWidth != nativeWidth || safeHeight != nativeHeight) {
+        LOGW("pojavInit: invalid native window size %dx%d, using %dx%d",
+             nativeWidth, nativeHeight, safeWidth, safeHeight);
+    }
+    pojav_environ->savedWidth = safeWidth;
+    pojav_environ->savedHeight = safeHeight;
+    ANativeWindow_setBuffersGeometry(pojav_environ->pojavWindow, safeWidth, safeHeight, AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM);
+    updateMonitorSize(safeWidth, safeHeight);
     pojavInitOpenGL();
     return 1;
 }
