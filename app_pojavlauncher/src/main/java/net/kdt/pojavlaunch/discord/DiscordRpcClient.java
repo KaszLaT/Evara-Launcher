@@ -147,7 +147,7 @@ final class DiscordRpcClient implements Closeable {
         // text and hover caption carry the Evara name instead.
         JsonObject assets = new JsonObject();
         assets.addProperty("large_image", "horizon");
-        assets.addProperty("large_text", "Evara Launcher");
+        assets.addProperty("large_text", "Evara Launcher V3 to V3.5");
         activity.add("assets", assets);
 
         JsonObject args = new JsonObject();
