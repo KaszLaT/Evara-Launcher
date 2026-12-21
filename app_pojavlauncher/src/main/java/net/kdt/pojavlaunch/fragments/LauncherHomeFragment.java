@@ -125,27 +125,25 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     private static final float PLAYER_BASE_YAW = -32f;
     private static final float PLAYER_BASE_PITCH = 5f;
 
-    // ── Touch follow / drag physics for the 3D player ────────────────────────
-    // The view chases the finger target through a light under-damped spring,
-    // leans into its velocity and turns its body/head toward where it is held.
-    private static final float PLAYER_SPRING_K = 760f;      // stiffness (1/s²)
-    private static final float PLAYER_SPRING_ZETA = 0.88f;  // slight settle bounce
-    private static final float PLAYER_PICK_SCALE = 1.055f;  // lift on pick-up
+    // ── Drag-to-turn + look-at state for the 3D player ───────────────────────
+    // Mirrors the Blockling viewer model: horizontal drag accumulates a yaw
+    // target (exponential smoothing), head yaw is neutral while turning, and
+    // touch height (or mouse hover) steers the head pitch/yaw.
+    private static final float PLAYER_DRAG_DEG_PER_DP = 0.65f; // ~0.011 rad/dp
+    private static final float PLAYER_YAW_SMOOTH = 9f;         // 1/s
+    private static final float PLAYER_LOOK_SMOOTH = 11f;       // 1/s
+    private static final float RAD_TO_DEG = 57.29578f;
     private boolean mPlayerDragging = false;
     private boolean mPlayerDragMoved = false;
     private boolean mPlayerDownOnCharacter = false;
     private int mPlayerPointerId = -1;
     private float mPlayerTouchDownX = 0f, mPlayerTouchDownY = 0f; // raw screen px
-    private float mPlayerDragBaseTargetX = 0f, mPlayerDragBaseTargetY = 0f;
-    private float mPlayerMinX = 0f, mPlayerMaxX = 0f, mPlayerMinY = 0f, mPlayerMaxY = 0f;
-    private float mPlayerOffsetX = 0f, mPlayerOffsetY = 0f;   // rendered offset (px)
-    private float mPlayerTargetX = 0f, mPlayerTargetY = 0f;   // finger target (px)
-    private float mPlayerVelX = 0f, mPlayerVelY = 0f;         // px/s
-    private float mPlayerAimX = 0f, mPlayerAimY = 0f;         // smoothed finger aim (-1..1)
-    private float mPlayerAimTargetX = 0f, mPlayerAimTargetY = 0f;
-    private float mPlayerLookYaw = 0f, mPlayerLookPitch = 0f;         // body offsets (deg)
-    private float mPlayerHeadLookYaw = 0f, mPlayerHeadLookPitch = 0f; // head offsets (deg)
-    private boolean mPlayerTranslationApplied = false;
+    private float mPlayerLastDragX = 0f;                          // raw screen px
+    private float mPlayerDragBaseYawTarget = 0f;
+    private float mPlayerYaw = 0f;        // smoothed user yaw offset (deg)
+    private float mPlayerYawTarget = 0f;  // accumulated drag yaw target (deg)
+    private float mPlayerLookYaw = 0f, mPlayerLookPitch = 0f;       // smoothed head offsets (deg)
+    private float mPlayerLookTargetYaw = 0f, mPlayerLookTargetPitch = 0f;
     private long mPlayerStepMs = 0L;
 
     // Chrome
@@ -871,7 +869,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mPlayerDragging = false;
         mPlayerDragMoved = false;
         mPlayerDownOnCharacter = false;
-        mPlayerTranslationApplied = false;
+        mPlayerPointerId = -1;
         mPlayerStepMs = 0L;
         mRenderer = new SkinGLRenderer(requireContext());
         mRenderer.mAngleX = PLAYER_BASE_YAW;   // front + char-left three-quarter
@@ -941,9 +939,9 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             mPlayer.setVisibility(android.view.View.GONE);
             return;
         }
-        // Touch the character to pick it up: it follows the finger with spring
-        // physics, leans into the motion and turns toward the touch. A tap
-        // (still within touch slop) opens Skin Management like before.
+        // Touch the character to turn it: horizontal drag spins the body (like
+        // a skin viewer), touch height tilts the head; mouse hover makes the
+        // head follow the pointer. A tap still opens Skin Management.
         mPlayer.setClickable(true);
         final float density = getResources().getDisplayMetrics().density;
         final float characterHalfWidth = 85f * density;
@@ -966,69 +964,43 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                         mPlayerDragging = false;
                         mPlayerDragMoved = false;
                         if (!onCharacter) return false;
-                        // Raw coords (pointer 0) stay stable while the view
-                        // itself is translating under the finger.
                         mPlayerPointerId = event.getPointerId(0);
                         mPlayerTouchDownX = event.getRawX();
                         mPlayerTouchDownY = event.getRawY();
-                        computePlayerBounds();
-                        mPlayerTargetX = clampPlayer(mPlayerTargetX, mPlayerMinX, mPlayerMaxX);
-                        mPlayerTargetY = clampPlayer(mPlayerTargetY, mPlayerMinY, mPlayerMaxY);
-                        mPlayerDragBaseTargetX = mPlayerTargetX;
-                        mPlayerDragBaseTargetY = mPlayerTargetY;
-                        mPlayerAimTargetX = 0f;
-                        mPlayerAimTargetY = 0f;
+                        mPlayerLastDragX = mPlayerTouchDownX;
+                        mPlayerDragBaseYawTarget = mPlayerYawTarget;
                         mPlayerDragging = true;
                         mPlayerStepMs = 0L;
-                        // Take over from any entrance / settle animation.
-                        v.animate().cancel();
-                        v.setAlpha(1f);
-                        v.setTranslationX(mPlayerOffsetX);
-                        v.setTranslationY(mPlayerOffsetY);
-                        mPlayerTranslationApplied = true;
-                        v.animate()
-                                .scaleX(PLAYER_PICK_SCALE)
-                                .scaleY(PLAYER_PICK_SCALE)
-                                .setDuration(140L)
-                                .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                                .start();
+                        updatePlayerLookFromPoint(v, x, y, true);
                         return true;
                     case android.view.MotionEvent.ACTION_MOVE:
                         if (!mPlayerDragging) break;
-                        final float dx = event.getRawX() - mPlayerTouchDownX;
-                        final float dy = event.getRawY() - mPlayerTouchDownY;
-                        if (!mPlayerDragMoved && Math.hypot(dx, dy) > touchSlop) {
+                        final float rawX = event.getRawX();
+                        final float rawY = event.getRawY();
+                        final float dxTotal = rawX - mPlayerTouchDownX;
+                        final float dyTotal = rawY - mPlayerTouchDownY;
+                        if (!mPlayerDragMoved && Math.hypot(dxTotal, dyTotal) > touchSlop) {
                             mPlayerDragMoved = true;
                             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                         }
-                        mPlayerTargetX = clampPlayer(mPlayerDragBaseTargetX + dx,
-                                mPlayerMinX, mPlayerMaxX);
-                        mPlayerTargetY = clampPlayer(mPlayerDragBaseTargetY + dy,
-                                mPlayerMinY, mPlayerMaxY);
-                        // Where the finger holds the character relative to its
-                        // centre → the body and head turn toward it.
-                        final int[] loc = new int[2];
-                        v.getLocationOnScreen(loc);
-                        final float viewCx = loc[0] + v.getWidth() * 0.5f;
-                        final float viewCy = loc[1] + v.getHeight() * 0.5f;
-                        final float halfW = Math.max(1f, v.getWidth() * 0.62f);
-                        final float halfH = Math.max(1f, v.getHeight() * 0.62f);
-                        mPlayerAimTargetX = clampPlayer(
-                                (event.getRawX() - viewCx) / halfW, -1f, 1f);
-                        mPlayerAimTargetY = clampPlayer(
-                                (event.getRawY() - viewCy) / halfH, -1f, 1f);
+                        // Horizontal drag = continuous turntable yaw target.
+                        mPlayerYawTarget += ((rawX - mPlayerLastDragX) / density)
+                                * PLAYER_DRAG_DEG_PER_DP;
+                        mPlayerLastDragX = rawX;
+                        // Vertical position still steers the head pitch.
+                        updatePlayerLookFromPoint(v, event.getX(), event.getY(), true);
                         break;
                     case android.view.MotionEvent.ACTION_POINTER_UP:
                         if (mPlayerDragging
                                 && event.getPointerId(event.getActionIndex()) == mPlayerPointerId) {
-                            finishPlayerDrag(v, false);
+                            finishPlayerDrag(false);
                             return true;
                         }
                         break;
                     case android.view.MotionEvent.ACTION_UP:
                         if (mPlayerDragging) {
                             final boolean tap = !mPlayerDragMoved && mPlayerDownOnCharacter;
-                            finishPlayerDrag(v, tap);
+                            finishPlayerDrag(tap);
                             if (tap) {
                                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                                 Tools.swapFragment(requireActivity(), SkinLibraryOverviewFragment.class,
@@ -1039,7 +1011,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                         break;
                     case android.view.MotionEvent.ACTION_CANCEL:
                         if (mPlayerDragging) {
-                            finishPlayerDrag(v, false);
+                            finishPlayerDrag(false);
                             return true;
                         }
                         break;
@@ -1047,99 +1019,66 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
                 return mPlayerDownOnCharacter;
             }
         });
-        // Re-clamp the resting offset if the stage resizes (rotation, insets,
-        // warp strip appearing, etc.).
-        mPlayer.addOnLayoutChangeListener((v, left, top, right, bottom,
-                                           oldLeft, oldTop, oldRight, oldBottom) -> {
-            if (mPlayer == null || mPlayer.getWidth() == 0) return;
-            computePlayerBounds();
-            mPlayerTargetX = clampPlayer(mPlayerTargetX, mPlayerMinX, mPlayerMaxX);
-            mPlayerTargetY = clampPlayer(mPlayerTargetY, mPlayerMinY, mPlayerMaxY);
+        // Mouse / stylus hover: the head follows the pointer across the player.
+        mPlayer.setOnHoverListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_HOVER_ENTER:
+                case android.view.MotionEvent.ACTION_HOVER_MOVE:
+                    if (!mPlayerDragging) {
+                        updatePlayerLookFromPoint(v, event.getX(), event.getY(), false);
+                    }
+                    return false;
+                case android.view.MotionEvent.ACTION_HOVER_EXIT:
+                    if (!mPlayerDragging) {
+                        mPlayerLookTargetYaw = 0f;
+                        mPlayerLookTargetPitch = 0f;
+                    }
+                    return false;
+            }
+            return false;
         });
         startPoseDriver();
         loadPlayerSkin();
     }
 
-    private static float clampPlayer(float value, float min, float max) {
-        return Math.max(min, Math.min(max, value));
-    }
-
     /**
-     * Safe travel area for the dragged player, in px relative to its layout
-     * position: the full content width (with a small edge margin), vertically
-     * between the lowest visible header element and the LAUNCH row. Includes
-     * the resting position (0, 0).
+     * Converts a point inside the player view to head-look targets, matching
+     * the viewer model: x spans ±0.9 rad (~52°), y spans ±0.7 rad (~40°).
+     * While a finger is down (dragging=true) the body yaw does the horizontal
+     * turning, so head yaw stays neutral and only the pitch follows the touch.
      */
-    private void computePlayerBounds() {
-        if (mPlayer == null) return;
-        final View root = getView();
-        final android.view.ViewParent vp = mPlayer.getParent();
-        if (root == null || !(vp instanceof View)) {
-            mPlayerMinX = mPlayerMaxX = mPlayerMinY = mPlayerMaxY = 0f;
-            return;
-        }
-        final View parent = (View) vp;
-        final float density = getResources().getDisplayMetrics().density;
-        final float margin = 6f * density;
-        final float left = mPlayer.getLeft();
-        final float top = mPlayer.getTop();
-        final float right = mPlayer.getRight();
-        final float bottom = mPlayer.getBottom();
-
-        float minX = Math.min(0f, parent.getPaddingLeft() + margin - left);
-        float maxX = Math.max(0f,
-                parent.getWidth() - parent.getPaddingRight() - margin - right);
-
-        float ceiling = 0f;
-        final int[] aboveIds = {
-                R.id.lh_brand_cluster, R.id.lh_warp_strip, R.id.lh_recap_card
-        };
-        for (int id : aboveIds) {
-            final View v = root.findViewById(id);
-            if (v != null && v.getVisibility() == View.VISIBLE && v.getHeight() > 0) {
-                ceiling = Math.max(ceiling, v.getBottom());
-            }
-        }
-        float floor = parent.getHeight();
-        final View launch = root.findViewById(R.id.lh_launch_row);
-        if (launch != null && launch.getHeight() > 0) {
-            floor = Math.min(floor, launch.getTop());
-        }
-        float minY = Math.min(0f, ceiling + margin - top);
-        float maxY = Math.max(0f, floor - margin - bottom);
-        if (maxY < minY) { minY = 0f; maxY = 0f; }
-
-        mPlayerMinX = minX;
-        mPlayerMaxX = maxX;
-        mPlayerMinY = minY;
-        mPlayerMaxY = maxY;
+    private void updatePlayerLookFromPoint(@NonNull View v, float x, float y, boolean dragging) {
+        if (v.getWidth() <= 0 || v.getHeight() <= 0) return;
+        final float ndx = (x / v.getWidth()) * 2f - 1f;
+        final float ndy = (y / v.getHeight()) * 2f - 1f;
+        mPlayerLookTargetYaw = dragging
+                ? 0f
+                : clampUnit(ndx, 0.9f) * RAD_TO_DEG;
+        mPlayerLookTargetPitch = clampUnit(ndy * 0.85f, 0.7f) * RAD_TO_DEG;
     }
 
-    /** Ends a touch session; restoreTarget=true eases back (a tap, not a drag). */
-    private void finishPlayerDrag(@Nullable View v, boolean restoreTarget) {
-        if (restoreTarget) {
-            mPlayerTargetX = mPlayerDragBaseTargetX;
-            mPlayerTargetY = mPlayerDragBaseTargetY;
+    private static float clampUnit(float value, float limit) {
+        return Math.max(-limit, Math.min(limit, value));
+    }
+
+    /** Ends a touch session; restoreYaw=true undoes jitter on a tap. */
+    private void finishPlayerDrag(boolean restoreYaw) {
+        if (restoreYaw) {
+            mPlayerYawTarget = mPlayerDragBaseYawTarget;
         }
         mPlayerDragging = false;
         mPlayerDragMoved = false;
         mPlayerDownOnCharacter = false;
         mPlayerPointerId = -1;
-        mPlayerAimTargetX = 0f;
-        mPlayerAimTargetY = 0f;
-        if (v != null) {
-            v.animate().cancel();
-            v.animate()
-                    .scaleX(1f).scaleY(1f)
-                    .setDuration(260L)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.1f))
-                    .start();
-        }
+        // Touch release recentres the look (hover keeps its own target).
+        mPlayerLookTargetYaw = 0f;
+        mPlayerLookTargetPitch = 0f;
     }
 
     /**
-     * Per-frame spring follow + look-at for the 3D player. Called from the pose
-     * driver so the character only animates while Home is visible.
+     * Per-frame smoothing for the player's user yaw + head look offsets.
+     * Called from the pose driver so the character only animates while Home is
+     * visible.
      */
     private void updatePlayerMotion() {
         if (mPlayer == null) return;
@@ -1150,65 +1089,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (dt <= 0f) return;
         if (dt > 0.05f) dt = 0.05f;
 
-        final float k = PLAYER_SPRING_K;
-        final float c = 2f * (float) Math.sqrt(k) * PLAYER_SPRING_ZETA;
-        float remaining = dt;
-        while (remaining > 0f) {
-            final float step = Math.min(remaining, 1f / 240f);
-            final float ax = (mPlayerTargetX - mPlayerOffsetX) * k - mPlayerVelX * c;
-            final float ay = (mPlayerTargetY - mPlayerOffsetY) * k - mPlayerVelY * c;
-            mPlayerVelX += ax * step;
-            mPlayerVelY += ay * step;
-            mPlayerOffsetX += mPlayerVelX * step;
-            mPlayerOffsetY += mPlayerVelY * step;
-            remaining -= step;
-        }
-        if (!mPlayerDragging
-                && Math.abs(mPlayerTargetX - mPlayerOffsetX) < 0.08f
-                && Math.abs(mPlayerTargetY - mPlayerOffsetY) < 0.08f
-                && Math.abs(mPlayerVelX) < 0.8f
-                && Math.abs(mPlayerVelY) < 0.8f) {
-            mPlayerOffsetX = mPlayerTargetX;
-            mPlayerOffsetY = mPlayerTargetY;
-            mPlayerVelX = 0f;
-            mPlayerVelY = 0f;
-        }
-
-        // Only write translation when the player is away from home so the
-        // entrance choreography keeps ownership of translationY at launch.
-        final boolean hasOffset = mPlayerDragging
-                || mPlayerOffsetX != 0f || mPlayerOffsetY != 0f
-                || mPlayerTargetX != 0f || mPlayerTargetY != 0f
-                || mPlayerVelX != 0f || mPlayerVelY != 0f;
-        if (hasOffset) {
-            mPlayer.setTranslationX(mPlayerOffsetX);
-            mPlayer.setTranslationY(mPlayerOffsetY);
-            mPlayerTranslationApplied = true;
-        } else if (mPlayerTranslationApplied) {
-            mPlayer.setTranslationX(0f);
-            mPlayer.setTranslationY(0f);
-            mPlayerTranslationApplied = false;
-        }
-
-        // Look-at: body and head ease toward the held point and lean into the
-        // drag velocity, then relax to the idle greeting pose on release.
-        final float density = getResources().getDisplayMetrics().density;
-        final float invD = 1f / Math.max(1f, density);
-        final float aimA = 1f - (float) Math.exp(-dt * 10f);
-        mPlayerAimX += (mPlayerAimTargetX - mPlayerAimX) * aimA;
-        mPlayerAimY += (mPlayerAimTargetY - mPlayerAimY) * aimA;
-
-        final float vxDp = mPlayerVelX * invD;
-        final float vyDp = mPlayerVelY * invD;
-        final float bodyYawTarget = clampPlayer(mPlayerAimX * 12f + vxDp * 0.05f, -24f, 24f);
-        final float bodyPitchTarget = clampPlayer(mPlayerAimY * 6f + vyDp * 0.03f, -10f, 10f);
-        final float headYawTarget = clampPlayer(mPlayerAimX * 24f + vxDp * 0.09f, -38f, 38f);
-        final float headPitchTarget = clampPlayer(mPlayerAimY * 14f + vyDp * 0.05f, -20f, 20f);
-        final float lookA = 1f - (float) Math.exp(-dt * 12f);
-        mPlayerLookYaw += (bodyYawTarget - mPlayerLookYaw) * lookA;
-        mPlayerLookPitch += (bodyPitchTarget - mPlayerLookPitch) * lookA;
-        mPlayerHeadLookYaw += (headYawTarget - mPlayerHeadLookYaw) * lookA;
-        mPlayerHeadLookPitch += (headPitchTarget - mPlayerHeadLookPitch) * lookA;
+        final float yawK = 1f - (float) Math.exp(-dt * PLAYER_YAW_SMOOTH);
+        mPlayerYaw += (mPlayerYawTarget - mPlayerYaw) * yawK;
+        final float lookK = 1f - (float) Math.exp(-dt * PLAYER_LOOK_SMOOTH);
+        mPlayerLookYaw += (mPlayerLookTargetYaw - mPlayerLookYaw) * lookK;
+        mPlayerLookPitch += (mPlayerLookTargetPitch - mPlayerLookPitch) * lookK;
     }
 
     /** Loads the active account's skin into the shared renderer (async). */
@@ -1460,19 +1345,18 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             }
         }
 
-        // Whole-scene: breathing bob + a hair of yaw sway, plus the finger
-        // follow offsets (body turns/looks toward the touch and drag motion).
-        mRenderer.mAngleX = PLAYER_BASE_YAW + sway * 1.4f + mPlayerLookYaw;
-        mRenderer.mAngleY = PLAYER_BASE_PITCH + mPlayerLookPitch;
+        // Whole-scene: breathing bob + idle yaw sway + user drag-to-turn yaw.
+        mRenderer.mAngleX = PLAYER_BASE_YAW + sway * 1.4f + mPlayerYaw;
+        mRenderer.mAngleY = PLAYER_BASE_PITCH;
         mRenderer.mPoseBobY = breathe * 0.22f;
 
-        // Head joint.
-        mRenderer.mPoseHeadYaw = headYaw + mPlayerHeadLookYaw;
-        mRenderer.mPoseHeadPitch = headPitch + mPlayerHeadLookPitch;
+        // Head joint: greeting base + pointer/touch look offsets.
+        mRenderer.mPoseHeadYaw = headYaw + mPlayerLookYaw;
+        mRenderer.mPoseHeadPitch = headPitch + mPlayerLookPitch;
 
         // Torso: subtle shoulder/chest life (degrees).
         mRenderer.mPoseTorsoZ = sway * 1.1f;
-        mRenderer.mPoseTorsoX = breathe * 0.8f + mPlayerLookPitch * 0.45f;
+        mRenderer.mPoseTorsoX = breathe * 0.8f;
 
         // LEFT arm = the greeting arm (real shoulder joint). RIGHT arm relaxed.
         mRenderer.mPoseLeftArmZ = armZ;
@@ -1500,15 +1384,11 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
             // Player rises out of the ground and greets.
             if (mPlayer != null) {
                 mPlayer.setAlpha(0f);
+                mPlayer.setTranslationY(30f);
                 mPlayer.setScaleX(0.94f);
                 mPlayer.setScaleY(0.94f);
-                final boolean playerAtHome = mPlayerOffsetX == 0f && mPlayerOffsetY == 0f
-                        && mPlayerTargetX == 0f && mPlayerTargetY == 0f;
-                if (playerAtHome) mPlayer.setTranslationY(30f);
-                android.view.ViewPropertyAnimator rise = mPlayer.animate()
-                        .alpha(1f).scaleX(1f).scaleY(1f).setDuration(480);
-                if (playerAtHome) rise.translationY(0f);
-                rise.start();
+                mPlayer.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                        .setDuration(480).start();
             }
             UiMotion.heroIn(mLaunchButton);
             UiMotion.slideIn(mLibrary, 2, 140);
@@ -1748,7 +1628,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     @Override
     public void onPause() {
         LauncherProfiles.removeUpdateListener(mProfilesWrittenListener);
-        if (mPlayerDragging || mPlayerDownOnCharacter) finishPlayerDrag(mPlayer, false);
+        if (mPlayerDragging || mPlayerDownOnCharacter) finishPlayerDrag(false);
         stopPoseDriver();
         stopLaunchPulse();
         unregisterDlListeners();
@@ -1765,7 +1645,7 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mPlayerDragging = false;
         mPlayerDragMoved = false;
         mPlayerDownOnCharacter = false;
-        mPlayerTranslationApplied = false;
+        mPlayerPointerId = -1;
         mPlayerStepMs = 0L;
         stopPoseDriver();
         stopLaunchPulse();
