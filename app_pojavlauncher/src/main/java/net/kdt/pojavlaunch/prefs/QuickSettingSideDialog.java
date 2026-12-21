@@ -105,6 +105,16 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mGestureDelayText = mDialogContent.findViewById(R.id.editGestureDelay_textView_percent);
         mGestureDelayDisplayText = mDialogContent.findViewById(R.id.editGestureDelay_textView);
         mResolutionText = mDialogContent.findViewById(R.id.editResolution_textView_percent);
+
+        View loadControls = mDialogContent.findViewById(R.id.qs_load_controls);
+        if (loadControls != null) {
+            loadControls.setOnClickListener(v -> {
+                // Close the sheet first so freshly loaded controls are not drawn
+                // underneath it, then reuse the exact Custom Controls load flow.
+                disappear(true);
+                onLoadControlsRequested();
+            });
+        }
     }
 
     private void setupListeners() {
@@ -306,6 +316,9 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
         disappear(true);
     }
+
+    /** Called when the user asks for the Custom Controls load picker from quick settings. */
+    public abstract void onLoadControlsRequested();
 
     /** Called when the resolution is changed. Use {@link LauncherPreferences#PREF_SCALE_FACTOR} */
     public abstract void onResolutionChanged();

@@ -1136,6 +1136,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         mGyroControl.disable();
                     }
                 }
+
+                @Override
+                public void onLoadControlsRequested() {
+                    mControlLayout.openLoadDialog(() ->
+                            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE));
+                }
             };
         }
         mQuickSettingSideDialog.appear(true);

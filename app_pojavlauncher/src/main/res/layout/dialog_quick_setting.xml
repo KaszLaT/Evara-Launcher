@@ -27,6 +27,103 @@
             android:textColor="@color/evara_muted_dim"
             android:textSize="10.5sp" />
 
+        <!-- ── CONTROLS ── -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/qs_section_glyph"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="C"
+                android:textColor="@color/evara_ivory_dim"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.16"
+                android:text="CONTROLS"
+                android:textColor="@color/evara_muted"
+                android:textSize="9.5sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@color/evara_line" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/qs_load_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/qs_row_ripple"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_ctrl_load" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/quick_setting_load_controls"
+                    android:textColor="@color/evara_ivory"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/quick_setting_load_controls_summary"
+                    android:textColor="@color/evara_muted"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/qs_value_pill"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:minWidth="40dp"
+                android:paddingHorizontal="8dp"
+                android:text="JSON"
+                android:textColor="@color/evara_ivory"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
         <!-- ── DISPLAY ── -->
         <LinearLayout
             android:layout_width="match_parent"

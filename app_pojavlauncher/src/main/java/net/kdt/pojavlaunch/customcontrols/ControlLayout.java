@@ -999,6 +999,10 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void openLoadDialog() {
+		openLoadDialog(null);
+	}
+
+	public void openLoadDialog(@androidx.annotation.Nullable Runnable onLoaded) {
 		AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
 		builder.setTitle(R.string.global_load);
 		builder.setPositiveButton(android.R.string.cancel, null);
@@ -1011,12 +1015,20 @@ public class ControlLayout extends FrameLayout {
 
 			@Override
 			public void onFileSelected(File file, String path) {
+				dialog.dismiss();
 				try {
 					loadLayout(path);
-				}catch (IOException e) {
+				} catch (Exception e) {
 					Tools.showError(getContext(), e);
+					return;
 				}
-				dialog.dismiss();
+				Context context = getContext();
+				if (context != null) {
+					Toast.makeText(context,
+							context.getString(R.string.quick_setting_load_controls_loaded, file.getName()),
+							Toast.LENGTH_SHORT).show();
+				}
+				if (onLoaded != null) onLoaded.run();
 			}
 		});
 		dialog.setView(flv);
