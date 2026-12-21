@@ -83,7 +83,7 @@ import java.util.Map;
  *
  *    left dock .......... Home / Cursor / Controls / About / Settings
  *    account chip ....... avatar + name + auth badge → account dialog
- *    3D player .......... real skin, breathing bob + one-shot greeting wave
+ *    3D player .......... real skin, breathing bob + drag-to-turn / head tracking
  *    launch cluster ..... eyebrow / instance name / meta / PLAY capsule
  *    continue pill ...... most-recent NON-primary instance, one-tap relaunch
  *    library carousel ... every instance as an artwork card + New Instance tile
@@ -843,8 +843,6 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         if (!isAdded()) return false;
         bindAccount();
         loadPlayerSkin();
-        // Replay the "Hello" greeting so the new character introduces itself.
-        mPoseStartMs = android.os.SystemClock.uptimeMillis();
         try {
             net.kdt.pojavlaunch.value.MinecraftAccount acc =
                     PojavProfile.getCurrentProfileContent(requireContext(), null);
@@ -1192,30 +1190,16 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     }
 
 
-    // ── Greeting state machine ("Hello 👋") ─────────────────────────────────
+    // ── Idle pose + look-at driver ──────────────────────────────────────────
     //
-    // IMPORTANT: SkinGLRenderer applies every pose field through
-    // Matrix.rotateM(), which takes DEGREES. The previous rig fed radian-sized
-    // numbers (arm = 2.62 => 2.6°), so the "raised hand" was invisible. All the
-    // constants below are therefore in DEGREES.
-    //
-    // The greeting is driven by the actual LEFT-ARM shoulder joint (mPoseLeftArmZ)
-    // — the whole body is never rotated to fake it. Timeline (ms):
-    //   0 ─ NOTICE ─ 380 ─ RAISE ─ 900 ─ WAVE ─ 2100 ─ (settle) ─ 2450 ─> HOLD
-    // After the one-shot greeting the character HOLDS a relaxed left-hand-up
-    // pose, kept alive by breathing / micro-sway / occasional glances.
+    // The character no longer waves: both arms stay relaxed at the sides while
+    // breathing/sway and the head follows the user's drag/hover input. All pose
+    // angles are DEGREES (SkinGLRenderer feeds them straight into rotateM()).
     private long mPoseStartMs = 0L;
-    private static final float GREET_ARM_UP_DEG   = 156f; // shoulder lift: hand up beside the head
-    private static final float GREET_ARM_HOLD_DEG = 150f; // relaxed held pose (hand stays UP) between waves
-    private static final float GREET_ARM_OUT_DEG  = 10f;  // slight outward (X) so the hand clears the head
-    // Greeting timeline (ms): 0 ─ NOTICE ─ RAISE ─ WAVE ─ SETTLE ─> HOLD(loop)
-    private static final long  T_NOTICE = 340L, T_RAISE = 860L, T_WAVE = 2200L, T_SETTLE = 2520L;
-    // While HOLDing (hand up), replay a friendly wave every this-many ms.
-    private static final long  REWAVE_PERIOD = 5200L, REWAVE_DUR = 1500L;
 
     /**
-     * One light animator drives the whole greet + idle performance and requests
-     * GL frames on demand — nothing renders when Home is not visible.
+     * One light animator drives the idle performance and requests GL frames on
+     * demand — nothing renders when Home is not visible.
      */
     private void startPoseDriver() {
         stopPoseDriver();
@@ -1273,9 +1257,8 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
     }
 
     /**
-     * Advanced "Hello" rig. A one-shot greeting (notice → raise → wave → hold)
-     * plays every time Home becomes visible; afterwards the character holds a
-     * friendly left-hand-up pose with subtle life. All angles are DEGREES.
+     * Natural idle pose: relaxed arms, breathing, subtle sway, plus the user's
+     * drag-turn and head-look offsets. No greeting wave is played.
      */
     private void drivePose() {
         if (mRenderer == null || mPlayer == null) return;
@@ -1287,80 +1270,22 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         float breathe = (float) Math.sin(sec * 1.7f);          // ~0.27 Hz
         float sway    = (float) Math.sin(sec * 0.9f);
 
-        float armZ, armX, headYaw, headPitch;
-
-        if (t < T_NOTICE) {
-            // NOTICE — arm still down, head turns toward the user.
-            float k = smooth(t / (float) T_NOTICE);
-            armZ = 4f;
-            armX = 0f;
-            headYaw = -7f * k;
-            headPitch = -3f * k;
-        } else if (t < T_RAISE) {
-            // RAISE — smooth eased lift of the LEFT arm from the side to up.
-            float k = smooth((t - T_NOTICE) / (float) (T_RAISE - T_NOTICE));
-            armZ = 4f + (GREET_ARM_UP_DEG - 4f) * k;
-            armX = GREET_ARM_OUT_DEG * k;
-            headYaw = -7f;
-            headPitch = -3f - 2f * k;
-        } else if (t < T_WAVE) {
-            // WAVE — natural side-to-side wave from the shoulder joint, with a
-            // soft ease-in/ease-out envelope so it starts and stops smoothly.
-            float p = (t - T_RAISE) / (float) (T_WAVE - T_RAISE);
-            float wave = (float) Math.sin(p * Math.PI * 6.0);   // 3 full waves
-            float envelope = (float) Math.sin(p * Math.PI);     // ease in/out
-            armZ = GREET_ARM_UP_DEG + wave * 17f * envelope;    // swing amplitude
-            armX = GREET_ARM_OUT_DEG + wave * 3f * envelope;    // tiny forward/back
-            headYaw = -6f + wave * 2.2f * envelope;             // head bobs with the wave
-            headPitch = -5f;
-        } else if (t < T_SETTLE) {
-            // SETTLE — ease from the raised wave into the relaxed HOLD pose
-            // (hand stays UP the whole time — it never drops back down).
-            float k = smooth((t - T_WAVE) / (float) (T_SETTLE - T_WAVE));
-            armZ = GREET_ARM_UP_DEG + (GREET_ARM_HOLD_DEG - GREET_ARM_UP_DEG) * k;
-            armX = GREET_ARM_OUT_DEG;
-            headYaw = -6f * (1f - k);
-            headPitch = -5f + 2f * k;
-        } else {
-            // HOLD — hand stays raised, character stays alive: gentle breathing
-            // micro-wave, occasional glance, AND a full friendly re-wave every
-            // few seconds so it keeps saying "hello" without ever lowering.
-            long hold = (t - T_SETTLE) % REWAVE_PERIOD;
-            float micro = (float) Math.sin(sec * 2.1f) * 3.0f;   // small living wave
-            float glance = (float) Math.sin(sec * 0.5f);
-            if (hold < REWAVE_DUR) {
-                // periodic full wave burst
-                float p = hold / (float) REWAVE_DUR;
-                float wave = (float) Math.sin(p * Math.PI * 4.0);   // 2 waves
-                float envelope = (float) Math.sin(p * Math.PI);
-                armZ = GREET_ARM_HOLD_DEG + wave * 15f * envelope;
-                armX = GREET_ARM_OUT_DEG + wave * 2.5f * envelope;
-                headYaw = wave * 2.0f * envelope;
-                headPitch = -3f + breathe * 0.8f;
-            } else {
-                armZ = GREET_ARM_HOLD_DEG + micro;
-                armX = GREET_ARM_OUT_DEG + breathe * 1.2f;
-                headYaw = glance * 5f;
-                headPitch = -3f + breathe * 0.8f;
-            }
-        }
-
         // Whole-scene: breathing bob + idle yaw sway + user drag-to-turn yaw.
         mRenderer.mAngleX = PLAYER_BASE_YAW + sway * 1.4f + mPlayerYaw;
         mRenderer.mAngleY = PLAYER_BASE_PITCH;
         mRenderer.mPoseBobY = breathe * 0.22f;
 
-        // Head joint: greeting base + pointer/touch look offsets.
-        mRenderer.mPoseHeadYaw = headYaw + mPlayerLookYaw;
-        mRenderer.mPoseHeadPitch = headPitch + mPlayerLookPitch;
+        // Head joint: relaxed base + pointer/touch look offsets.
+        mRenderer.mPoseHeadYaw = mPlayerLookYaw;
+        mRenderer.mPoseHeadPitch = -3f + breathe * 0.8f + mPlayerLookPitch;
 
         // Torso: subtle shoulder/chest life (degrees).
         mRenderer.mPoseTorsoZ = sway * 1.1f;
         mRenderer.mPoseTorsoX = breathe * 0.8f;
 
-        // LEFT arm = the greeting arm (real shoulder joint). RIGHT arm relaxed.
-        mRenderer.mPoseLeftArmZ = armZ;
-        mRenderer.mPoseLeftArmX = armX;
+        // Both arms stay down at the sides with a barely-there living sway.
+        mRenderer.mPoseLeftArmZ = 4f + breathe * 1.2f;
+        mRenderer.mPoseLeftArmX = sway * 1.2f;
         mRenderer.mPoseRightArmZ = 2f + breathe * 1.5f;
         mRenderer.mPoseRightArmX = sway * 1.2f;
 
@@ -1371,17 +1296,12 @@ public class LauncherHomeFragment extends Fragment implements DragTutorialHost {
         mPlayer.requestRender();
     }
 
-    private static float smooth(float t) {
-        t = Math.max(0f, Math.min(1f, t));
-        return t * t * (3 - 2 * t);
-    }
-
     // ── Entrance choreography ───────────────────────────────────────────────
 
     private void playEntrance(@NonNull View root) {
         UiMotion.revealScreen(root);
         root.post(() -> {
-            // Player rises out of the ground and greets.
+            // Player rises into place.
             if (mPlayer != null) {
                 mPlayer.setAlpha(0f);
                 mPlayer.setTranslationY(30f);
