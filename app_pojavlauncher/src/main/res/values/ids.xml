@@ -11,6 +11,8 @@
     <item name="motion_press_tag" type="id" />
     <!-- Marks a TextView that already runs the shine sweep. -->
     <item name="motion_shine_tag" type="id" />
+    <!-- Base padding tuple of a secondary page root before V4 top-inset is applied. -->
+    <item name="v4_page_inset_base" type="id" />
 
     <!-- Legacy header ids. The old top bar (logo / title / nav icons /
          indicators) was removed from every layout; the leftover Java paths

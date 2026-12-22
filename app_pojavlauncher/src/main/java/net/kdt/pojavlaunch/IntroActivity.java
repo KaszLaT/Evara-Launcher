@@ -24,15 +24,18 @@ import androidx.core.view.WindowInsetsCompat;
 import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
- * Evara startup intro: plays {@code res/raw/evara_intro.mp4} aspect-fit over a
- * matching light stage, then hands off to {@link LauncherActivity}.
+ * Evara V4 startup intro: plays {@code res/raw/evara_intro.mp4} with sound,
+ * aspect-fit over a pure black stage, then fades into {@link LauncherActivity}.
  *
- * <p>The video is expected to be a 16:9 light monochrome title sequence, so on
- * taller landscape phones it is letterboxed over the same near-white gradient
- * instead of being cropped. Skippable at any time (button, back gesture), and
- * any playback failure falls straight through to the launcher.</p>
+ * <p>The film is always shown at its own aspect ratio with black bars on any
+ * mismatch, never stretched or cropped. Skippable at any time (button, back
+ * gesture); both natural completion and skipping fade the stage out before the
+ * home screen appears, and any playback failure falls straight through.</p>
  */
 public class IntroActivity extends BaseActivity implements TextureView.SurfaceTextureListener {
+
+    /** Marks the hand-off to {@link LauncherActivity} so no second splash plays. */
+    public static final String EXTRA_FROM_INTRO = "net.kdt.pojavlaunch.extra.FROM_INTRO";
 
     private TextureView mVideo;
     private View mSkip;
@@ -40,6 +43,7 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
     private Surface mSurface;
     private boolean mPrepared;
     private boolean mFinished;
+    private boolean mLaunched;
     private boolean mPausedByLifecycle;
     private int mVideoWidth;
     private int mVideoHeight;
@@ -57,7 +61,7 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
 
         mSkip.setOnClickListener(v -> {
             v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
-            openLauncher();
+            finishWithFade();
         });
         if (MotionSpeed.isEnabled()) {
             mSkip.setAlpha(0f);
@@ -69,14 +73,14 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets cut = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
             mSkip.setTranslationX(-cut.right);
-            mSkip.setTranslationY(cut.top);
+            mSkip.setTranslationY(-cut.bottom);
             return insets;
         });
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                openLauncher();
+                finishWithFade();
             }
         });
     }
@@ -244,29 +248,35 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
 
     // ── Hand-off ─────────────────────────────────────────────────────────
 
-    /** Skip / back / failure: go straight to the launcher. */
+    /** Failure / unrecoverable error: go straight to the launcher. */
     private void openLauncher() {
         if (mFinished) return;
         mFinished = true;
         launchLauncher();
     }
 
-    /** Natural end: let the final frame dissolve before the launcher opens. */
+    /** Natural end or Skip: dissolve the film before the launcher opens. */
     private void finishWithFade() {
         if (mFinished) return;
         mFinished = true;
         mPausedByLifecycle = false;
-        mSkip.animate().alpha(0f).setDuration(140).start();
-        if (MotionSpeed.isEnabled()) {
+        if (mSkip != null) mSkip.animate().cancel();
+        if (mSkip != null) mSkip.animate().alpha(0f).setDuration(140).start();
+        if (MotionSpeed.isEnabled() && mVideo != null) {
+            mVideo.animate().cancel();
             mVideo.animate().alpha(0f).setDuration(240).withEndAction(this::launchLauncher).start();
+            // Failsafe: never leave the intro stuck if the animator is interrupted.
+            mVideo.postDelayed(this::launchLauncher, 420L);
         } else {
             launchLauncher();
         }
     }
 
     private void launchLauncher() {
-        if (isFinishing() || isDestroyed()) return;
-        startActivity(new Intent(this, LauncherActivity.class));
+        if (mLaunched || isFinishing() || isDestroyed()) return;
+        mLaunched = true;
+        startActivity(new Intent(this, LauncherActivity.class)
+                .putExtra(EXTRA_FROM_INTRO, true));
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
     }

@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 persistent top navigation + window/community actions.
+     Authored in reference-canvas pixels (2412x1080), scaled by V4ScaledFrame. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/v4_top_bar"
+    android:layout_width="match_parent"
+    android:layout_height="170px"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Brand lockup -->
+    <LinearLayout
+        android:id="@+id/v4_brand"
+        android:layout_width="wrap_content"
+        android:layout_height="60px"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="133px"
+        android:layout_marginTop="51px"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="44px"
+            android:layout_height="44px"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_v3_star4"
+            app:tint="#FFF4F5F7" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="22px"
+            android:fontFamily="@font/inter_semibold"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Evara"
+            android:textColor="#FFF4F5F7"
+            android:textSize="34px" />
+    </LinearLayout>
+
+    <!-- Centered navigation tabs -->
+    <FrameLayout
+        android:layout_width="862px"
+        android:layout_height="68px"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="48px"
+        android:layout_marginEnd="6px">
+
+        <TextView
+            android:id="@+id/v4_tab_home"
+            android:layout_width="136px"
+            android:layout_height="68px"
+            android:background="@drawable/bg_v4_tab_selected"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Home"
+            android:textColor="#FFFFFFFF"
+            android:textSize="27px" />
+
+        <TextView
+            android:id="@+id/v4_tab_versions"
+            android:layout_width="146px"
+            android:layout_height="68px"
+            android:layout_marginStart="164px"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Versions"
+            android:textColor="#FFB5B6B8"
+            android:textSize="27px" />
+
+        <TextView
+            android:id="@+id/v4_tab_renderers"
+            android:layout_width="162px"
+            android:layout_height="68px"
+            android:layout_marginStart="356px"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Renderers"
+            android:textColor="#FFB5B6B8"
+            android:textSize="27px" />
+
+        <TextView
+            android:id="@+id/v4_tab_settings"
+            android:layout_width="150px"
+            android:layout_height="68px"
+            android:layout_marginStart="556px"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Settings"
+            android:textColor="#FFB5B6B8"
+            android:textSize="27px" />
+
+        <TextView
+            android:id="@+id/v4_tab_about"
+            android:layout_width="126px"
+            android:layout_height="68px"
+            android:layout_marginStart="735px"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="About"
+            android:textColor="#FFB5B6B8"
+            android:textSize="27px" />
+    </FrameLayout>
+
+    <!-- Right account cluster + community/window actions -->
+    <LinearLayout
+        android:id="@+id/v4_account_cluster"
+        android:layout_width="wrap_content"
+        android:layout_height="60px"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="52px"
+        android:layout_marginEnd="75px"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/v4_account_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="60px"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="60px"
+                android:layout_height="60px"
+                android:background="@drawable/bg_v4_avatar_circle">
+
+                <ImageView
+                    android:id="@+id/v4_account_avatar_img"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_v4_avatar_circle"
+                    android:clipToOutline="true"
+                    android:contentDescription="Account avatar"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/v4_account_initial"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fontFamily="@font/inter_medium"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:singleLine="true"
+                    android:text="?"
+                    android:textColor="#FF141518"
+                    android:textSize="30px" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/v4_account_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="19px"
+                android:ellipsize="end"
+                android:fontFamily="@font/inter_regular"
+                android:includeFontPadding="false"
+                android:maxWidth="230px"
+                android:singleLine="true"
+                android:text="Player"
+                android:textColor="#FFF4F5F7"
+                android:textSize="27px" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/v4_actions"
+            android:layout_width="348px"
+            android:layout_height="60px"
+            android:layout_marginStart="36px"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/v4_btn_github"
+                android:layout_width="60px"
+                android:layout_height="60px"
+                android:clickable="true"
+                android:contentDescription="Evara on GitHub"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="32px"
+                    android:layout_height="32px"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_brand_github"
+                    app:tint="#FFF4F5F7" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/v4_btn_discord"
+                android:layout_width="60px"
+                android:layout_height="60px"
+                android:layout_marginStart="12px"
+                android:clickable="true"
+                android:contentDescription="Join the Evara Discord"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="36px"
+                    android:layout_height="36px"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_brand_discord"
+                    app:tint="#FFF4F5F7" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/v4_btn_pause_video"
+                android:layout_width="60px"
+                android:layout_height="60px"
+                android:layout_marginStart="12px"
+                android:clickable="true"
+                android:contentDescription="Pause background video"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/v4_icon_pause"
+                    android:layout_width="12px"
+                    android:layout_height="24px"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v4_pause" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/v4_btn_minimize"
+                android:layout_width="60px"
+                android:layout_height="60px"
+                android:layout_marginStart="12px"
+                android:clickable="true"
+                android:contentDescription="Minimize launcher"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="24px"
+                    android:layout_height="24px"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v4_minimize" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/v4_btn_close"
+                android:layout_width="60px"
+                android:layout_height="60px"
+                android:layout_marginStart="12px"
+                android:clickable="true"
+                android:contentDescription="Close launcher"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="24px"
+                    android:layout_height="24px"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_v4_close" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

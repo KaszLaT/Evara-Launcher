@@ -9,8 +9,19 @@ import android.database.Cursor;
 import android.provider.OpenableColumns;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.graphics.Outline;
+import android.graphics.SurfaceTexture;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.view.HapticFeedbackConstants;
+import android.view.Surface;
+import android.view.TextureView;
+import android.view.ViewOutlineProvider;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 import net.kdt.pojavlaunch.fragments.ModsSearchFragment;
@@ -218,6 +229,12 @@ public class LauncherActivity extends BaseActivity {
         return false;
     };
 
+    /* Signed-in account switched: refresh the V4 top bar identity. */
+    private final ExtraListener<String> mAccountChangedListener = (key, value) -> {
+        runOnUiThread(this::refreshTopBarAccount);
+        return false;
+    };
+
     /* Listener for the auth method selection screen */
     private final ExtraListener<Boolean> mSelectAuthMethod = (key, value) -> {
         Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
@@ -385,50 +402,137 @@ public class LauncherActivity extends BaseActivity {
      * these attributes every frame anyway, so the reset is invisible.
      */
 
-    // ── Persistent left navigation (shared across every launcher page) ──────
+    // ── Persistent V4 top navigation / actions ─────────────────────────────
+
+    private static final int TAB_HOME = 0;
+    private static final int TAB_VERSIONS = 1;
+    private static final int TAB_RENDERERS = 2;
+    private static final int TAB_SETTINGS = 3;
+    private static final int TAB_ABOUT = 4;
+    private static final int[] V4_TAB_IDS = {
+            R.id.v4_tab_home, R.id.v4_tab_versions, R.id.v4_tab_renderers,
+            R.id.v4_tab_settings, R.id.v4_tab_about
+    };
+    private static final int V4_TAB_COLOR_SELECTED = 0xFFFFFFFF;
+    private static final int V4_TAB_COLOR_IDLE = 0xFFB5B6B8;
+
+    private final View[] mTopTabs = new View[5];
+    private int mSelectedTopTab = TAB_HOME;
+    private boolean mTopBarBound = false;
 
     private void bindDockNavigation() {
-        View home = findViewById(R.id.lh_nav_home);
-        View versions = findViewById(R.id.lh_nav_versions);
-        View renderers = findViewById(R.id.lh_nav_renderers);
-        View settings = findViewById(R.id.lh_nav_settings);
-        View about = findViewById(R.id.lh_nav_about);
-        if (home == null) return;   // layout without the dock
-
-        UiMotion.pressFeedback(home, versions, renderers, settings, about);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            home.setTooltipText("Home");
-            versions.setTooltipText("Minecraft Versions");
-            renderers.setTooltipText("Graphics Renderers");
-            settings.setTooltipText("Settings");
-            about.setTooltipText("About");
-        }
-
-        home.setOnClickListener(v -> {
-            // ROOT is already the Home dashboard — return to it instead of
-            // stacking another copy on the back stack.
-            androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
-            if (fm.getBackStackEntryCount() > 1) {
-                fm.popBackStackImmediate("ROOT", 0);
+        for (int i = 0; i < V4_TAB_IDS.length; i++) {
+            mTopTabs[i] = findViewById(V4_TAB_IDS[i]);
+            final int index = i;
+            if (mTopTabs[i] != null) {
+                UiMotion.pressFeedback(mTopTabs[i]);
+                mTopTabs[i].setOnClickListener(v -> onTopTabClicked(index, v));
             }
-        });
-        if (versions != null) versions.setOnClickListener(v ->
-                swapDockPage(net.kdt.pojavlaunch.fragments.VersionsFragment.class,
-                        net.kdt.pojavlaunch.fragments.VersionsFragment.TAG));
-        if (renderers != null) renderers.setOnClickListener(v ->
-                swapDockPage(net.kdt.pojavlaunch.fragments.RenderersFragment.class,
-                        net.kdt.pojavlaunch.fragments.RenderersFragment.TAG));
-        if (settings != null) settings.setOnClickListener(v ->
-                swapDockPage(net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
-                        "SETTINGS_FRAGMENT"));
-        if (about != null) about.setOnClickListener(v ->
-                swapDockPage(net.kdt.pojavlaunch.fragments.AboutFragment.class,
-                        net.kdt.pojavlaunch.fragments.AboutFragment.TAG));
+        }
+        if (mTopTabs[TAB_HOME] == null) return; // not the V4 layout
+        mTopBarBound = true;
 
-        animateDockEntrance(home, versions, renderers, settings, about);
+        View brand = findViewById(R.id.v4_brand);
+        if (brand != null) {
+            UiMotion.pressFeedback(brand);
+            brand.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                popToHomeRoot();
+            });
+        }
+        View accountChip = findViewById(R.id.v4_account_chip);
+        if (accountChip != null) {
+            UiMotion.pressFeedback(accountChip);
+            accountChip.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (mAccountSpinner != null) mAccountSpinner.performClick();
+            });
+        }
+        View btnGithub = findViewById(R.id.v4_btn_github);
+        if (btnGithub != null) {
+            UiMotion.pressFeedback(btnGithub);
+            btnGithub.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsLinks.open(this, CsLinks.GITHUB);
+            });
+        }
+        View btnDiscord = findViewById(R.id.v4_btn_discord);
+        if (btnDiscord != null) {
+            UiMotion.pressFeedback(btnDiscord);
+            btnDiscord.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsLinks.open(this, CsLinks.DISCORD);
+            });
+        }
+        View btnPause = findViewById(R.id.v4_btn_pause_video);
+        if (btnPause != null) {
+            UiMotion.pressFeedback(btnPause);
+            btnPause.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                toggleBackgroundPlayback();
+            });
+        }
+        View btnMin = findViewById(R.id.v4_btn_minimize);
+        if (btnMin != null) {
+            UiMotion.pressFeedback(btnMin);
+            btnMin.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                moveTaskToBack(true);
+            });
+        }
+        View btnClose = findViewById(R.id.v4_btn_close);
+        if (btnClose != null) {
+            UiMotion.pressFeedback(btnClose);
+            btnClose.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                finish();
+            });
+        }
+        selectTopTab(TAB_HOME);
+        refreshTopBarAccount();
     }
 
-    /** Replaces the page without stacking duplicates when its dock item is tapped again. */
+    private void onTopTabClicked(int index, @NonNull View v) {
+        v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        switch (index) {
+            case TAB_HOME:
+                popToHomeRoot();
+                break;
+            case TAB_VERSIONS:
+                swapDockPage(net.kdt.pojavlaunch.fragments.VersionsFragment.class,
+                        net.kdt.pojavlaunch.fragments.VersionsFragment.TAG);
+                break;
+            case TAB_RENDERERS:
+                swapDockPage(net.kdt.pojavlaunch.fragments.RenderersFragment.class,
+                        net.kdt.pojavlaunch.fragments.RenderersFragment.TAG);
+                break;
+            case TAB_SETTINGS:
+                swapDockPage(net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment.class,
+                        SETTING_FRAGMENT_TAG);
+                break;
+            case TAB_ABOUT:
+                swapDockPage(net.kdt.pojavlaunch.fragments.AboutFragment.class,
+                        net.kdt.pojavlaunch.fragments.AboutFragment.TAG);
+                break;
+        }
+    }
+
+    /** Returns to the single ROOT home entry without stacking duplicates. */
+    private void popToHomeRoot() {
+        androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
+        fm.executePendingTransactions();
+        if (fm.getBackStackEntryCount() > 1) {
+            fm.popBackStackImmediate("ROOT", 0);
+        } else {
+            Fragment root = fm.findFragmentByTag("ROOT");
+            if (root instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment) {
+                selectTopTab(TAB_HOME);
+                refreshTopBarAccount();
+            }
+        }
+    }
+
+    /** Replaces the page without stacking duplicates when its tab is tapped again. */
     private void swapDockPage(@NonNull Class<? extends Fragment> cls, @NonNull String tag) {
         getSupportFragmentManager().executePendingTransactions();
         Fragment current = getSupportFragmentManager().findFragmentById(R.id.container_fragment);
@@ -438,72 +542,135 @@ public class LauncherActivity extends BaseActivity {
         Tools.swapFragment(this, cls, tag, null);
     }
 
-    /** Staggered fade + slide-in-from-left so the dock feels alive on load. */
-    private boolean mDockEntrancePlayed = false;
-    private void animateDockEntrance(View... items) {
-        // Run at most ONCE per activity so re-binding never re-hides icons, and
-        // ALWAYS guarantee a visible final state (an interrupted animation must
-        // never leave the Home icon stuck at alpha 0 = "removed").
-        if (mDockEntrancePlayed) return;
-        mDockEntrancePlayed = true;
-        if (!net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
-            for (View it : items) { if (it != null) { it.setAlpha(1f); it.setTranslationX(0f); } }
-            return;
-        }
-        float dx = 26f * getResources().getDisplayMetrics().density;
-        for (int i = 0; i < items.length; i++) {
-            final View it = items[i];
-            if (it == null) continue;
-            it.setAlpha(0f);
-            it.setTranslationX(-dx);
-            it.animate().alpha(1f).translationX(0f)
-                    .setStartDelay(90L + i * 65L).setDuration(360)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
-                    .withEndAction(() -> { it.setAlpha(1f); it.setTranslationX(0f); })
-                    .start();
-        }
-    }
-
-    /** Keeps the dock communicating "you are here" for the resumed page. */
+    /** Keeps the persistent V4 top bar communicating "you are here". */
     private void updateDockSelection(@NonNull Fragment fragment) {
-        setDockSelected(fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment,
-                fragment instanceof net.kdt.pojavlaunch.fragments.VersionsFragment,
-                fragment instanceof net.kdt.pojavlaunch.fragments.RenderersFragment,
-                fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment,
-                fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment);
+        int tab = -1;
+        if (fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment) tab = TAB_HOME;
+        else if (fragment instanceof net.kdt.pojavlaunch.fragments.VersionsFragment) tab = TAB_VERSIONS;
+        else if (fragment instanceof net.kdt.pojavlaunch.fragments.RenderersFragment) tab = TAB_RENDERERS;
+        else if (fragment instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment) tab = TAB_SETTINGS;
+        else if (fragment instanceof net.kdt.pojavlaunch.fragments.AboutFragment) tab = TAB_ABOUT;
+        else if (fragment instanceof net.kdt.pojavlaunch.fragments.CsClientVersionsFragment) tab = TAB_HOME;
+        if (tab >= 0) selectTopTab(tab);
+        if (fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment) {
+            refreshTopBarAccount();
+        }
+        if (!(fragment instanceof net.kdt.pojavlaunch.fragments.LauncherHomeFragment)
+                && fragment.getView() != null) {
+            applyV4PageInset(fragment.getView());
+        }
     }
 
-    private void setDockSelected(boolean home, boolean versions, boolean renderers,
-                                 boolean about, boolean settings) {
-        applyDockState(findViewById(R.id.lh_nav_home), home);
-        applyDockState(findViewById(R.id.lh_nav_versions), versions);
-        applyDockState(findViewById(R.id.lh_nav_renderers), renderers);
-        applyDockState(findViewById(R.id.lh_nav_about), about);
-        applyDockState(findViewById(R.id.lh_nav_settings), settings);
+    private void selectTopTab(int index) {
+        mSelectedTopTab = index;
+        if (!mTopBarBound) return;
+        for (int i = 0; i < mTopTabs.length; i++) {
+            View tab = mTopTabs[i];
+            if (tab == null) continue;
+            boolean selected = i == index;
+            tab.setSelected(selected);
+            tab.setBackgroundResource(selected ? R.drawable.bg_v4_tab_selected : 0);
+            if (tab instanceof TextView) {
+                ((TextView) tab).setTextColor(selected ? V4_TAB_COLOR_SELECTED : V4_TAB_COLOR_IDLE);
+            }
+        }
     }
 
-    /** Sets selection + a springy scale bump on the newly-active dock icon. */
-    private void applyDockState(@Nullable View v, boolean selected) {
-        if (v == null) return;
-        boolean was = v.isSelected();
-        v.setSelected(selected);
-        if (selected && !was
-                && net.kdt.pojavlaunch.utils.animation.MotionSpeed.isEnabled()) {
-            v.animate().cancel();
-            // Cancelling the animator above can abort a mid-flight entrance tween
-            // and strand the icon at alpha 0 (this hid the Home icon). Force the
-            // visible baseline first, THEN play the scale bump only.
-            v.setAlpha(1f);
-            v.setTranslationX(0f);
-            v.setScaleX(0.82f); v.setScaleY(0.82f);
-            v.animate().scaleX(1f).scaleY(1f).setDuration(360)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(2.4f))
-                    .start();
-        } else {
-            // Non-animated path (or already-selected): guarantee the icon is
-            // fully visible regardless of any interrupted entrance animation.
-            v.setAlpha(1f);
-            v.setTranslationX(0f);
+    /** Mirrors the real signed-in Minecraft account into the V4 top bar. */
+    private void refreshTopBarAccount() {
+        if (mTopAvatarImage == null) mTopAvatarImage = findViewById(R.id.v4_account_avatar_img);
+        if (mTopAvatarInitial == null) mTopAvatarInitial = findViewById(R.id.v4_account_initial);
+        if (mTopAccountName == null) mTopAccountName = findViewById(R.id.v4_account_name);
+        final String username = PojavProfile.getCurrentProfileName(this);
+        final boolean hasAccount = username != null && !username.trim().isEmpty();
+        if (mTopAccountName != null) {
+            mTopAccountName.setText(hasAccount ? username : "Add account");
+        }
+        if (mTopAvatarInitial != null) {
+            mTopAvatarInitial.setText(hasAccount
+                    ? username.substring(0, 1).toUpperCase(Locale.ROOT) : "+");
+            mTopAvatarInitial.setVisibility(View.VISIBLE);
+        }
+        if (mTopAvatarImage != null) {
+            mTopAvatarImage.setImageDrawable(null);
+            mTopAvatarImage.setVisibility(View.GONE);
+        }
+        if (!hasAccount) return;
+        final String expected = username;
+        try {
+            PojavApplication.sExecutorService.execute(() -> {
+                MinecraftAccount account = PojavProfile.getCurrentProfileContent(this, expected);
+                android.graphics.Bitmap face = null;
+                if (account != null) {
+                    face = net.kdt.pojavlaunch.ui.SkinHead3DRenderer.resolve(getResources(), account);
+                    if ((face == null || face.isRecycled()) && account.isMicrosoft
+                            && account.username != null && !account.username.isEmpty()) {
+                        face = net.kdt.pojavlaunch.shortcuts.ShortcutSkinHeadHelper
+                                .getSkinHead(getApplicationContext(), account.username);
+                    }
+                }
+                final android.graphics.Bitmap resolved = face;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed() || resolved == null || resolved.isRecycled()) return;
+                    String current = PojavProfile.getCurrentProfileName(this);
+                    if (!java.util.Objects.equals(expected, current)) return;
+                    if (mTopAvatarImage == null) mTopAvatarImage = findViewById(R.id.v4_account_avatar_img);
+                    if (mTopAvatarInitial == null) mTopAvatarInitial = findViewById(R.id.v4_account_initial);
+                    if (mTopAvatarImage == null) return;
+                    mTopAvatarImage.setImageBitmap(resolved);
+                    mTopAvatarImage.setVisibility(View.VISIBLE);
+                    if (mTopAvatarInitial != null) mTopAvatarInitial.setVisibility(View.GONE);
+                });
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    /** Top inset reserved for the persistent V4 top bar on secondary pages (design px). */
+    private static final float V4_PAGE_TOP_INSET = 150f;
+
+    private static boolean isV4HomeRoot(@Nullable View view) {
+        return view != null && view.findViewById(R.id.lh_dock) != null;
+    }
+
+    /**
+     * Pushes a secondary page below the persistent V4 top bar and clear of
+     * display cutouts. Fragment roots live inside the design-scaled stage, so
+     * insets are converted from real window pixels into design units before
+     * they are combined with the page's own padding.
+     */
+    private static void applyV4PageInset(@Nullable View view) {
+        if (view == null || isV4HomeRoot(view)) return;
+        int cutL = 0, cutT = 0, cutR = 0, cutB = 0;
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowInsets wi = view.getRootWindowInsets();
+            android.view.DisplayCutout cutout = wi == null ? null : wi.getDisplayCutout();
+            if (cutout != null) {
+                cutL = cutout.getSafeInsetLeft();
+                cutT = cutout.getSafeInsetTop();
+                cutR = cutout.getSafeInsetRight();
+                cutB = cutout.getSafeInsetBottom();
+            }
+        }
+        float scale = Math.max(0.01f,
+                view.getResources().getDisplayMetrics().heightPixels / 1080f);
+        int cutLd = Math.round(cutL / scale);
+        int cutTd = Math.round(cutT / scale);
+        int cutRd = Math.round(cutR / scale);
+        int cutBd = Math.round(cutB / scale);
+        int[] base = (int[]) view.getTag(R.id.v4_page_inset_base);
+        if (base == null) {
+            base = new int[] { view.getPaddingLeft(), view.getPaddingTop(),
+                    view.getPaddingRight(), view.getPaddingBottom() };
+            view.setTag(R.id.v4_page_inset_base, base);
+        }
+        int topInset = Math.max(Math.round(V4_PAGE_TOP_INSET), cutTd);
+        int left = Math.max(base[0], cutLd);
+        int top = base[1] + topInset;
+        int right = Math.max(base[2], cutRd);
+        int bottom = Math.max(base[3], cutBd);
+        if (view.getPaddingLeft() != left || view.getPaddingTop() != top
+                || view.getPaddingRight() != right || view.getPaddingBottom() != bottom) {
+            view.setPadding(left, top, right, bottom);
         }
     }
 
@@ -521,25 +688,19 @@ public class LauncherActivity extends BaseActivity {
     }
 
     /**
-     * Keeps every secondary page's controls out of the camera cutout without
-     * hardcoded margins: pads the fragment root by the REAL safe insets of
-     * this device/window. Home manages its own (full-bleed bg + padded stage),
-     * so it is skipped. When the cutout mode pref is off the window does not
-     * extend into the cutout and the safe insets are ~0 — pref-aware by nature.
+     * Home owns its full-bleed V4 canvas, so it is never padded. Secondary
+     * pages reserve the V4 top-bar height plus any real display cutout.
      */
     static void applyCutoutSafety(View view) {
-        if (android.os.Build.VERSION.SDK_INT < 28) return;
-        try {
-            if (view.findViewById(R.id.lh_player) != null) {
-                view.setPadding(0, 0, 0, 0);   // Home self-manages its insets
-                return;
+        if (view == null) return;
+        if (isV4HomeRoot(view)) {
+            if (view.getPaddingLeft() != 0 || view.getPaddingTop() != 0
+                    || view.getPaddingRight() != 0 || view.getPaddingBottom() != 0) {
+                view.setPadding(0, 0, 0, 0);
             }
-            android.view.WindowInsets wi = view.getRootWindowInsets();
-            android.view.DisplayCutout cutout = wi == null ? null : wi.getDisplayCutout();
-            if (cutout == null) return;
-            view.setPadding(cutout.getSafeInsetLeft(), cutout.getSafeInsetTop(),
-                    cutout.getSafeInsetRight(), cutout.getSafeInsetBottom());
-        } catch (Throwable ignored) {}
+            return;
+        }
+        applyV4PageInset(view);
     }
 
     private static void applySettledState(View view) {
@@ -673,6 +834,22 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    // ── V4 top bar / backdrop state ─────────────────────────────────────────
+    private TextureView mBgVideo;
+    private MediaPlayer mBgPlayer;
+    private Surface mBgSurface;
+    private boolean mBgPrepared = false;
+    private boolean mBgSurfaceReady = false;
+    private boolean mBgActive = false;
+    private boolean mBgUserPaused = false;
+    private int mBgVideoWidth = 0;
+    private int mBgVideoHeight = 0;
+
+    private ImageView mTopPauseIcon;
+    private ImageView mTopAvatarImage;
+    private TextView mTopAvatarInitial;
+    private TextView mTopAccountName;
+
     private net.kdt.pojavlaunch.v3.DriftController mDrift;
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
     private ActivityResultLauncher<String> mRequestMicrophonePermissionLauncher;
@@ -716,10 +893,15 @@ public class LauncherActivity extends BaseActivity {
 
         setContentView(R.layout.activity_pojav_launcher);
         mDrift = net.kdt.pojavlaunch.v3.DriftController.attach(this, findViewById(R.id.v3_window_bg));
+        // The cinematic intro already carried the cold start: dissolve straight
+        // onto the V4 home without replaying the legacy title card or greeting.
+        final boolean launchedFromIntro = getIntent() != null
+                && getIntent().getBooleanExtra(IntroActivity.EXTRA_FROM_INTRO, false);
+        if (launchedFromIntro) mWelcomeShown = true;
         // Cold-start title card. Warm resumes and shortcut launches go
         // straight to their destination; the splash suppresses the little
         // "welcome back" chip when it has already greeted the player.
-        if (savedInstanceState == null && !isShortcutLaunchRequested(getIntent())
+        if (!launchedFromIntro && savedInstanceState == null && !isShortcutLaunchRequested(getIntent())
                 && EvaraSplash.play(this)) {
             mWelcomeShown = true;
             mColdSplashPlaying = true;
@@ -740,12 +922,18 @@ public class LauncherActivity extends BaseActivity {
             @Override
             public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment fragment,
                                               @NonNull View view, @Nullable Bundle savedInstanceState) {
+                // Only launcher pages live in container_fragment; dialogs and
+                // child fragments must never receive the page top inset.
+                if (fragment.getId() != R.id.container_fragment) return;
                 settleFragmentView(view);
-                view.post(() -> UiMotion.revealScreen(view));
+                view.post(() -> {
+                    if (view.getWindowToken() != null) UiMotion.revealScreen(view);
+                });
             }
 
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment fragment) {
+                if (fragment.getId() != R.id.container_fragment) return;
                 try {
                     settleFragmentView(fragment.getView());
                 } catch (Throwable ignored) {}
@@ -798,10 +986,8 @@ public class LauncherActivity extends BaseActivity {
         );
         getWindow().setBackgroundDrawable(null);
         bindViews();
-        // Give the persistent launcher chrome the same polished arrival as pages.
-        UiMotion.revealChrome(findViewById(R.id.header_bar));
-        UiMotion.revealChrome(mAccountSpinner);
-        UiMotion.revealChrome(mSettingsButton);
+        // Give the persistent V4 top bar the same polished arrival as pages.
+        UiMotion.revealChrome(findViewById(R.id.v4_top_bar));
         setupNavButtons();
         checkNotificationPermission();
         mNotificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -816,6 +1002,7 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
 
         ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
+        ExtraCore.addExtraListener(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         net.kdt.pojavlaunch.launch.LaunchTracker.addListener(mLaunchPhaseListener);
 
         // A shortcut asking for an immediate launch must not trigger work the
@@ -1004,6 +1191,9 @@ public class LauncherActivity extends BaseActivity {
             net.kdt.pojavlaunch.prefs.SharedSettings.syncIntoPreferences(this);
         } catch (Throwable ignored) {}
         if (mDrift != null) mDrift.resume();
+        mBgActive = true;
+        startBackgroundPlayer();
+        refreshTopBarAccount();
         // The game process owns the session marker. Re-read it off the main thread on every return,
         // so the launcher's "quiet while you play" state and the sync gate below are accurate.
         try {
@@ -1018,6 +1208,7 @@ public class LauncherActivity extends BaseActivity {
         net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.loadAsync(() -> {
             if (isDestroyed() || isFinishing()) return;
             updateNavSkinIcon();
+            refreshTopBarAccount();
             // Profiles are loaded, so shortcut routing can safely resolve them.
             handleShortcutIntent();
             // Refresh the app-icon long-press menu with the most recent profiles.
@@ -1041,6 +1232,8 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        mBgActive = false;
+        pauseBackgroundPlayer();
         if (mDrift != null) mDrift.pause();
         ContextExecutor.clearActivity();
         mInstallTracker.detach();
@@ -1074,7 +1267,9 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
+        ExtraCore.removeExtraListenerFromValue(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         net.kdt.pojavlaunch.launch.LaunchTracker.removeListener(mLaunchPhaseListener);
+        releaseBackgroundPlayer();
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
     }
@@ -1450,6 +1645,157 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mAccountSpinner = findViewById(R.id.account_spinner);
-        // progress_layout view removed from the launcher layouts (req 8).
+        mTopPauseIcon = findViewById(R.id.v4_icon_pause);
+        mBgVideo = findViewById(R.id.v4_bg_video);
+        mBgUserPaused = LauncherMusic.get(this).isUserPaused();
+        updatePauseIcon();
+        if (mBgVideo != null) {
+            mBgVideo.setSurfaceTextureListener(mBgSurfaceListener);
+        }
+    }
+
+    // ── V4 looping background film (raw/evara_bg_v4.mp4) ───────────────────
+
+    private final TextureView.SurfaceTextureListener mBgSurfaceListener =
+            new TextureView.SurfaceTextureListener() {
+        @Override
+        public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
+            mBgSurfaceReady = true;
+            openBackgroundPlayer(surface);
+        }
+
+        @Override
+        public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
+            applyBackgroundMatrix();
+        }
+
+        @Override
+        public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
+            mBgSurfaceReady = false;
+            releaseBackgroundPlayer();
+            return true;
+        }
+
+        @Override
+        public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surface) {
+        }
+    };
+
+    private void openBackgroundPlayer(@NonNull SurfaceTexture texture) {
+        releaseBackgroundPlayer();
+        AssetFileDescriptor afd = null;
+        try {
+            afd = getResources().openRawResourceFd(R.raw.evara_bg_v4);
+            if (afd == null) return;
+            MediaPlayer mp = new MediaPlayer();
+            mp.setVolume(0f, 0f);
+            mp.setLooping(true);
+            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            mBgSurface = new Surface(texture);
+            mp.setSurface(mBgSurface);
+            mp.setOnPreparedListener(p -> {
+                if (p != mBgPlayer) return;
+                mBgPrepared = true;
+                mBgVideoWidth = p.getVideoWidth();
+                mBgVideoHeight = p.getVideoHeight();
+                applyBackgroundMatrix();
+                if (mBgActive && !mBgUserPaused) startBackgroundPlayer();
+            });
+            mp.setOnErrorListener((p, what, extra) -> {
+                releaseBackgroundPlayer();
+                return true;
+            });
+            mBgPlayer = mp;
+            mp.prepareAsync();
+        } catch (Throwable t) {
+            releaseBackgroundPlayer();
+        } finally {
+            if (afd != null) {
+                try { afd.close(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private void startBackgroundPlayer() {
+        MediaPlayer mp = mBgPlayer;
+        if (mp == null || !mBgPrepared || mBgUserPaused || !mBgActive) return;
+        try {
+            if (!mp.isPlaying()) mp.start();
+        } catch (Throwable ignored) {}
+    }
+
+    private void pauseBackgroundPlayer() {
+        MediaPlayer mp = mBgPlayer;
+        if (mp == null || !mBgPrepared) return;
+        try {
+            if (mp.isPlaying()) mp.pause();
+        } catch (Throwable ignored) {}
+    }
+
+    private void releaseBackgroundPlayer() {
+        MediaPlayer mp = mBgPlayer;
+        mBgPlayer = null;
+        mBgPrepared = false;
+        if (mp != null) {
+            try { mp.setOnPreparedListener(null); } catch (Throwable ignored) {}
+            try { mp.setOnErrorListener(null); } catch (Throwable ignored) {}
+            try { mp.setSurface(null); } catch (Throwable ignored) {}
+            try { mp.stop(); } catch (Throwable ignored) {}
+            try { mp.release(); } catch (Throwable ignored) {}
+        }
+        if (mBgSurface != null) {
+            try { mBgSurface.release(); } catch (Throwable ignored) {}
+            mBgSurface = null;
+        }
+    }
+
+    /** The one pause control drives both the background film and launcher music. */
+    private void toggleBackgroundPlayback() {
+        LauncherMusic music = LauncherMusic.get(this);
+        boolean paused;
+        if (music.isUserPaused() == mBgUserPaused) {
+            paused = music.toggleUserPaused();
+        } else {
+            paused = !mBgUserPaused;
+            if (music.isUserPaused() != paused) music.toggleUserPaused();
+        }
+        mBgUserPaused = paused;
+        if (paused) pauseBackgroundPlayer(); else startBackgroundPlayer();
+        updatePauseIcon();
+    }
+
+    private void updatePauseIcon() {
+        if (mTopPauseIcon == null) mTopPauseIcon = findViewById(R.id.v4_icon_pause);
+        if (mTopPauseIcon == null) return;
+        mTopPauseIcon.setImageResource(mBgUserPaused
+                ? R.drawable.ic_v4_play_media : R.drawable.ic_v4_pause);
+        View btn = findViewById(R.id.v4_btn_pause_video);
+        if (btn != null) {
+            btn.setContentDescription(mBgUserPaused
+                    ? "Play background video" : "Pause background video");
+        }
+    }
+
+    /** Centre-crop the 16:9 film to fill any screen aspect without distortion. */
+    private void applyBackgroundMatrix() {
+        TextureView view = mBgVideo;
+        if (view == null || mBgVideoWidth <= 0 || mBgVideoHeight <= 0) return;
+        int w = view.getWidth();
+        int h = view.getHeight();
+        if (w <= 0 || h <= 0) {
+            view.post(this::applyBackgroundMatrix);
+            return;
+        }
+        float viewAspect = w / (float) h;
+        float videoAspect = mBgVideoWidth / (float) mBgVideoHeight;
+        float sx = 1f, sy = 1f;
+        if (viewAspect > videoAspect) {
+            sy = viewAspect / videoAspect;
+        } else if (viewAspect < videoAspect) {
+            sx = videoAspect / viewAspect;
+        }
+        Matrix matrix = new Matrix();
+        matrix.setScale(sx, sy, w / 2f, h / 2f);
+        view.setTransform(matrix);
     }
 }

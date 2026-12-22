@@ -340,7 +340,7 @@ public final class TutorialOverlayView extends FrameLayout {
             }
         } else {
             mAccountObserver.detachUsernameInput();
-            View chip = act.findViewById(R.id.lh_account_chip);
+            View chip = act.findViewById(R.id.v4_account_chip);
             if (chip != null) {
                 bindTargetView(chip, task.getTitle(), task.getDescription());
             }

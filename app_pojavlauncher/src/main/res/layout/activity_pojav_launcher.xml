@@ -1,104 +1,124 @@
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<net.kdt.pojavlaunch.ui.V4ScaledFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/v4_stage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/evara_obsidian">
+    android:background="#FF000000">
 
-    <!-- EVARA 3 cosmic monochrome backdrop (fills the whole window, behind dock + page) -->
-    <ImageView
-        android:id="@+id/v3_window_bg"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        android:src="@drawable/evara_v3_bg" />
+        android:layout_height="match_parent">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_v3_window_scrim" />
+        <!-- Looping monochrome background film (merged background1 + background2) -->
+        <FrameLayout
+            android:id="@+id/v3_window_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-    <!-- Ghost: hosts the account dialog logic (opened from the Home account
-         chip). Zero size, permanently gone, purely a logic host. -->
-    <com.kdt.mcgui.mcAccountSpinner
-        android:id="@+id/account_spinner"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        android:dropDownWidth="280dp"
-        android:popupBackground="@drawable/bg_account_popup"
-        android:popupElevation="10dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+            <ImageView
+                android:id="@+id/v4_bg_fallback"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/evara_v4_bg_poster" />
 
-    <!-- Ghost: legacy settings icon swap target (home owns settings now). -->
-    <ImageButton
-        android:id="@+id/setting_button"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        android:contentDescription="Settings"
-        android:src="@drawable/ic_menu_settings"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+            <TextureView
+                android:id="@+id/v4_bg_video"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
 
-    <!-- Persistent EVARA 3 left navigation dock -->
-    <include
-        android:id="@+id/lh_dock"
-        layout="@layout/include_lh_dock"
-        android:layout_width="@dimen/v3_dock_width"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <View
+            android:id="@+id/v4_bg_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_v4_scrim" />
 
-    <!-- Every launcher page lives right of the dock -->
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/container_fragment"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/lh_dock"
-        app:layout_constraintTop_toTopOf="parent" />
+        <!-- Every launcher page is full-bleed behind the persistent V4 chrome -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/container_fragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
-    <!-- Shortcut boot overlay: identical to the shortcut's "Opening Game…"
-         screen so the hand-off never flashes the launcher home UI -->
-    <include
-        android:id="@+id/launch_boot_overlay"
-        layout="@layout/screen_opening_game"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
+        <!-- Persistent V4 top navigation / account / window controls -->
+        <include
+            layout="@layout/include_v4_topbar"
+            android:layout_width="match_parent"
+            android:layout_height="170px" />
 
-    <!-- Cosmetic cold/warm start greeting. It never blocks initialization or touch. -->
-    <LinearLayout
-        android:id="@+id/welcome_back_overlay"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:alpha="0"
-        android:background="@drawable/bg_skin_library_panel"
-        android:clickable="false"
-        android:elevation="16dp"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingHorizontal="30dp"
-        android:paddingVertical="18dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-        <ImageView android:layout_width="38dp" android:layout_height="38dp" android:contentDescription="@null" android:src="@mipmap/ic_launcher_round" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:letterSpacing="0.16" android:text="WELCOME BACK" android:textColor="@color/evara_ivory" android:textSize="16sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="Your profiles are ready" android:textColor="@color/evara_muted" android:textSize="9sp" />
-    </LinearLayout>
+        <!-- Ghosts: keep account dialog + legacy settings logic working -->
+        <com.kdt.mcgui.mcAccountSpinner
+            android:id="@+id/account_spinner"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:dropDownWidth="280dp"
+            android:popupBackground="@drawable/bg_account_popup"
+            android:popupElevation="10dp"
+            android:visibility="gone" />
 
-    <!-- Cold-start title card. Gone on warm resumes and shortcut launches. -->
-    <include
-        layout="@layout/view_evara_splash"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        <ImageButton
+            android:id="@+id/setting_button"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="Settings"
+            android:src="@drawable/ic_menu_settings"
+            android:visibility="gone" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Shortcut boot overlay -->
+        <include
+            android:id="@+id/launch_boot_overlay"
+            layout="@layout/screen_opening_game"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Cosmetic cold/warm start greeting -->
+        <LinearLayout
+            android:id="@+id/welcome_back_overlay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="200px"
+            android:alpha="0"
+            android:background="@drawable/bg_skin_library_panel"
+            android:clickable="false"
+            android:elevation="16dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="30dp"
+            android:paddingVertical="18dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:contentDescription="@null"
+                android:src="@mipmap/ic_launcher_round" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:letterSpacing="0.16"
+                android:text="WELCOME BACK"
+                android:textColor="@color/evara_ivory"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Your profiles are ready"
+                android:textColor="@color/evara_muted"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <!-- Cold-start title card (kept above everything) -->
+        <include
+            layout="@layout/view_evara_splash"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+</net.kdt.pojavlaunch.ui.V4ScaledFrame>

@@ -1,1248 +1,410 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     EVARA 3 — LAUNCHER HOME DASHBOARD
-     Cosmic monochrome scene · persistent dock lives in LauncherActivity ·
-     top controls · hero brand + 3D character + black LAUNCH capsule with white
-     glow · Java/RAM specs pill · Minecraft Versions / Graphics Renderers /
-     Extras glass panels. All ids below feed LauncherHomeFragment + tutorial.
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- EVARA LAUNCHER V4 home — reference canvas 2412x1080, authored in px and
+     scaled by screen height through V4ScaledFrame in LauncherActivity. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lh_v4_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
-    <!-- Profile-artwork overlay slots (fixed cosmic backdrop is drawn by the
-         activity behind both the dock and this fragment) -->
-    <ImageView
-        android:id="@+id/lh_bg_a"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop" />
-    <ImageView
-        android:id="@+id/lh_bg_b"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop" />
+    <!-- ═══ Hero stage · left ═══ -->
+    <FrameLayout
+        android:id="@+id/lh_v4_badge"
+        android:layout_width="81px"
+        android:layout_height="51px"
+        android:layout_marginStart="132px"
+        android:layout_marginTop="506px"
+        android:background="@drawable/bg_v4_badge"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/lh_content"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fontFamily="@font/inter_semibold"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="V4"
+            android:textColor="#FFF4F5F7"
+            android:textSize="25px" />
+    </FrameLayout>
 
-        <!-- ═══ Top-left GitHub shortcut ═══ -->
+    <TextView
+        android:id="@+id/lh_v4_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="132px"
+        android:layout_marginTop="573px"
+        android:fontFamily="@font/inter_semibold"
+        android:includeFontPadding="false"
+        android:letterSpacing="-0.045"
+        android:singleLine="true"
+        android:text="Evara Launcher"
+        android:textColor="#FFF4F5F7"
+        android:textSize="132px"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/lh_v4_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="132px"
+        android:layout_marginTop="737px"
+        android:fontFamily="@font/inter_regular"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:text="Explore, play, enjoy"
+        android:textColor="#FFA3A3A6"
+        android:textSize="31px"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- ═══ Evara Client glass card · right ═══ -->
+    <FrameLayout
+        android:id="@+id/lh_v4_client_card"
+        android:layout_width="420px"
+        android:layout_height="201px"
+        android:layout_marginTop="601px"
+        android:layout_marginEnd="72px"
+        android:background="@drawable/bg_v4_client_card"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
         <FrameLayout
-            android:id="@+id/lh_btn_github"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_v3_glass_circle"
+            android:id="@+id/lh_extras_client_row"
+            android:layout_width="match_parent"
+            android:layout_height="100px"
             android:clickable="true"
-            android:contentDescription="Evara on GitHub"
-            android:focusable="true"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="34px"
+                android:layout_marginTop="36px"
+                android:fontFamily="@font/inter_medium"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="Evara Client"
+                android:textColor="#FFF4F5F7"
+                android:textSize="27px" />
 
             <ImageView
-                android:layout_width="17dp"
-                android:layout_height="17dp"
-                android:layout_gravity="center"
+                android:layout_width="26px"
+                android:layout_height="26px"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="41px"
+                android:layout_marginEnd="36px"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_brand_github" />
+                android:src="@drawable/ic_v4_chevron_right" />
         </FrameLayout>
 
-        <!-- ═══ Top-right account + Discord / minimize / close ═══ -->
-        <LinearLayout
-            android:id="@+id/lh_top_controls"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1.5px"
+            android:layout_gravity="top"
+            android:layout_marginStart="32px"
+            android:layout_marginTop="100px"
+            android:layout_marginEnd="34px"
+            android:background="#FF35363A" />
 
-            <LinearLayout
-                android:id="@+id/lh_account_chip"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:background="@drawable/bg_v3_account_pill"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="7dp">
+        <FrameLayout
+            android:id="@+id/lh_extras_fullscreen_row"
+            android:layout_width="match_parent"
+            android:layout_height="101px"
+            android:layout_gravity="bottom"
+            android:clickable="true"
+            android:focusable="true">
 
-                <ImageView
-                    android:id="@+id/lh_account_head"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:background="@drawable/bg_v3_glass_circle"
-                    android:clipToOutline="true"
-                    android:contentDescription="Account"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_profile_player" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/lh_account_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxWidth="92dp"
-                        android:singleLine="true"
-                        android:text="Player"
-                        android:textColor="#121318"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <View
-                            android:id="@+id/lh_account_status_dot"
-                            android:layout_width="5dp"
-                            android:layout_height="5dp"
-                            android:background="@drawable/bg_v3_status_dot" />
-
-                        <TextView
-                            android:id="@+id/lh_account_status"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="3dp"
-                            android:includeFontPadding="false"
-                            android:singleLine="true"
-                            android:text="Online"
-                            android:textColor="#343A46"
-                            android:textSize="8sp" />
-
-                        <TextView
-                            android:id="@+id/lh_account_type"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:includeFontPadding="false"
-                            android:textSize="1sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
-                    android:layout_marginStart="4dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_chevron_down"
-                    app:tint="#1A1C22" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/lh_btn_music"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_v3_glass_circle"
-                android:clickable="true"
-                android:contentDescription="@string/music_pause"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/lh_btn_music_icon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_pause"
-                    app:tint="#1A1C22" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/lh_btn_discord"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="5dp"
-                android:background="@drawable/bg_v3_glass_circle"
-                android:clickable="true"
-                android:contentDescription="Join the Evara Discord"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_brand_discord" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/lh_btn_minimize"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="5dp"
-                android:background="@drawable/bg_v3_glass_circle"
-                android:clickable="true"
-                android:contentDescription="Minimize launcher"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_minimize"
-                    app:tint="#1A1C22" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/lh_btn_close"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="5dp"
-                android:background="@drawable/bg_v3_glass_circle"
-                android:clickable="true"
-                android:contentDescription="Close launcher"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_close"
-                    app:tint="#1A1C22" />
-            </FrameLayout>
-        </LinearLayout>
-
-        <!-- ═══ Hero stage ═══ -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/lh_hero"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@id/lh_panels_row"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/lh_btn_github">
-
-            <!-- Brand lockup: star + EVARA + EXPLORE • PLAY • ENJOY -->
-            <LinearLayout
-                android:id="@+id/lh_brand_cluster"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="30dp"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:layout_width="38dp"
-                    android:layout_height="40dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_star4"
-                    app:tint="#FFFFFFFF" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-black"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.12"
-                        android:shadowColor="#4D000000"
-                        android:shadowDy="1"
-                        android:shadowRadius="5"
-                        android:text="EVARA"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="25sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.22"
-                        android:shadowColor="#4D000000"
-                        android:shadowDy="1"
-                        android:shadowRadius="4"
-                        android:text="EXPLORE  •  PLAY  •  ENJOY"
-                        android:textColor="#F2FFFFFF"
-                        android:textSize="7sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Hidden hero name hook kept for fragment + tutorial compatibility -->
             <TextView
-                android:id="@+id/lh_hero_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="34px"
+                android:layout_marginTop="29px"
+                android:fontFamily="@font/inter_medium"
                 android:includeFontPadding="false"
-                android:text=""
-                android:textColor="#FFFFFFFF"
-                android:textSize="1sp"
-                android:visibility="gone"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/lh_brand_cluster" />
+                android:singleLine="true"
+                android:text="Fullscreen"
+                android:textColor="#FFF4F5F7"
+                android:textSize="27px" />
 
-            <!-- Real 3D player (shared SkinGLRenderer) -->
-            <android.opengl.GLSurfaceView
-                android:id="@+id/lh_player"
-                android:layout_width="@dimen/v3_player_w"
-                android:layout_height="@dimen/v3_player_h"
-                app:layout_constraintBottom_toTopOf="@id/lh_launch_row"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.49"
-                app:layout_constraintStart_toStartOf="parent" />
-
-            <!-- Black LAUNCH capsule with white glow + chevron disc -->
             <FrameLayout
-                android:id="@+id/lh_launch_row"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                app:layout_constraintBottom_toTopOf="@id/lh_launch_specs"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.455"
-                app:layout_constraintStart_toStartOf="parent">
+                android:id="@+id/lh_fullscreen_switch"
+                android:layout_width="78px"
+                android:layout_height="44px"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="25px"
+                android:layout_marginEnd="33px"
+                android:clickable="true"
+                android:focusable="true">
 
-                <!-- Breathing silver glow behind the capsule. Fixed size equal to
-                     the halo (capsule + 4dp padding per side): a match_parent view
-                     inside this wrap_content row would otherwise measure against
-                     the whole hero and drag the capsule up to the GitHub button. -->
                 <View
-                    android:id="@+id/lh_launch_pulse"
-                    android:layout_width="@dimen/v3_launch_row_w"
-                    android:layout_height="@dimen/v3_launch_row_h"
-                    android:background="@drawable/bg_v3_launch_pulse"
-                    android:clickable="false"
-                    android:focusable="false" />
+                    android:id="@+id/lh_fullscreen_track"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_v4_toggle_on" />
 
-                <FrameLayout
-                    android:id="@+id/lh_launch_glow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_v3_launch_halo"
-                    android:padding="4dp">
-
-                    <net.kdt.pojavlaunch.ui.PremiumPlayButtonView
-                        android:id="@+id/lh_launch_button"
-                        android:layout_width="@dimen/v3_launch_w"
-                        android:layout_height="@dimen/v3_launch_h"
-                        android:background="@android:color/transparent"
-                        android:contentDescription="Launch Minecraft"
-                        android:elevation="8dp">
-
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="start|center_vertical"
-                            android:layout_marginStart="22dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_play_arrow"
-                            app:tint="#FFFFFFFF" />
-
-                        <TextView
-                            android:id="@+id/lh_launch_label"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.24"
-                            android:shadowColor="#66000000"
-                            android:shadowDy="1"
-                            android:shadowRadius="4"
-                            android:text="LAUNCH"
-                            android:textColor="#FFFFFFFF"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <FrameLayout
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:layout_gravity="end|center_vertical"
-                            android:layout_marginEnd="5dp"
-                            android:background="@drawable/bg_v3_chevron_circle">
-
-                            <ImageView
-                                android:layout_width="13dp"
-                                android:layout_height="13dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_v3_chevron_right"
-                                app:tint="#FFFFFFFF" />
-                        </FrameLayout>
-                    </net.kdt.pojavlaunch.ui.PremiumPlayButtonView>
-                </FrameLayout>
+                <View
+                    android:id="@+id/lh_fullscreen_knob"
+                    android:layout_width="34px"
+                    android:layout_height="34px"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="5px"
+                    android:background="@drawable/bg_v4_knob_dark" />
             </FrameLayout>
-
-            <!-- Java runtime + RAM allocation specs pill -->
-            <LinearLayout
-                android:id="@+id/lh_launch_specs"
-                android:layout_width="wrap_content"
-                android:layout_height="22dp"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_v3_specs_pill"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="11dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.455"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <ImageView
-                    android:id="@+id/lh_spec_java_icon"
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_cup"
-                    app:tint="@color/evara_ivory_dim" />
-
-                <TextView
-                    android:id="@+id/lh_spec_java_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:includeFontPadding="false"
-                    android:text="Java 21"
-                    android:textColor="#1B202B"
-                    android:textSize="9sp" />
-
-                <View
-                    android:layout_width="3dp"
-                    android:layout_height="3dp"
-                    android:layout_marginHorizontal="6dp"
-                    android:background="@drawable/dot_separator" />
-
-                <ImageView
-                    android:id="@+id/lh_spec_ram_icon"
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_memory"
-                    app:tint="@color/evara_ivory_dim" />
-
-                <TextView
-                    android:id="@+id/lh_spec_ram_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:includeFontPadding="false"
-                    android:text="1024 MB RAM"
-                    android:textColor="#1B202B"
-                    android:textSize="9sp" />
-
-                <ImageView
-                    android:layout_width="9dp"
-                    android:layout_height="9dp"
-                    android:layout_marginStart="3dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_v3_chevron_down"
-                    app:tint="#1B202B" />
-            </LinearLayout>
-
-            <!-- ═══ Evara v3 · Continuity quick-join (primary instance) ═══
-                 Hidden until the primary instance has a remembered world/server.
-                 Tap = jump straight back in, long-press = normal launch. -->
-            <LinearLayout
-                android:id="@+id/lh_continue_pill"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_v3_specs_pill"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="12dp"
-                android:visibility="gone"
-                app:layout_constrainedWidth="true"
-                app:layout_constraintBottom_toBottomOf="@id/lh_launch_row"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0"
-                app:layout_constraintStart_toEndOf="@id/lh_launch_row"
-                app:layout_constraintTop_toTopOf="@id/lh_launch_row">
-
-                <ImageView
-                    android:layout_width="10dp"
-                    android:layout_height="10dp"
-                    android:layout_marginEnd="5dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_play_arrow"
-                    app:tint="#121318" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/lh_continue_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.12"
-                        android:maxLines="1"
-                        android:text="CONTINUE  ·  WORLD"
-                        android:textColor="#343A46"
-                        android:textSize="6.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/lh_continue_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:maxWidth="140dp"
-                        android:text="World"
-                        android:textColor="#121318"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ═══ Evara v3 · Flight Log recap (only when unseen) ═══ -->
-            <LinearLayout
-                android:id="@+id/lh_recap_card"
-                android:layout_width="252dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_v3_recap_card"
-                android:clickable="true"
-                android:elevation="5dp"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="11dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="3dp"
-                android:paddingBottom="6dp"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <View
-                    android:id="@+id/lh_recap_dot"
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginEnd="7dp"
-                    android:background="@drawable/bg_v3_recap_dot" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/lh_recap_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:textColor="@color/evara_ivory"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/lh_recap_sub"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:textColor="@color/evara_muted"
-                        android:textSize="8.5sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/lh_recap_close"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:layout_marginStart="2dp"
-                    android:clickable="true"
-                    android:contentDescription="Dismiss flight recap"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:text="×"
-                    android:textColor="@color/evara_muted"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-            <!-- ═══ Evara v3 · Warp Deck strip (only when pins exist) ═══ -->
-            <LinearLayout
-                android:id="@+id/lh_warp_strip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="30dp"
-                android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:visibility="gone"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/lh_brand_cluster">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="0.18"
-                    android:shadowColor="#66000000"
-                    android:shadowDy="1"
-                    android:shadowRadius="4"
-                    android:text="WARP"
-                    android:textColor="#E6FFFFFF"
-                    android:textSize="7.5sp"
-                    android:textStyle="bold" />
-
-                <HorizontalScrollView
-                    android:layout_width="228dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="6dp"
-                    android:overScrollMode="never"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/lh_warp_chips"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-            </LinearLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <!-- ═══ Bottom dashboard panels ═══ -->
-        <LinearLayout
-            android:id="@+id/lh_panels_row"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/v3_panel_height"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="@dimen/v3_panel_bottom_margin"
-            android:baselineAligned="false"
-            android:orientation="horizontal"
-            android:weightSum="93.5"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
-
-            <!-- ── Minecraft Versions ── -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="40"
-                android:background="@drawable/bg_v3_glass_panel"
-                android:orientation="vertical"
-                android:paddingHorizontal="8dp"
-                android:paddingTop="7dp"
-                android:paddingBottom="8dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_versions"
-                        app:tint="@color/evara_ivory_dim" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:singleLine="true"
-                        android:text="Minecraft Versions"
-                        android:textColor="#121318"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:id="@+id/lh_versions_view_all"
-                        android:layout_width="wrap_content"
-                        android:layout_height="24dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="2dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:singleLine="true"
-                            android:text="View All"
-                            android:textColor="#343A46"
-                            android:textSize="8.5sp" />
-
-                        <ImageView
-                            android:layout_width="11dp"
-                            android:layout_height="11dp"
-                            android:layout_marginStart="1dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_v3_arrow_right"
-                            app:tint="#343A46" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/v3_card_height"
-                    android:layout_marginTop="3dp">
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/lh_library"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:clipToPadding="false"
-                        android:overScrollMode="never" />
-
-                    <TextView
-                        android:id="@+id/lh_empty"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:text="No versions yet"
-                        android:textColor="@color/evara_muted"
-                        android:textSize="9sp"
-                        android:visibility="gone" />
-                </FrameLayout>
-            </LinearLayout>
-
-            <!-- ── Graphics Renderers ── -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:layout_weight="36"
-                android:background="@drawable/bg_v3_glass_panel"
-                android:orientation="vertical"
-                android:paddingHorizontal="8dp"
-                android:paddingTop="7dp"
-                android:paddingBottom="8dp">
-
-                <LinearLayout
-                    android:id="@+id/lh_renderers_header"
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_star4"
-                        app:tint="@color/evara_ivory_dim" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:singleLine="true"
-                        android:text="Graphics Renderers"
-                        android:textColor="#121318"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:id="@+id/lh_renderers_info"
-                        android:layout_width="11dp"
-                        android:layout_height="11dp"
-                        android:layout_marginEnd="3dp"
-                        android:contentDescription="Renderer details"
-                        android:src="@drawable/ic_v3_info_round"
-                        app:tint="#4A5060" />
-
-                    <ImageView
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_chevron_right"
-                        app:tint="#1B202B" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/lh_renderer_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/v3_card_height"
-                    android:layout_marginTop="3dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal"
-                    android:weightSum="4">
-
-                    <FrameLayout
-                        android:id="@+id/lh_renderer_aperture"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="1.5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_v3_renderer_card"
-                        android:clickable="true"
-                        android:contentDescription="Aperture renderer"
-                        android:focusable="true">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="serif"
-                                android:includeFontPadding="false"
-                                android:text="A"
-                                android:textColor="#121318"
-                                android:textSize="20sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="1dp"
-                                android:gravity="center"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="Aperture"
-                                android:textColor="#121318"
-                                android:textSize="7.5sp"
-                                android:textStyle="bold"
-                                app:autoSizeMaxTextSize="7.5sp"
-                                app:autoSizeMinTextSize="5.5sp"
-                                app:autoSizeStepGranularity="0.5sp"
-                                app:autoSizeTextType="uniform" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/lh_renderer_ltw"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="1.5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_v3_renderer_card"
-                        android:clickable="true"
-                        android:contentDescription="LTW renderer"
-                        android:focusable="true">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-black"
-                                android:includeFontPadding="false"
-                                android:text="L"
-                                android:textColor="#121318"
-                                android:textSize="20sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="1dp"
-                                android:gravity="center"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="LTW"
-                                android:textColor="#121318"
-                                android:textSize="7.5sp"
-                                android:textStyle="bold"
-                                app:autoSizeMaxTextSize="7.5sp"
-                                app:autoSizeMinTextSize="5.5sp"
-                                app:autoSizeStepGranularity="0.5sp"
-                                app:autoSizeTextType="uniform" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/lh_renderer_zink"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="1.5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_v3_renderer_card"
-                        android:clickable="true"
-                        android:contentDescription="Zink renderer"
-                        android:focusable="true">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="serif"
-                                android:includeFontPadding="false"
-                                android:text="Z"
-                                android:textColor="#121318"
-                                android:textSize="20sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="1dp"
-                                android:gravity="center"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="Zink"
-                                android:textColor="#121318"
-                                android:textSize="7.5sp"
-                                android:textStyle="bold"
-                                app:autoSizeMaxTextSize="7.5sp"
-                                app:autoSizeMinTextSize="5.5sp"
-                                app:autoSizeStepGranularity="0.5sp"
-                                app:autoSizeTextType="uniform" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/lh_renderer_mobileglues"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="1.5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_v3_renderer_card"
-                        android:clickable="true"
-                        android:contentDescription="MobileGlues renderer"
-                        android:focusable="true">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="19dp"
-                                android:layout_height="19dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_v3_versions"
-                                app:tint="#121318" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:gravity="center"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="MobileGlues"
-                                android:textColor="#121318"
-                                android:textSize="7sp"
-                                android:textStyle="bold"
-                                app:autoSizeMaxTextSize="7sp"
-                                app:autoSizeMinTextSize="5.5sp"
-                                app:autoSizeStepGranularity="0.5sp"
-                                app:autoSizeTextType="uniform" />
-                        </LinearLayout>
-                    </FrameLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ── Extras ── -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:layout_weight="17.5"
-                android:background="@drawable/bg_v3_glass_panel"
-                android:orientation="vertical"
-                android:paddingHorizontal="6dp"
-                android:paddingTop="7dp"
-                android:paddingBottom="7dp">
-
-                <LinearLayout
-                    android:id="@+id/lh_extras_header"
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_star4"
-                        app:tint="@color/evara_ivory_dim" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:layout_weight="1"
-                        android:includeFontPadding="false"
-                        android:singleLine="true"
-                        android:text="Evara Hub"
-                        android:textColor="#121318"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="11dp"
-                        android:layout_height="11dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_chevron_right"
-                        app:tint="#1B202B" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/lh_extras_fullscreen_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="27dp"
-                    android:layout_marginTop="3dp"
-                    android:background="@drawable/bg_v3_panel_chip"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="3dp">
-
-                    <ImageView
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_monitor"
-                        app:tint="#17191F" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:includeFontPadding="false"
-                        android:ellipsize="end"
-                        android:singleLine="true"
-                        android:text="Fullscreen"
-                        android:textColor="#121318"
-                        android:textSize="7.5sp"
-                        android:textStyle="bold" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/lh_fullscreen_switch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@null"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:thumb="@drawable/bg_v3_switch_thumb"
-                        app:switchMinWidth="32dp"
-                        app:track="@drawable/bg_v3_switch_track" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/lh_extras_client_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="27dp"
-                    android:layout_marginTop="3dp"
-                    android:background="@drawable/bg_v3_panel_chip"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="4dp">
-
-                    <ImageView
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_crown"
-                        app:tint="#17191F" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:includeFontPadding="false"
-                        android:singleLine="true"
-                        android:text="Evara Client"
-                        android:textColor="#121318"
-                        android:textSize="8sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_v3_chevron_right"
-                        app:tint="#3C424F" />
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- ═══ Compact download / launch progress pill (real ProgressKeeper) ═══ -->
-        <LinearLayout
-            android:id="@+id/lh_dl_pill"
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- ═══ Bottom dock ═══ -->
+    <FrameLayout
+        android:id="@+id/lh_dock"
+        android:layout_width="0dp"
+        android:layout_height="168px"
+        android:layout_marginStart="132px"
+        android:layout_marginEnd="73px"
+        android:layout_marginBottom="56px"
+        android:background="@drawable/bg_v4_dock"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Version section -->
+        <View
+            android:id="@+id/lh_version_row"
+            android:layout_width="359px"
+            android:layout_height="168px"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginBottom="8dp"
-            android:background="@drawable/bg_lh_dl_pill"
-            android:elevation="12dp"
-            android:minWidth="210dp"
-            android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingTop="9dp"
-            android:paddingBottom="10dp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toTopOf="@id/lh_panels_row"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintWidth_max="290dp">
+            android:layout_marginStart="64px"
+            android:layout_marginTop="36px"
+            android:fontFamily="@font/inter_regular"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Version"
+            android:textColor="#FF7F8183"
+            android:textSize="22px" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+        <TextView
+            android:id="@+id/lh_version_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="64px"
+            android:layout_marginTop="83px"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_medium"
+            android:includeFontPadding="false"
+            android:maxWidth="290px"
+            android:singleLine="true"
+            android:text="1.21.11 Fabric"
+            android:textColor="#FFF4F5F7"
+            android:textSize="32px" />
 
-                <FrameLayout
-                    android:id="@+id/lh_dl_icon_wrap"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:background="@drawable/bg_lh_dl_icon">
+        <ImageView
+            android:layout_width="24px"
+            android:layout_height="24px"
+            android:layout_marginStart="276px"
+            android:layout_marginTop="90px"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_v4_chevron_down" />
 
-                    <ImageView
-                        android:id="@+id/lh_dl_icon"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_download"
-                        app:tint="@color/evara_on_gold" />
-                </FrameLayout>
+        <View
+            android:layout_width="1.5px"
+            android:layout_height="66px"
+            android:layout_marginStart="359px"
+            android:layout_marginTop="51px"
+            android:background="#FF2E2F32" />
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+        <!-- Renderer section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="418px"
+            android:layout_marginTop="36px"
+            android:fontFamily="@font/inter_regular"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Renderer"
+            android:textColor="#FF7F8183"
+            android:textSize="22px" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.1"
-                        android:text="LAUNCHING"
-                        android:textColor="@color/evara_muted"
-                        android:textSize="6.5sp"
-                        android:textStyle="bold" />
+        <FrameLayout
+            android:id="@+id/lh_renderer_track"
+            android:layout_width="526px"
+            android:layout_height="58px"
+            android:layout_marginStart="416px"
+            android:layout_marginTop="73px"
+            android:background="@drawable/bg_v4_segment_track">
 
-                    <TextView
-                        android:id="@+id/lh_dl_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:ellipsize="end"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:text="Preparing…"
-                        android:textColor="#121318"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/lh_dl_percent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:includeFontPadding="false"
-                    android:text="0%"
-                    android:textColor="#121318"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/lh_dl_bar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="5dp"
-                android:layout_marginTop="7dp"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@drawable/bg_lh_dl_track" />
+            <View
+                android:id="@+id/lh_renderer_indicator"
+                android:layout_width="145px"
+                android:layout_height="50px"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="377px"
+                android:layout_marginTop="4px"
+                android:background="@drawable/bg_v4_segment_indicator" />
 
             <TextView
-                android:id="@+id/lh_dl_detail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
+                android:id="@+id/lh_renderer_aperture"
+                android:layout_width="170px"
+                android:layout_height="50px"
+                android:layout_marginStart="4px"
+                android:layout_marginTop="4px"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_medium"
+                android:gravity="center"
                 android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text=""
-                android:textColor="@color/evara_muted"
-                android:textSize="8.5sp" />
-        </LinearLayout>
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</FrameLayout>
+                android:singleLine="true"
+                android:text="Aperture"
+                android:textColor="#FF949597"
+                android:textSize="26px" />
+
+            <TextView
+                android:id="@+id/lh_renderer_ltw"
+                android:layout_width="89px"
+                android:layout_height="50px"
+                android:layout_marginStart="174px"
+                android:layout_marginTop="4px"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="LT"
+                android:textColor="#FF949597"
+                android:textSize="26px" />
+
+            <TextView
+                android:id="@+id/lh_renderer_zink"
+                android:layout_width="114px"
+                android:layout_height="50px"
+                android:layout_marginStart="263px"
+                android:layout_marginTop="4px"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="Zink"
+                android:textColor="#FF949597"
+                android:textSize="26px" />
+
+            <TextView
+                android:id="@+id/lh_renderer_mobileglues"
+                android:layout_width="145px"
+                android:layout_height="50px"
+                android:layout_marginStart="377px"
+                android:layout_marginTop="4px"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="Mobile"
+                android:textColor="#FF000000"
+                android:textSize="26px" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="1.5px"
+            android:layout_height="66px"
+            android:layout_marginStart="998px"
+            android:layout_marginTop="51px"
+            android:background="#FF2E2F32" />
+
+        <!-- Runtime section -->
+        <View
+            android:id="@+id/lh_runtime_row"
+            android:layout_width="749px"
+            android:layout_height="168px"
+            android:layout_marginStart="998px"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="1056px"
+            android:layout_marginTop="36px"
+            android:fontFamily="@font/inter_regular"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Runtime"
+            android:textColor="#FF7F8183"
+            android:textSize="22px" />
+
+        <TextView
+            android:id="@+id/lh_runtime_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="1056px"
+            android:layout_marginTop="83px"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_medium"
+            android:includeFontPadding="false"
+            android:maxWidth="270px"
+            android:singleLine="true"
+            android:text="Java 21, 896 MB"
+            android:textColor="#FFF4F5F7"
+            android:textSize="32px" />
+
+        <ImageView
+            android:layout_width="24px"
+            android:layout_height="24px"
+            android:layout_marginStart="1324px"
+            android:layout_marginTop="90px"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_v4_chevron_down" />
+
+        <!-- Launch -->
+        <FrameLayout
+            android:id="@+id/lh_launch_button"
+            android:layout_width="440px"
+            android:layout_height="128px"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="20px"
+            android:layout_marginEnd="20px"
+            android:background="@drawable/bg_v4_launch_button"
+            android:clickable="true"
+            android:contentDescription="Launch Minecraft"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="28px"
+                android:layout_height="28px"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="117px"
+                android:layout_marginTop="49px"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_v4_launch_play" />
+
+            <TextView
+                android:id="@+id/lh_launch_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="172px"
+                android:layout_marginTop="38px"
+                android:fontFamily="@font/inter_semibold"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="Launch"
+                android:textColor="#FF000000"
+                android:textSize="42px" />
+        </FrameLayout>
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
