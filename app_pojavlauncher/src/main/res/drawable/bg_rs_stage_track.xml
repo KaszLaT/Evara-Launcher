@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Runtime stage rail: dark sunken track + gradient fill + thin idle line -->
+<!-- EVARA V4 glass progress track with silver fill. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <solid android:color="#1A000000" />
+            <solid android:color="#26FFFFFF" />
             <corners android:radius="999dp" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
-                <gradient android:angle="0"
-                    android:startColor="@color/evara_muted" android:centerColor="@color/evara_ivory_dim" android:endColor="#D8D8E2" />
+                <gradient android:angle="0" android:startColor="#FFF4F5F7" android:centerColor="#FFE3E4E7" android:endColor="#FFC8CACD" />
                 <corners android:radius="999dp" />
             </shape>
         </clip>

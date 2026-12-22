@@ -431,7 +431,7 @@ public class VersionsFragment extends Fragment {
 
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(iconRes);
-        icon.setColorFilter(danger ? 0xFFC23B3B : 0xFF4A5060);
+        icon.setColorFilter(danger ? 0xFFFF7B84 : 0xFFD2D3D6);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(16), dp(16));
         ilp.rightMargin = dp(9);
         row.addView(icon, ilp);
@@ -440,7 +440,7 @@ public class VersionsFragment extends Fragment {
         tv.setText(label);
         tv.setTextSize(11.5f);
         tv.setIncludeFontPadding(false);
-        tv.setTextColor(danger ? 0xFFC23B3B : 0xFF121318);
+        tv.setTextColor(danger ? 0xFFFF7B84 : 0xFFF4F5F7);
         row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         row.setOnClickListener(v -> {
@@ -490,7 +490,7 @@ public class VersionsFragment extends Fragment {
 
             h.fav.setImageResource(profile.favorite
                     ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline);
-            h.fav.setColorFilter(profile.favorite ? 0xFF17171A : 0xFF6A7080);
+            h.fav.setColorFilter(profile.favorite ? 0xFFF4F5F7 : 0xFFA3A3A6);
             h.fav.setContentDescription(profile.favorite
                     ? "Remove " + name + " from favourites" : "Add " + name + " to favourites");
 

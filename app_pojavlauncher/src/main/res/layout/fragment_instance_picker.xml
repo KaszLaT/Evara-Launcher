@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background_app">
+    android:background="@drawable/bg_v4_page">
 
     <!-- Header bar — matches ManageModsFragment style -->
     <LinearLayout

@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 translucent settings top bar. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/evara_obsidian" />
+            <gradient android:angle="270" android:startColor="#B3141519" android:endColor="#99141519" />
         </shape>
     </item>
     <item android:height="1dp" android:gravity="bottom">
         <shape android:shape="rectangle">
-            <solid android:color="@color/evara_surface" />
+            <solid android:color="#1FFFFFFF" />
         </shape>
     </item>
 </layer-list>

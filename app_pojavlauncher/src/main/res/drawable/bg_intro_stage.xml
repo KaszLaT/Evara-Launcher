@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Light stage behind the aspect-fit startup video; matches the video's
-     near-white vignette so the letterbox blends into the intro artwork. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:startColor="#FBFDFA"
-        android:centerColor="#F3F8F3"
-        android:endColor="#EDF2EE" />
+<!-- EVARA V4 dark intro stage. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#FF141519" android:centerColor="#FF0E0F12" android:endColor="#FF0B0C0E" />
 </shape>

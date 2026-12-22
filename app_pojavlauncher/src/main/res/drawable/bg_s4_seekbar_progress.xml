@@ -10,10 +10,7 @@
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="999dp" />
-                <gradient
-                    android:angle="0"
-                    android:startColor="@color/evara_gold"
-                    android:endColor="#6FD6A8" />
+                <gradient android:angle="0" android:startColor="#FFF4F5F7" android:endColor="#FFC8CACD" />
             </shape>
         </clip>
     </item>

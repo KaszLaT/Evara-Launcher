@@ -1,34 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora glass card: dark, subtle teal top sheen -->
+<!-- EVARA V4 glass dialog card: translucent graphite with soft top sheen. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:top="1dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#140D1016" />
-            <corners android:radius="18dp" />
-        </shape>
-    </item>
-    <item android:bottom="1.5dp">
+    <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="135"
-                android:startColor="@color/evara_surface_high"
-                android:endColor="@color/evara_ink"
+                android:startColor="#EB2E2F34"
+                android:centerColor="#F2222327"
+                android:endColor="#F6141519"
                 android:type="linear" />
             <corners android:radius="18dp" />
-            <stroke
-                android:width="1dp"
-                android:color="@color/evara_line" />
+            <stroke android:width="1dp" android:color="#3DFFFFFF" />
         </shape>
     </item>
     <item
-        android:bottom="1.5dp"
-        android:gravity="top"
-        android:height="1dp">
+        android:top="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:bottom="30dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/evara_gold_fill" />
             <corners
-                android:topLeftRadius="18dp"
-                android:topRightRadius="18dp" />
+                android:topLeftRadius="17dp"
+                android:topRightRadius="17dp" />
+            <gradient android:angle="270" android:startColor="#14FFFFFF" android:endColor="#00FFFFFF" />
         </shape>
     </item>
 </layer-list>

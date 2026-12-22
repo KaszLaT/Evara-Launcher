@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Primary action capsule: black graphite with a crisp silver rim. -->
+<!-- Secondary page action: V4 dark glass button with subtle corners. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item>
-        <layer-list>
-            <item>
-                <shape android:shape="rectangle">
-                    <corners android:radius="999dp" />
-                    <stroke android:width="2.4dp" android:color="#40FFFFFF" />
-                    <solid android:color="#00000000" />
-                </shape>
-            </item>
-            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
-                <shape android:shape="rectangle">
-                    <gradient
-                        android:angle="270"
-                        android:startColor="#33363D"
-                        android:centerColor="#15161A"
-                        android:endColor="#060607" />
-                    <corners android:radius="999dp" />
-                    <stroke android:width="1dp" android:color="#8CFFFFFF" />
-                </shape>
-            </item>
-        </layer-list>
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <gradient android:angle="270" android:startColor="#FF2A2B30" android:endColor="#FF17181B" />
+            <stroke android:width="1dp" android:color="#59FFFFFF" />
+        </shape>
     </item>
 </ripple>

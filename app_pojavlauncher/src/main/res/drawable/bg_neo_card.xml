@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 dark glass neo card. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
-            <corners android:radius="24dp" />
-            <stroke android:width="1.5dp" android:color="@color/evara_surface_high" />
-        </shape>
-    </item>
-    <item
-        android:top="1dp"
-        android:bottom="1dp"
-        android:left="1dp"
-        android:right="1dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#0D161C28" />
-            <corners android:radius="23dp" />
+            <corners android:radius="20dp" />
+            <gradient android:angle="270" android:startColor="#E62A2B30" android:centerColor="#EE1E1F23" android:endColor="#F4121316" />
+            <stroke android:width="1.2dp" android:color="#3DFFFFFF" />
         </shape>
     </item>
 </layer-list>

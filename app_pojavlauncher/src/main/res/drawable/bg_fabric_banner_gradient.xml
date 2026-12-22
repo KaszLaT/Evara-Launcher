@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="135"
-        android:startColor="@color/evara_ink"
-        android:centerColor="@color/evara_ink"
-        android:endColor="@color/evara_obsidian"
-        android:type="linear" />
+<!-- EVARA V4 translucent banner. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="135" android:startColor="#E62A2B30" android:centerColor="#E6222327" android:endColor="#F2141519" android:type="linear" />
 </shape>

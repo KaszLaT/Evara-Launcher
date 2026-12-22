@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora icon well — teal halo circle. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient android:type="radial" android:gradientRadius="28dp"
-        android:startColor="@color/evara_gold_fill" android:centerColor="#1262D99B" android:endColor="#060E1620" />
-    <stroke android:width="1dp" android:color="@color/evara_line_gold" />
-    <size android:width="44dp" android:height="44dp" />
+    <gradient android:type="radial" android:gradientRadius="28dp" android:startColor="#33FFFFFF" android:centerColor="#14FFFFFF" android:endColor="#060E1620" />
+    <stroke android:width="1dp" android:color="#33FFFFFF" />
+    <size android:width="56dp" android:height="56dp" />
 </shape>

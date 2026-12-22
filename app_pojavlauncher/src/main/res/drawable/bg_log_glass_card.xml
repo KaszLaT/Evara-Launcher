@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PREMIUM TERMINAL CARD — translucent obsidian glass + hairline stroke -->
+<!-- EVARA V4 dark glass surface (subtle 16dp corners). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="16dp" />
-    <solid android:color="#FFFFFF" />
-    <stroke android:width="1dp" android:color="#26000000" />
+    <gradient android:angle="270" android:startColor="#F226272B" android:endColor="#F6151619" />
+    <stroke android:width="1dp" android:color="#3DFFFFFF" />
 </shape>

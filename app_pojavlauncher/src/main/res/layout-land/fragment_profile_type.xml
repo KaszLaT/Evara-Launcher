@@ -8,7 +8,7 @@
     android:id="@+id/setup_hub_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/evara_obsidian"
+    android:background="@drawable/bg_v4_page"
     android:clipChildren="true"
     android:clipToPadding="true"
     android:orientation="horizontal"

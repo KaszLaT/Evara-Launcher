@@ -1,23 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:startColor="@color/evara_obsidian"
-                android:centerColor="@color/evara_surface"
-                android:endColor="@color/evara_ink"
-                android:type="linear" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="270"
-                android:startColor="#146E6E76"
-                android:centerColor="#00FFFFFF"
-                android:endColor="#10B9BBC4"
-                android:type="linear" />
-        </shape>
-    </item>
-</layer-list>
+<!-- EVARA V4 glass page root: translucent so the looping background film shows through. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#660B0C0E"
+        android:centerColor="#400B0C0E"
+        android:endColor="#660B0C0E" />
+</shape>

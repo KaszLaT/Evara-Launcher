@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#1A000000">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="14dp" />
-            <solid android:color="@color/evara_ink" />
-            <stroke
-                android:width="1.2dp"
-                android:color="@color/evara_line_strong" />
-        </shape>
-    </item>
-    <item android:id="@android:id/mask">
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFFFF" />
-            <corners android:radius="14dp" />
-        </shape>
-    </item>
-</ripple>
+<!-- EVARA V4 hub nav tab (selected): dark glass. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="10dp" />
+    <gradient android:angle="270" android:startColor="#F235363B" android:endColor="#F21C1D21" />
+    <stroke android:width="1dp" android:color="#59FFFFFF" />
+</shape>

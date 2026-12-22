@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aurora settings chip — dark glass pill with faint teal edge. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#2662D99B">
+<!-- EVARA V4 glass chip, subtle corners. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/evara_surface" />
-            <corners android:radius="999dp" />
-            <stroke
-                android:width="1dp"
-                android:color="@color/evara_line_strong" />
+            <solid android:color="#CC202126" />
+            <corners android:radius="12dp" />
+            <stroke android:width="1dp" android:color="#40FFFFFF" />
         </shape>
     </item>
 </ripple>

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 translucent console surface. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="20dp" />
-            <solid android:color="@color/evara_line" />
+            <solid android:color="#33FFFFFF" />
         </shape>
     </item>
     <item android:bottom="1dp" android:left="1dp" android:right="1dp" android:top="1dp">
         <shape android:shape="rectangle">
             <corners android:radius="19dp" />
-            <gradient android:angle="270" android:startColor="@color/evara_surface" android:endColor="@color/evara_obsidian" />
+            <gradient android:angle="270" android:startColor="#CC202126" android:endColor="#E60F1013" />
         </shape>
     </item>
 </layer-list>

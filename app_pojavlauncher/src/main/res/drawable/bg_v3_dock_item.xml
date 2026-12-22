@@ -1,47 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dock pill: quiet at rest; luminous white capsule with a soft halo when
-     the page is active (matches the reference Home pill). -->
+<!-- EVARA V4 dock item: subtle rounded glass tile (no capsule). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <layer-list>
-            <item android:left="-2dp" android:top="-2dp" android:right="-2dp" android:bottom="-2dp">
+            <item android:left="-1dp" android:top="-1dp" android:right="-1dp" android:bottom="-1dp">
                 <shape android:shape="rectangle">
-                    <corners android:radius="999dp" />
+                    <corners android:radius="11dp" />
                     <solid android:color="#00000000" />
-                    <stroke android:width="5.5dp" android:color="#40FFFFFF" />
+                    <stroke android:width="3dp" android:color="#33FFFFFF" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="rectangle">
-                    <corners android:radius="999dp" />
-                    <solid android:color="#00000000" />
-                    <stroke android:width="2.4dp" android:color="#80FFFFFF" />
-                </shape>
-            </item>
-            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
-                <shape android:shape="rectangle">
-                    <gradient
-                        android:angle="270"
-                        android:startColor="#FFFFFF"
-                        android:centerColor="#F6F9FE"
-                        android:endColor="#DFE6F1" />
-                    <corners android:radius="999dp" />
-                    <stroke android:width="1.1dp" android:color="#F2FFFFFF" />
+                    <corners android:radius="10dp" />
+                    <gradient android:angle="270" android:startColor="#F235363B" android:endColor="#F21C1D21" />
+                    <stroke android:width="1dp" android:color="#80FFFFFF" />
                 </shape>
             </item>
         </layer-list>
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#40FFFFFF" />
-            <corners android:radius="999dp" />
-            <stroke android:width="1dp" android:color="#80FFFFFF" />
+            <solid android:color="#33FFFFFF" />
+            <corners android:radius="10dp" />
+            <stroke android:width="1dp" android:color="#4DFFFFFF" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <corners android:radius="999dp" />
+            <corners android:radius="10dp" />
         </shape>
     </item>
 </selector>

@@ -1,53 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wide glass management card used on Versions / Renderers pages. -->
+<!-- EVARA V4 glass management row: dark translucent tile, subtle corners. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
-        <layer-list>
-            <item>
-                <shape android:shape="rectangle">
-                    <corners android:radius="15dp" />
-                    <stroke android:width="2.5dp" android:color="#66FFFFFF" />
-                    <solid android:color="#00000000" />
-                </shape>
-            </item>
-            <item android:left="1.2dp" android:top="1.2dp" android:right="1.2dp" android:bottom="1.2dp">
-                <shape android:shape="rectangle">
-                    <gradient
-                        android:angle="270"
-                        android:startColor="#FAFCFF"
-                        android:endColor="#DDE4F1" />
-                    <corners android:radius="14dp" />
-                    <stroke android:width="1.3dp" android:color="#5C6B86" />
-                </shape>
-            </item>
-        </layer-list>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient android:angle="270" android:startColor="#F02A2B30" android:endColor="#F01C1D21" />
+            <stroke android:width="1.5dp" android:color="#8CFFFFFF" />
+        </shape>
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#EDF2FB" />
-            <corners android:radius="15dp" />
-            <stroke android:width="1dp" android:color="#AAB6CC" />
+            <corners android:radius="16dp" />
+            <solid android:color="#FF2E2F33" />
+            <stroke android:width="1dp" android:color="#3DFFFFFF" />
         </shape>
     </item>
     <item>
-        <layer-list>
-            <item>
-                <shape android:shape="rectangle">
-                    <corners android:radius="15dp" />
-                    <stroke android:width="1.6dp" android:color="#3DFFFFFF" />
-                    <solid android:color="#00000000" />
-                </shape>
-            </item>
-            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
-                <shape android:shape="rectangle">
-                    <gradient
-                        android:angle="270"
-                        android:startColor="#B8FFFFFF"
-                        android:endColor="#7AFFFFFF" />
-                    <corners android:radius="14dp" />
-                    <stroke android:width="1dp" android:color="#CCFFFFFF" />
-                </shape>
-            </item>
-        </layer-list>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient android:angle="270" android:startColor="#E6202126" android:endColor="#E6141519" />
+            <stroke android:width="1dp" android:color="#2EFFFFFF" />
+        </shape>
     </item>
 </selector>

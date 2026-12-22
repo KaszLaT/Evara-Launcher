@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 dark glass icon well (translucent). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="10dp" />
-    <solid android:color="@color/evara_obsidian" />
-    <stroke android:width="1dp" android:color="@color/evara_line" />
+    <gradient android:angle="270" android:startColor="#B3242529" android:endColor="#CC141519" />
+    <stroke android:width="1dp" android:color="#2EFFFFFF" />
 </shape>

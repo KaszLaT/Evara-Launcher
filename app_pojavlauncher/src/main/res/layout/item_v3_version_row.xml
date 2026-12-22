@@ -94,7 +94,7 @@
         android:padding="7dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_csp_star_outline"
-        app:tint="#6A7080" />
+        app:tint="#FFA3A3A6" />
 
     <ImageButton
         android:id="@+id/version_row_play"
@@ -106,7 +106,7 @@
         android:padding="8dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_play_arrow"
-        app:tint="#FFFFFFFF" />
+        app:tint="#FFF4F5F7" />
 
     <ImageButton
         android:id="@+id/version_row_more"
@@ -118,5 +118,5 @@
         android:padding="7dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_v3_more"
-        app:tint="#3A404C" />
+        app:tint="#FFD2D3D6" />
 </LinearLayout>

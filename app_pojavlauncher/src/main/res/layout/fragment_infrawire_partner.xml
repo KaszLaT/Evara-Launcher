@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/evara_obsidian">
+    android:background="@drawable/bg_v4_page">
 
     <!-- ═══ Top bar ═══ -->
     <LinearLayout
@@ -15,7 +15,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="14dp"
-        android:background="@color/evara_ink">
+        android:background="@drawable/bg_v4_header">
 
         <ImageView
             android:id="@+id/infrawire_back_button"

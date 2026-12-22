@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Evara ghost action button: white chip, graphite hairline. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#14000000">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
-            <stroke android:width="1dp" android:color="@color/evara_line" />
-            <corners android:radius="12dp" />
-        </shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="12dp" />
+    <gradient android:angle="270" android:startColor="#CC2A2B30" android:endColor="#E617181C" />
+    <stroke android:width="1dp" android:color="#40FFFFFF" />
+</shape>
     </item>
 </ripple>

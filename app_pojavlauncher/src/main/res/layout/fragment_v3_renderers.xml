@@ -72,7 +72,7 @@
                 android:letterSpacing="0.05"
                 android:paddingHorizontal="14dp"
                 android:text="Advanced Display"
-                android:textColor="#121318"
+                android:textColor="#FF0B0C0E"
                 android:textSize="9.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -121,7 +121,7 @@
                             android:fontFamily="serif"
                             android:includeFontPadding="false"
                             android:text="A"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="25sp"
                             android:textStyle="bold" />
 
@@ -132,7 +132,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="Aperture"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -143,7 +143,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="Fastest on most phones"
-                            android:textColor="#5A6070"
+                            android:textColor="#FFA3A3A6"
                             android:textSize="7sp" />
                     </LinearLayout>
 
@@ -191,7 +191,7 @@
                             android:fontFamily="sans-serif-black"
                             android:includeFontPadding="false"
                             android:text="L"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="25sp"
                             android:textStyle="bold" />
 
@@ -202,7 +202,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="LTW"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -213,7 +213,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="OpenGL ES 3 translation"
-                            android:textColor="#5A6070"
+                            android:textColor="#FFA3A3A6"
                             android:textSize="7sp" />
                     </LinearLayout>
 
@@ -261,7 +261,7 @@
                             android:fontFamily="serif"
                             android:includeFontPadding="false"
                             android:text="Z"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="25sp"
                             android:textStyle="bold" />
 
@@ -272,7 +272,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="Zink"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -283,7 +283,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="Vulkan via Zink"
-                            android:textColor="#5A6070"
+                            android:textColor="#FFA3A3A6"
                             android:textSize="7sp" />
                     </LinearLayout>
 
@@ -330,7 +330,7 @@
                             android:layout_height="24dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_v3_versions"
-                            app:tint="#121318" />
+                            app:tint="#FFF4F5F7" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -339,7 +339,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="MobileGlues"
-                            android:textColor="#121318"
+                            android:textColor="#FFF4F5F7"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -350,7 +350,7 @@
                             android:includeFontPadding="false"
                             android:singleLine="true"
                             android:text="Stock · most compatible"
-                            android:textColor="#5A6070"
+                            android:textColor="#FFA3A3A6"
                             android:textSize="7sp" />
                     </LinearLayout>
 
@@ -402,7 +402,7 @@
                 android:includeFontPadding="false"
                 android:letterSpacing="0.12"
                 android:text="FINE TUNE"
-                android:textColor="#4A5060"
+                android:textColor="#FFA3A3A6"
                 android:textSize="7.5sp"
                 android:textStyle="bold" />
 
@@ -424,7 +424,7 @@
                     android:layout_height="14dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_v3_monitor"
-                    app:tint="#17191F" />
+                    app:tint="#FFD2D3D6" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -439,7 +439,7 @@
                         android:includeFontPadding="false"
                         android:singleLine="true"
                         android:text="Display &amp; Graphics"
-                        android:textColor="#121318"
+                        android:textColor="#FFF4F5F7"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -450,7 +450,7 @@
                         android:includeFontPadding="false"
                         android:singleLine="true"
                         android:text="Resolution, VSync, FSR, frame boost"
-                        android:textColor="#5A6070"
+                        android:textColor="#FFA3A3A6"
                         android:textSize="7.5sp" />
                 </LinearLayout>
 
@@ -459,7 +459,7 @@
                     android:layout_height="11dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_v3_chevron_right"
-                    app:tint="#3C424F" />
+                    app:tint="#FFA3A3A6" />
             </LinearLayout>
 
             <LinearLayout
@@ -480,7 +480,7 @@
                     android:layout_height="14dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_v3_cup"
-                    app:tint="#17191F" />
+                    app:tint="#FFD2D3D6" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -495,7 +495,7 @@
                         android:includeFontPadding="false"
                         android:singleLine="true"
                         android:text="Game, RAM &amp; Java"
-                        android:textColor="#121318"
+                        android:textColor="#FFF4F5F7"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -506,7 +506,7 @@
                         android:includeFontPadding="false"
                         android:singleLine="true"
                         android:text="Memory allocation, Java runtime, JVM arguments"
-                        android:textColor="#5A6070"
+                        android:textColor="#FFA3A3A6"
                         android:textSize="7.5sp" />
                 </LinearLayout>
 
@@ -515,7 +515,7 @@
                     android:layout_height="11dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_v3_chevron_right"
-                    app:tint="#3C424F" />
+                    app:tint="#FFA3A3A6" />
             </LinearLayout>
         </LinearLayout>
 
@@ -535,7 +535,7 @@
                 android:includeFontPadding="false"
                 android:letterSpacing="0.12"
                 android:text="DEVICE CHECK"
-                android:textColor="#4A5060"
+                android:textColor="#FFA3A3A6"
                 android:textSize="7.5sp"
                 android:textStyle="bold" />
 
@@ -547,7 +547,7 @@
                 android:layout_marginHorizontal="2dp"
                 android:includeFontPadding="false"
                 android:text="Vulkan: checking…"
-                android:textColor="#26262B"
+                android:textColor="#FFD2D3D6"
                 android:textSize="9sp" />
 
             <TextView
@@ -558,7 +558,7 @@
                 android:layout_marginHorizontal="2dp"
                 android:includeFontPadding="false"
                 android:text="OpenGL ES: checking…"
-                android:textColor="#26262B"
+                android:textColor="#FFD2D3D6"
                 android:textSize="9sp" />
 
             <TextView

@@ -407,7 +407,7 @@ public class CursorCustomizationFragment extends Fragment {
         if (selectedView != null) {
             selectedView.setImageResource(R.drawable.ic_check_circle);
             selectedView.setPadding(2, 2, 2, 2);
-            selectedView.setColorFilter(0xFF000000);
+            selectedView.setColorFilter(0xFFFFFFFF);
         }
 
         updateLivePreview();
@@ -1041,7 +1041,7 @@ public class CursorCustomizationFragment extends Fragment {
             TextView cat = new TextView(requireContext());
             cat.setText(p.category);
             cat.setTextSize(8.5f);
-            cat.setTextColor(0xFF726E66);
+            cat.setTextColor(0xFFA3A3A6);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             cp.topMargin = (int) (d * 1);
@@ -1052,7 +1052,7 @@ public class CursorCustomizationFragment extends Fragment {
 
             ImageView heart = new ImageView(requireContext());
             heart.setImageResource(fav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-            heart.setColorFilter(fav ? 0xFFF5F5F7 : 0xFF726E66);
+            heart.setColorFilter(fav ? 0xFFF5F5F7 : 0xFFA3A3A6);
             android.widget.FrameLayout.LayoutParams hp = new android.widget.FrameLayout.LayoutParams(
                     (int) (d * 14), (int) (d * 14), Gravity.TOP | Gravity.END);
             hp.topMargin = (int) (d * 6);
@@ -1189,7 +1189,7 @@ public class CursorCustomizationFragment extends Fragment {
                 View heart = card.findViewWithTag("fav_" + mCurrentPack.id);
                 if (heart instanceof ImageView) {
                     ((ImageView) heart).setImageResource(nowFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-                    ((ImageView) heart).setColorFilter(nowFav ? 0xFFF5F5F7 : 0xFF726E66);
+                    ((ImageView) heart).setColorFilter(nowFav ? 0xFFF5F5F7 : 0xFFA3A3A6);
                 }
                 break;
             }
@@ -1207,7 +1207,7 @@ public class CursorCustomizationFragment extends Fragment {
         if (mFavButton == null || mCurrentPack == null || mFavPrefs == null) return;
         boolean fav = mFavPrefs.getBoolean(mCurrentPack.id, false);
         mFavButton.setImageResource(fav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
-        mFavButton.setColorFilter(fav ? 0xFFF5F5F7 : 0xFFA19C92);
+        mFavButton.setColorFilter(fav ? 0xFFF5F5F7 : 0xFFA3A3A6);
     }
 
     /** Pulse preview loop whose speed follows the Tuning slider. */

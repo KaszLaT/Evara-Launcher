@@ -153,7 +153,7 @@ public class CustomToggleView extends View {
 
         // Off track: deep neutral graphite
         mPaint.setStyle(Paint.Style.FILL);
-        mPaint.setColor(0xFF0B0D12);
+        mPaint.setColor(0xFF26272B);
         canvas.drawRoundRect(mTrackRect, radius, radius, mPaint);
 
         // On track: horizontal light-silver to steel-grey gradient beam fading in
@@ -198,7 +198,7 @@ public class CustomToggleView extends View {
         }
 
         // Graphite thumb body (dim grey knob -> bright silver when on)
-        mPaint.setColor(blendColors(0xFF726E66, 0xFFFFFFFF, cp));
+        mPaint.setColor(blendColors(0xFFB5B6B8, 0xFFFFFFFF, cp));
         canvas.drawOval(mThumbRect, mPaint);
 
         // Thumb rim

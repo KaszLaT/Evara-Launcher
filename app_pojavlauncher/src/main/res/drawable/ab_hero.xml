@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 identity card: dark glass with soft top light. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="20dp" />
-            <solid android:color="@color/evara_line_strong" />
+            <solid android:color="#40FFFFFF" />
         </shape>
     </item>
     <item android:bottom="1dp" android:left="1dp" android:right="1dp" android:top="1dp">
         <shape android:shape="rectangle">
             <corners android:radius="19dp" />
-            <gradient android:angle="270" android:startColor="@color/evara_surface" android:centerColor="@color/evara_surface" android:endColor="@color/evara_obsidian" />
+            <gradient android:angle="270" android:startColor="#E62A2B30" android:centerColor="#EB1E1F23" android:endColor="#F0111216" />
         </shape>
     </item>
 </layer-list>

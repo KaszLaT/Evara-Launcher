@@ -98,7 +98,7 @@ public class CsClientVersionsFragment extends Fragment {
         TextView badge = new TextView(requireContext());
         badge.setBackgroundResource(R.drawable.csc_medallion);
         badge.setGravity(android.view.Gravity.CENTER);
-        badge.setTextColor(0xFFF7F4EE);
+        badge.setTextColor(0xFFF4F5F7);
         badge.setTextSize(15f);
         badge.setTypeface(null, 1);
         badge.setIncludeFontPadding(false);
@@ -115,9 +115,9 @@ public class CsClientVersionsFragment extends Fragment {
         text.setOrientation(LinearLayout.VERTICAL);
         text.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
 
-        TextView tag = t("MINECRAFT  •  FABRIC  •  VERIFIED", 7, 0xFFA19C92, true);
-        TextView title = t("Minecraft " + mc, 17, 0xFFF7F4EE, true);
-        TextView sub = t("Evara Client " + e.build + " • bundled & verified", 9, 0xFFA19C92, false);
+        TextView tag = t("MINECRAFT  •  FABRIC  •  VERIFIED", 7, 0xFFA3A3A6, true);
+        TextView title = t("Minecraft " + mc, 17, 0xFFF4F5F7, true);
+        TextView sub = t("Evara Client " + e.build + " • bundled & verified", 9, 0xFFA3A3A6, false);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
         subLp.topMargin = dp(2);
         text.addView(tag);
@@ -133,7 +133,7 @@ public class CsClientVersionsFragment extends Fragment {
         chev.setText("›");
         chev.setTextSize(26f);
         chev.setGravity(android.view.Gravity.CENTER);
-        chev.setTextColor(0xFF8A8F99);
+        chev.setTextColor(0xFFA3A3A6);
         chev.setIncludeFontPadding(false);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(28), dp(40));
         chev.setLayoutParams(cp);

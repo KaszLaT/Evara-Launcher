@@ -4,14 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/evara_obsidian"
+    android:background="@drawable/bg_v4_page"
     android:orientation="vertical">
 
     <!-- Top Navigation & Header Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/evara_ink"
+        android:background="@drawable/bg_v4_header"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="10dp">

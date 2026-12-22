@@ -1,24 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
-            <corners
-                android:topLeftRadius="20dp"
-                android:topRightRadius="20dp"
-                android:bottomLeftRadius="0dp"
-                android:bottomRightRadius="0dp" />
-        </shape>
-    </item>
-    <item android:bottom="-2dp" android:left="-2dp" android:right="-2dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#00FFFFFF" />
-            <corners
-                android:topLeftRadius="20dp"
-                android:topRightRadius="20dp"
-                android:bottomLeftRadius="0dp"
-                android:bottomRightRadius="0dp" />
-            <stroke android:width="1.5dp" android:color="#3D5070" />
-        </shape>
-    </item>
-</layer-list>
+<!-- EVARA V4 dark glass save bar (top-rounded). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:topLeftRadius="18dp" android:topRightRadius="18dp" android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp" />
+    <gradient android:angle="270" android:startColor="#E62A2B30" android:endColor="#F4111215" />
+    <stroke android:width="1dp" android:color="#3DFFFFFF" />
+</shape>

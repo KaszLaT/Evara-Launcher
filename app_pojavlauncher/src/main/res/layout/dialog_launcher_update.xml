@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#B0FFFFFF"
+    android:background="#B3000000"
     android:gravity="center"
     android:clickable="true"
     android:focusable="true">
@@ -134,7 +134,7 @@
                 android:layout_height="42dp"
                 android:layout_weight="1"
                 android:text="UPDATE"
-                android:textColor="@color/evara_ivory"
+                android:textColor="@color/evara_on_gold"
                 android:textSize="13.5sp"
                 android:textStyle="bold"
                 android:gravity="center"

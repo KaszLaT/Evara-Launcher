@@ -149,7 +149,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:text="@string/cs_about_footer"
-                android:textColor="@color/evara_line"
+                android:textColor="@color/evara_muted_dim"
                 android:textSize="8.5sp" />
         </LinearLayout>
 

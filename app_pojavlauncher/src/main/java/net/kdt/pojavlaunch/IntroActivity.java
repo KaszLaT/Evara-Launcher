@@ -25,12 +25,13 @@ import net.kdt.pojavlaunch.utils.animation.MotionSpeed;
 
 /**
  * Evara V4 startup intro: plays {@code res/raw/evara_intro.mp4} with sound,
- * aspect-fit over a pure black stage, then fades into {@link LauncherActivity}.
+ * centre-cropped to fill the stage, then fades into {@link LauncherActivity}.
  *
- * <p>The film is always shown at its own aspect ratio with black bars on any
- * mismatch, never stretched or cropped. Skippable at any time (button, back
- * gesture); both natural completion and skipping fade the stage out before the
- * home screen appears, and any playback failure falls straight through.</p>
+ * <p>The film keeps its aspect ratio and is scaled up to fill the screen with a
+ * slight extra zoom, so there are no letterbox bars; the overflow is cropped
+ * evenly. Skippable at any time (button, back gesture); both natural completion
+ * and skipping fade the stage out before the home screen appears, and any
+ * playback failure falls straight through.</p>
  */
 public class IntroActivity extends BaseActivity implements TextureView.SurfaceTextureListener {
 
@@ -95,6 +96,7 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
 
     @Override
     public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
+        fitVideo();
     }
 
     @Override
@@ -165,7 +167,7 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
         }
     }
 
-    /** Size the TextureView to the video's aspect inside the stage. */
+    /** Size the TextureView to fill the stage edge-to-edge, centre-cropping the film. */
     private void fitVideo() {
         if (mFinished || mVideo == null || mVideoWidth <= 0 || mVideoHeight <= 0) return;
         if (!(mVideo.getParent() instanceof View)) return;
@@ -176,7 +178,8 @@ public class IntroActivity extends BaseActivity implements TextureView.SurfaceTe
             mVideo.post(this::fitVideo);
             return;
         }
-        float scale = Math.min(availW / (float) mVideoWidth, availH / (float) mVideoHeight);
+        // Slight extra zoom keeps the picture full-bleed with no letterbox bars.
+        float scale = Math.max(availW / (float) mVideoWidth, availH / (float) mVideoHeight) * 1.04f;
         int width = Math.max(1, Math.round(mVideoWidth * scale));
         int height = Math.max(1, Math.round(mVideoHeight * scale));
         if (mVideo.getLayoutParams() != null

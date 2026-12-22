@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Circular preview stage: soft violet halo + dark glass disc + dashed guide ring -->
+<!-- Circular preview stage: soft halo + dark glass disc + dashed guide ring -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape android:shape="oval"><solid android:color="#266E6E76"/></shape>
+        <shape android:shape="oval"><solid android:color="#1FFFFFFF"/></shape>
     </item>
     <item android:top="7dp" android:bottom="7dp" android:left="7dp" android:right="7dp">
         <shape android:shape="oval">
-            <solid android:color="#FFFFFF"/>
-            <stroke android:width="1dp" android:color="#2E8A8A92"/>
+            <gradient android:angle="270" android:startColor="#E62A2B30" android:endColor="#F2141519" />
+            <stroke android:width="1dp" android:color="#40FFFFFF"/>
         </shape>
     </item>
     <item android:top="24dp" android:bottom="24dp" android:left="24dp" android:right="24dp">
         <shape android:shape="oval">
-            <stroke android:width="1dp" android:color="#1F8A8A92"
-                android:dashWidth="10dp" android:dashGap="10dp"/>
+            <stroke android:width="1dp" android:color="#40FFFFFF" android:dashWidth="10dp" android:dashGap="10dp"/>
         </shape>
     </item>
 </layer-list>

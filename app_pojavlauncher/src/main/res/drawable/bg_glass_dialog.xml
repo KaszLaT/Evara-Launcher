@@ -1,17 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ════════════════════════════════════════════════════════════════
-     CS GLASS DIALOG — premium popup surface (item-4).
-     Controller-page master recipe: obsidian graphite gradient @135°,
-     unified 20dp radius, hairline @color/evara_line stroke. Alpha kept at 95%
-     so the dimmed launcher faintly reads through (glass feel) while
-     legibility stays perfect on any content behind.
-     ════════════════════════════════════════════════════════════════ -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
+<!-- EVARA V4 dark glass surface (subtle 20dp corners). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="20dp" />
-    <gradient
-        android:angle="135"
-        android:startColor="#FFFFFF"
-        android:endColor="#FFFFFF" />
-    <stroke android:width="0.75dp" android:color="@color/evara_line" />
+    <gradient android:angle="135" android:startColor="#F22A2B30" android:centerColor="#F21E1F23" android:endColor="#F6141519" />
+    <stroke android:width="0.75dp" android:color="#3DFFFFFF" />
 </shape>

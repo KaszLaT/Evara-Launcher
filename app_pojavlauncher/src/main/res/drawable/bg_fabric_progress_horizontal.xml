@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- EVARA V4 glass progress: silver fill on dark track. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <corners android:radius="3dp" />
-            <solid android:color="@color/evara_line" />
+            <corners android:radius="999dp" />
+            <solid android:color="#26FFFFFF" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
-                <corners android:radius="3dp" />
-                <solid android:color="@color/evara_ivory" />
+                <corners android:radius="999dp" />
+                <gradient android:angle="0" android:startColor="#FFF4F5F7" android:centerColor="#FFE3E4E7" android:endColor="#FFC8CACD" />
             </shape>
         </clip>
     </item>

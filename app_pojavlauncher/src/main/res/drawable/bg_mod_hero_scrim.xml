@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mod Detail — scrim inside the rounded card: readable text over any screenshot.
-     Radius matches the card so the artwork can never square off a corner. -->
+<!-- EVARA V4 dark graphite scrim with subtle corners. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:centerColor="#80090A0C"
-        android:centerY="0.35"
-        android:endColor="#FFFFFF"
-        android:startColor="#26090A0C" />
     <corners android:radius="16dp" />
+    <gradient android:angle="270" android:startColor="#260B0C0E" android:centerColor="#990B0C0E" android:endColor="#E60B0C0E" />
 </shape>

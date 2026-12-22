@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- EVARA V4 startup intro stage: pure black fullscreen stage, the film is
-     aspect-fit and centred at runtime (black bars on any aspect mismatch),
+     centre-cropped and slightly zoomed at runtime to fill the screen,
      with a small transparent skip pill floating bottom-right. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/intro_root"

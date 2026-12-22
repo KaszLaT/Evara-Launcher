@@ -1342,7 +1342,7 @@ public class LauncherPreferenceFragment extends Fragment {
     private void refreshFavoriteStar(@NonNull android.widget.ImageButton star, @NonNull String key) {
         boolean fav = net.kdt.pojavlaunch.prefs.SettingsMetaStore.isFavorite(star.getContext(), key);
         star.setImageResource(fav ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_star_outline);
-        star.setColorFilter(fav ? 0xFFFFFFFF : 0xFF726E66);
+        star.setColorFilter(fav ? 0xFFFFFFFF : 0xFFA3A3A6);
     }
 
     // ══ Focus-jump: open a page and softly flash the target row ══
@@ -2787,7 +2787,7 @@ public class LauncherPreferenceFragment extends Fragment {
                 android.widget.ImageView glyph = card.findViewById(R.id.pin_card_glyph);
                 glyph.setImageResource(isFavorite
                         ? R.drawable.ic_csp_star_filled : R.drawable.ic_csp_recent);
-                glyph.setColorFilter(isFavorite ? 0xFFFFFFFF : 0xFFA19C92);
+                glyph.setColorFilter(isFavorite ? 0xFFFFFFFF : 0xFFA3A3A6);
 
                 View remove = card.findViewById(R.id.pin_card_remove);
                 if (isFavorite) {

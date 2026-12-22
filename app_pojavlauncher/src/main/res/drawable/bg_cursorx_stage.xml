@@ -1,23 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cursor Studio v4 — preview stage: deep well with a soft center spotlight -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="20dp" />
-            <gradient android:angle="270" android:startColor="@color/evara_ink" android:endColor="@color/evara_obsidian" />
-            <stroke android:width="1dp" android:color="@color/evara_surface_high" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="20dp" />
-            <gradient
-                android:type="radial"
-                android:gradientRadius="150dp"
-                android:centerX="0.5"
-                android:centerY="0.42"
-                android:startColor="#12000000"
-                android:endColor="#00FFFFFF" />
-        </shape>
-    </item>
-</layer-list>
+<!-- EVARA V4 glass page root: translucent so the looping background film shows through. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#660B0C0E"
+        android:centerColor="#400B0C0E"
+        android:endColor="#660B0C0E" />
+</shape>

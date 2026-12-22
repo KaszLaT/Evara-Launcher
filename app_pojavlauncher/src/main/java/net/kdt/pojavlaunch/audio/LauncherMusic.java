@@ -16,7 +16,7 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
- * Looping background music for the launcher ({@code res/raw/bgmlauncher.mp3}).
+ * Looping background music for the launcher ({@code res/raw/bgmmain.mp3}).
  *
  * <p>Plays only while a launcher screen is in the foreground. The pause button in the
  * Home header flips and persists the user's own pause preference; leaving the launcher
@@ -114,7 +114,7 @@ public final class LauncherMusic {
             if (mUserPaused || mStarted.isEmpty()) return;
             try {
                 if (mPlayer == null) {
-                    mPlayer = MediaPlayer.create(mApp, R.raw.bgmlauncher);
+                    mPlayer = MediaPlayer.create(mApp, R.raw.bgmmain);
                     if (mPlayer == null) {
                         Log.w(TAG, "background music resource could not be opened");
                         return;

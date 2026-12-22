@@ -204,7 +204,7 @@
                         android:letterSpacing="0.1"
                         android:paddingHorizontal="8dp"
                         android:text="CLASSIC"
-                        android:textColor="#B3000000"
+                        android:textColor="@color/evara_ivory_dim"
                         android:textSize="7sp"
                         android:textStyle="bold" />
 
