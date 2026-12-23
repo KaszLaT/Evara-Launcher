@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.v3.V3Store;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -56,6 +57,16 @@ public final class ProfileLogStore {
             throw new IOException("Unable to create profile log");
         }
         return file;
+    }
+
+    /** Removes the latest log (and its per-profile folder) when a profile is deleted. */
+    public static void deleteForProfile(@Nullable String profileKey) {
+        if (profileKey == null || profileKey.isEmpty()) return;
+        try {
+            File profileDir = new File(new File(Tools.DIR_GAME_HOME, ROOT_DIR), sanitize(profileKey));
+            V3Store.deleteTree(profileDir);
+        } catch (Throwable ignored) {}
+        if (profileKey.equals(sActiveProfileKey)) sActiveProfileKey = null;
     }
 
     public static long countLines(@NonNull File file) {

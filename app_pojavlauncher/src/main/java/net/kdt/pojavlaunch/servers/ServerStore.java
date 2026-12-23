@@ -2,6 +2,7 @@ package net.kdt.pojavlaunch.servers;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import androidx.annotation.Nullable;
 import net.kdt.pojavlaunch.prefs.CrossProcessState;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -293,5 +294,20 @@ public class ServerStore {
         SharedPreferences.Editor ed = p.edit();
         for (String key : p.getAll().keySet()) if (key.startsWith(KEY_PENDING)) ed.remove(key);
         ed.apply();
+    }
+
+    /** Removes a profile's saved server list and any queued one-click join owned by it. */
+    public static void removeProfile(Context ctx, @Nullable String profileKey) {
+        if (ctx == null || profileKey == null || profileKey.isEmpty()) return;
+        String listKey = listKey(profileKey);
+        String pendingKey = KEY_PENDING + profileKey;
+        boolean hadPending = readValue(ctx, pendingKey) != null;
+        removeValue(ctx, listKey);
+        removeValue(ctx, KEY_MIGRATED + listKey);
+        removeValue(ctx, pendingKey);
+        if (hadPending) {
+            removeValue(ctx, KEY_PENDING_GLOBAL);
+            removeValue(ctx, KEY_PENDING_TIME);
+        }
     }
 }

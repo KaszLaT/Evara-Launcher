@@ -105,8 +105,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     private SeekBar mRamSeekbar;
     private TextView mRamValue, mRamTotal;
     private TextView mProfileLogStatus, mProfileLogDetails;
-    private boolean mDeleteArmed = false;
-    private final Runnable mDeleteDisarm = () -> disarmDelete();
+    private boolean mDeleteInProgress = false;
     private final int[] mNavIds = {
             R.id.vprof_nav_general, R.id.vprof_nav_java, R.id.vprof_nav_memory,
             R.id.vprof_nav_graphics, R.id.vprof_nav_mods, R.id.vprof_nav_rpacks,
@@ -555,71 +554,69 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         Tools.showErrorRemote(exception);
     }
 
-    /** Two-step premium delete: first tap arms the button (solid danger +
-        wiggle + label change), second tap actually deletes. Auto-disarms. */
+    /** Confirmation dialog gate before deleting this instance and its owned data. */
     private void onDeleteClicked() {
-        if (!mDeleteArmed) {
-            armDelete();
+        if (mNewProfile || mProfileKey == null) {
+            onCancelClicked();
             return;
         }
-        disarmDelete();
-        runDeleteProfile();
+        if (mDeleteInProgress || !isAdded()) return;
+        String name = mTempProfile != null && mTempProfile.name != null
+                && !mTempProfile.name.trim().isEmpty() ? mTempProfile.name : mProfileKey;
+        new net.kdt.pojavlaunch.ui.CsConfirmDialog(requireContext())
+                .title("Delete Instance?")
+                .message("Are you sure you want to delete \"" + name + "\"?\nThis action cannot be undone.")
+                .danger("DELETE", this::runDeleteProfile)
+                .show();
     }
 
-    private void armDelete() {
-        if (mDeleteButton == null) return;
-        mDeleteArmed = true;
-        mDeleteButton.setText(R.string.cs_confirm_delete);
-        mDeleteButton.setBackgroundResource(R.drawable.bg_cs_danger_solid_button);
-        mDeleteButton.animate().cancel();
-        mDeleteButton.setScaleX(0.94f);
-        mDeleteButton.setScaleY(0.94f);
-        mDeleteButton.animate().scaleX(1f).scaleY(1f).setDuration(260)
-                .setInterpolator(new OvershootInterpolator(2.4f)).start();
-        mMainHandler.removeCallbacks(mDeleteDisarm);
-        mMainHandler.postDelayed(mDeleteDisarm, 3500);
-    }
-
-    private void disarmDelete() {
-        if (mDeleteButton == null || !mDeleteArmed) return;
-        mDeleteArmed = false;
-        mDeleteButton.setText(R.string.global_delete);
-        mDeleteButton.setBackgroundResource(R.drawable.bg_cs_danger_button);
-    }
-
-    /** Original Pojav delete flow, unchanged aside from the confirm gate. */
     private void runDeleteProfile() {
-        if(LauncherProfiles.mainProfileJson.profiles.size() > 1){
-            ProfileIconCache.dropIcon(mProfileKey);
-            mDeleteButton.setEnabled(false);
-            mBgExecutor.execute(() -> {
-                LauncherProfiles.mainProfileJson.profiles.remove(mProfileKey);
-                LauncherProfiles.write();
-                try {
-                    net.kdt.pojavlaunch.shortcuts.ProfileShortcutHelper
-                            .removeShortcutsForProfile(requireContext(), mProfileKey);
-                } catch (Exception ignored) {}
-                ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, ProfileEditorFragment.DELETED_PROFILE);
-                mMainHandler.post(() -> {
-                    if (!isAdded()) return;
-                    Fragment parentFrag = getParentFragment();
-                    if (parentFrag instanceof MainMenuFragment) {
-                        MainMenuFragment mmf = (MainMenuFragment) parentFrag;
-                        mmf.clearRightPane();
-                        mmf.reloadSpinner();
-                    } else {
-                        Tools.removeCurrentFragment(requireActivity());
-                    }
-                });
-            });
-        } else {
-            Fragment parentFrag = getParentFragment();
-            if (parentFrag instanceof MainMenuFragment) {
-                ((MainMenuFragment) parentFrag).clearRightPane();
-            } else {
-                Tools.removeCurrentFragment(requireActivity());
+        if (mDeleteInProgress || mProfileKey == null) return;
+        Context appCtx = getContext() == null ? null : getContext().getApplicationContext();
+        if (appCtx == null) return;
+        final String key = mProfileKey;
+        mDeleteInProgress = true;
+        if (mDeleteButton != null) mDeleteButton.setEnabled(false);
+        mBgExecutor.execute(() -> {
+            net.kdt.pojavlaunch.profiles.ProfileDeletion.Result result;
+            try {
+                result = net.kdt.pojavlaunch.profiles.ProfileDeletion.delete(appCtx, key);
+            } catch (Throwable t) {
+                result = null;
             }
-        }
+            final net.kdt.pojavlaunch.profiles.ProfileDeletion.Result finalResult = result;
+            final boolean deleted = finalResult != null && finalResult.deleted;
+            final String nextKey = finalResult == null ? null : finalResult.nextProfileKey;
+            mMainHandler.post(() -> {
+                mDeleteInProgress = false;
+                if (deleted) {
+                    ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER,
+                            nextKey != null ? nextKey : ProfileEditorFragment.DELETED_PROFILE);
+                }
+                if (!deleted) {
+                    if (mDeleteButton != null) mDeleteButton.setEnabled(true);
+                    if (isAdded()) {
+                        try {
+                            net.kdt.pojavlaunch.utils.CsPopup.show(requireContext(),
+                                    "Could not delete instance");
+                        } catch (Throwable ignored) {}
+                    }
+                    return;
+                }
+                if (!isAdded() || getActivity() == null) return;
+                try {
+                    net.kdt.pojavlaunch.utils.CsPopup.show(requireContext(), "Instance deleted");
+                } catch (Throwable ignored) {}
+                Fragment parentFrag = getParentFragment();
+                if (parentFrag instanceof MainMenuFragment) {
+                    MainMenuFragment mmf = (MainMenuFragment) parentFrag;
+                    mmf.clearRightPane();
+                    mmf.reloadSpinner();
+                } else {
+                    Tools.removeCurrentFragment(requireActivity());
+                }
+            });
+        });
     }
 
     /** Cancel = leave the Studio without persisting (mirrors back navigation). */
@@ -963,6 +960,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         }
         mHeroContainer = null;
         mScrollView = null;
+        mDeleteButton = null;
         if (mProfileKey != null) {
             // Free the cached icon and refresh the home spinner entry — the
             // Studio may have mutated the profile this session.

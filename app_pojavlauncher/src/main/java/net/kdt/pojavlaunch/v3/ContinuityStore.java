@@ -181,6 +181,16 @@ public final class ContinuityStore {
         writeMap(ctx, map);
     }
 
+    /** Drops the last-played target and any queued one-shot launch for a deleted profile. */
+    public static void clearForProfile(Context ctx, String profileKey) {
+        if (ctx == null || profileKey == null || profileKey.isEmpty()) return;
+        clearLast(ctx, profileKey);
+        Target pending = peekPending(ctx);
+        if (pending != null && profileKey.equals(pending.profileKey)) {
+            clearPending(ctx);
+        }
+    }
+
     public static JSONObject getAllLast(Context ctx) {
         return readMap(ctx);
     }

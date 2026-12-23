@@ -63,6 +63,7 @@ public class VersionsFragment extends Fragment {
     private final List<MinecraftProfile> mProfiles = new ArrayList<>();
     private ItemTouchHelper mTouchHelper;
     private PopupWindow mMenu;
+    private boolean mDeleteInProgress = false;
 
     private final Runnable mProfilesChangedListener = () -> {
         if (isAdded()) loadFromMemory();
@@ -283,7 +284,7 @@ public class VersionsFragment extends Fragment {
     }
 
     private void confirmDelete(@NonNull String key, @NonNull MinecraftProfile profile) {
-        if (!isAdded()) return;
+        if (!isAdded() || mDeleteInProgress) return;
         String name = profile.name != null ? profile.name : key;
         new CsConfirmDialog(requireContext())
                 .title("Delete Instance?")
@@ -294,41 +295,31 @@ public class VersionsFragment extends Fragment {
 
     private void deleteInstance(@NonNull String key) {
         final Context ctx = getContext() == null ? null : getContext().getApplicationContext();
-        if (ctx == null) return;
+        if (ctx == null || mDeleteInProgress) return;
+        mDeleteInProgress = true;
         PojavApplication.sExecutorService.execute(() -> {
+            net.kdt.pojavlaunch.profiles.ProfileDeletion.Result result;
             try {
-                LauncherProfiles.load();
-                if (LauncherProfiles.mainProfileJson != null
-                        && LauncherProfiles.mainProfileJson.profiles != null) {
-                    LauncherProfiles.mainProfileJson.profiles.remove(key);
-                    LauncherProfiles.write();
-                }
-                try {
-                    net.kdt.pojavlaunch.shortcuts.ProfileShortcutHelper
-                            .removeShortcutsForProfile(ctx, key);
-                } catch (Throwable ignored) {}
-                String current = LauncherPreferences.DEFAULT_PREF.getString(
-                        LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
-                String next = null;
-                for (Map.Entry<String, MinecraftProfile> e : LauncherProfiles.getOrderedEntries()) {
-                    if (e.getKey() != null && !e.getKey().isEmpty()
-                            && e.getValue() != null && e.getValue().name != null) {
-                        next = e.getKey();
-                        break;
-                    }
-                }
-                if (key.equals(current)) {
-                    LauncherPreferences.DEFAULT_PREF.edit()
-                            .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,
-                                    next == null ? "" : next)
-                            .apply();
-                }
-                ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER,
-                        next != null ? next : ProfileEditorFragment.DELETED_PROFILE);
-            } catch (Throwable ignored) {}
+                result = net.kdt.pojavlaunch.profiles.ProfileDeletion.delete(ctx, key);
+            } catch (Throwable t) {
+                result = null;
+            }
+            final net.kdt.pojavlaunch.profiles.ProfileDeletion.Result finalResult = result;
+            final boolean deleted = finalResult != null && finalResult.deleted;
+            final String nextKey = finalResult == null ? null : finalResult.nextProfileKey;
             Tools.runOnUiThread(() -> {
+                mDeleteInProgress = false;
+                if (deleted) {
+                    ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER,
+                            nextKey != null
+                                    ? nextKey
+                                    : ProfileEditorFragment.DELETED_PROFILE);
+                }
                 if (!isAdded()) return;
-                try { CsPopup.show(requireContext(), "Instance deleted"); } catch (Throwable ignored) {}
+                try {
+                    CsPopup.show(requireContext(), deleted
+                            ? "Instance deleted" : "Could not delete instance");
+                } catch (Throwable ignored) {}
                 loadFromMemory();
             });
         });

@@ -85,6 +85,32 @@ public final class InstalledContentTracker {
         }
     }
 
+    /** Drops every indexed store entry (and cached answer) owned by a deleted profile. */
+    public static void removeProfile(Context ctx, @Nullable String profileKey) {
+        if (ctx == null) return;
+        String owner = profileKey == null ? "default" : profileKey;
+        String prefix = owner + "|";
+        try {
+            SharedPreferences p = prefs(ctx);
+            SharedPreferences.Editor ed = p.edit();
+            boolean changed = false;
+            for (String key : p.getAll().keySet()) {
+                if (key.startsWith(prefix)) {
+                    ed.remove(key);
+                    changed = true;
+                }
+            }
+            if (changed) ed.apply();
+        } catch (Throwable ignored) {}
+        synchronized (sQueryCache) {
+            java.util.Iterator<String> it = sQueryCache.keySet().iterator();
+            while (it.hasNext()) {
+                String key = it.next();
+                if (key != null && key.startsWith(prefix)) it.remove();
+            }
+        }
+    }
+
     private static String key(@Nullable String profileKey, String contentType, String modId) {
         return (profileKey == null ? "default" : profileKey) + "|" + contentType + "|" + modId;
     }

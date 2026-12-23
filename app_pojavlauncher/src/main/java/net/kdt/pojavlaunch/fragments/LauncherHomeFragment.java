@@ -24,6 +24,7 @@ import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.RendererChooser;
+import net.kdt.pojavlaunch.sound.CsSoundPlayer;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
@@ -115,6 +116,7 @@ public class LauncherHomeFragment extends Fragment {
             if (tab != null) {
                 tab.setOnClickListener(v -> {
                     v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                    CsSoundPlayer.playClick(v.getContext());
                     RendererChooser.select(requireContext(), RENDERER_VALUES[index]);
                     refreshRendererState(true);
                 });
@@ -128,6 +130,7 @@ public class LauncherHomeFragment extends Fragment {
         mFullscreenKnob = view.findViewById(R.id.lh_fullscreen_knob);
         View.OnClickListener fullscreenClick = v -> {
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            CsSoundPlayer.playClick(v.getContext());
             setFullscreenPref(!isFullscreenPref());
         };
         if (mFullscreenRow != null) mFullscreenRow.setOnClickListener(fullscreenClick);
@@ -137,6 +140,7 @@ public class LauncherHomeFragment extends Fragment {
         if (clientRow != null) {
             clientRow.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(v.getContext());
                 navigateTo(CsClientVersionsFragment.class, CsClientVersionsFragment.TAG, null);
             });
         }
@@ -145,6 +149,7 @@ public class LauncherHomeFragment extends Fragment {
         if (versionRow != null) {
             versionRow.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(v.getContext());
                 navigateTo(VersionsFragment.class, VersionsFragment.TAG, null);
             });
         }
@@ -152,6 +157,7 @@ public class LauncherHomeFragment extends Fragment {
         if (runtimeRow != null) {
             runtimeRow.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(v.getContext());
                 openSettingsCategory("Java Runtime");
             });
         }
@@ -260,6 +266,7 @@ public class LauncherHomeFragment extends Fragment {
     private void onLaunchClicked(View v) {
         if (mLaunching) return;
         v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        CsSoundPlayer.playClick(v.getContext());
         if (mPrimaryKey == null) {
             Activity act = getActivity();
             if (act != null) CreationTypeDialog.show(this);

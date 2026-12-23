@@ -57,6 +57,12 @@ public final class SavePointStore {
         return V3Store.dir(ctx, DIR, V3Store.sanitize(profileKey));
     }
 
+    /** Removes every save point owned by a profile. */
+    public static void deleteForProfile(Context ctx, String profileKey) {
+        if (ctx == null || profileKey == null || profileKey.isEmpty()) return;
+        V3Store.deleteTree(profileRoot(ctx, profileKey));
+    }
+
     @Nullable
     public static MinecraftProfile resolveProfile(String profileKey, @Nullable MinecraftProfile hint) {
         if (hint != null) return hint;

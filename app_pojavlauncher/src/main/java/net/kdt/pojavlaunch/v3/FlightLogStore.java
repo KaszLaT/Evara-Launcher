@@ -74,6 +74,30 @@ public final class FlightLogStore {
         CrossProcessState.remove(ctx, KEY_RECAP_UNSEEN);
     }
 
+    /** Removes this profile's flight history and clears a recap that pointed at it. */
+    public static synchronized void removeForProfile(Context ctx, String profileKey) {
+        if (ctx == null || profileKey == null || profileKey.isEmpty()) return;
+        JSONArray old = V3Store.readArray(file(ctx));
+        JSONArray next = new JSONArray();
+        String unseenId = CrossProcessState.getString(ctx, KEY_RECAP_UNSEEN, null);
+        boolean removed = false;
+        boolean clearedRecap = false;
+        for (int i = 0; i < old.length(); i++) {
+            JSONObject o = old.optJSONObject(i);
+            if (o == null) continue;
+            if (profileKey.equals(o.optString("profileKey", ""))) {
+                removed = true;
+                if (unseenId != null && unseenId.equals(o.optString("id", ""))) {
+                    clearedRecap = true;
+                }
+            } else {
+                next.put(o);
+            }
+        }
+        if (removed) V3Store.writeArray(file(ctx), next);
+        if (removed && clearedRecap) dismissRecap(ctx);
+    }
+
     // ── Home recap hand-off ─────────────────────────────────────────────
 
     public static void markRecapUnseen(Context ctx, String recordId) {

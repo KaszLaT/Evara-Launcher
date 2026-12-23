@@ -4,8 +4,8 @@
      Top status bar (back · title · version key-cap), then a two-column
      dossier: LEFT fixed identity card (logo, name, tagline, channel
      links), RIGHT scrolling manifest with numbered sections —
-     01 TEAM (2×2 tiles) · 02 LINEAGE (Pojav / Amethyst) · 03 LEGAL.
-     Ids used by AboutFragment preserved (about_*).
+     01 TEAM (dual tiles) · 02 LINEAGE (Pojav / Amethyst) · 03 LEGAL ·
+     04 CREDITS. Ids used by AboutFragment preserved (about_*).
      ═══════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -177,16 +177,29 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    style="@style/AbTeamTile"
                     android:layout_width="match_parent"
-                    android:layout_weight="0">
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-                    <FrameLayout style="@style/AbAvatarRing">
-                        <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_szlxsh" />
-                    </FrameLayout>
-                    <LinearLayout style="@style/AbTeamTextCol">
-                        <TextView style="@style/AbTeamName" android:text="Szlxsh" />
-                        <TextView style="@style/AbTeamRole" android:text="MAIN DEVELOPER" />
+                    <LinearLayout style="@style/AbTeamTile" android:layout_marginEnd="5dp">
+                        <FrameLayout style="@style/AbAvatarRing">
+                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_szlxsh" />
+                        </FrameLayout>
+                        <LinearLayout style="@style/AbTeamTextCol">
+                            <TextView style="@style/AbTeamName" android:text="Szlxsh" />
+                            <TextView style="@style/AbTeamRole" android:text="MAIN DEVELOPER" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/AbTeamTile" android:layout_marginStart="5dp">
+                        <FrameLayout style="@style/AbAvatarRing">
+                            <net.kdt.pojavlaunch.ui.AvatarView style="@style/AbAvatar" android:src="@drawable/cs_team_vynlix" />
+                        </FrameLayout>
+                        <LinearLayout style="@style/AbTeamTextCol">
+                            <TextView style="@style/AbTeamName" android:text="Vynlix" />
+                            <TextView style="@style/AbTeamRole" android:text="MAIN MUSIC PRODUCER" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -254,6 +267,29 @@
                         android:lineSpacingMultiplier="1.3"
                         android:textColor="@color/evara_muted"
                         android:textSize="10sp" />
+                </LinearLayout>
+
+                <!-- 04 CREDITS -->
+                <LinearLayout style="@style/AbSectionHead">
+                    <TextView style="@style/AbIndex" android:text="04" />
+                    <TextView android:id="@+id/about_credit_hierarchy_heading" style="@style/AbSectionTitle" android:text="@string/cs_about_credits_footer_heading" />
+                    <View style="@style/AbRule" />
+                    <TextView style="@style/AbSectionMeta" android:text="EVARA" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/about_credit_hierarchy_card"
+                    style="@style/AbCreditCard">
+
+                    <TextView
+                        style="@style/AbCreditPrimary"
+                        android:text="@string/cs_about_credit_main_developer" />
+
+                    <View style="@style/AbCreditDivider" />
+
+                    <TextView
+                        style="@style/AbCreditSecondary"
+                        android:text="@string/cs_about_credit_music_producer" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

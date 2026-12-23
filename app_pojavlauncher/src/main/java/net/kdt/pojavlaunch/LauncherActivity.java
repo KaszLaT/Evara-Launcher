@@ -77,6 +77,7 @@ import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.ProgressListener;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
+import net.kdt.pojavlaunch.sound.CsSoundPlayer;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.tasks.AsyncVersionList;
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
@@ -426,7 +427,10 @@ public class LauncherActivity extends BaseActivity {
             final int index = i;
             if (mTopTabs[i] != null) {
                 UiMotion.pressFeedback(mTopTabs[i]);
-                mTopTabs[i].setOnClickListener(v -> onTopTabClicked(index, v));
+                mTopTabs[i].setOnClickListener(v -> {
+                    CsSoundPlayer.playClick(this);
+                    onTopTabClicked(index, v);
+                });
             }
         }
         if (mTopTabs[TAB_HOME] == null) return; // not the V4 layout
@@ -437,6 +441,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(brand);
             brand.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 popToHomeRoot();
             });
         }
@@ -445,6 +450,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(accountChip);
             accountChip.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 if (mAccountSpinner != null) mAccountSpinner.performClick();
             });
         }
@@ -453,6 +459,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(btnGithub);
             btnGithub.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 CsLinks.open(this, CsLinks.GITHUB);
             });
         }
@@ -461,6 +468,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(btnDiscord);
             btnDiscord.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 CsLinks.open(this, CsLinks.DISCORD);
             });
         }
@@ -469,6 +477,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(btnPause);
             btnPause.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 toggleBackgroundPlayback();
             });
         }
@@ -477,6 +486,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(btnMin);
             btnMin.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 moveTaskToBack(true);
             });
         }
@@ -485,6 +495,7 @@ public class LauncherActivity extends BaseActivity {
             UiMotion.pressFeedback(btnClose);
             btnClose.setOnClickListener(v -> {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(this);
                 finish();
             });
         }
@@ -1270,6 +1281,7 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.ACCOUNT_CHANGED, mAccountChangedListener);
         net.kdt.pojavlaunch.launch.LaunchTracker.removeListener(mLaunchPhaseListener);
         releaseBackgroundPlayer();
+        CsSoundPlayer.release();
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
     }

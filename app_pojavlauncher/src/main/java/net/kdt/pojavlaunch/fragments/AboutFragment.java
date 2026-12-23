@@ -85,6 +85,8 @@ public class AboutFragment extends Fragment {
                 cascade(view.findViewById(R.id.about_link_github), 400);
                 cascade(view.findViewById(R.id.about_legal_heading), 530);
                 cascade(view.findViewById(R.id.about_legal_card), 590);
+                cascade(view.findViewById(R.id.about_credit_hierarchy_heading), 650);
+                cascade(view.findViewById(R.id.about_credit_hierarchy_card), 710);
 
                 // Legal notice — TYPEWRITER reveal (user req: text appears as
                 // if being written), starts right after the legal card lands.

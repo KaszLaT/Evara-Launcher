@@ -171,6 +171,20 @@ public final class BlackBoxStore {
         V3Store.clearDirContents(dir(ctx));
     }
 
+    /** Deletes every crash report captured for a deleted profile. */
+    public static void removeForProfile(Context ctx, String profileKey) {
+        if (ctx == null || profileKey == null || profileKey.isEmpty()) return;
+        File[] files = dir(ctx).listFiles((d, name) -> name.endsWith(".json"));
+        if (files == null) return;
+        for (File f : files) {
+            JSONObject o = V3Store.readJson(f);
+            if (profileKey.equals(o.optString("profileKey", ""))) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
+    }
+
     public static String buildFullReport(Context ctx, JSONObject report) {
         if (report == null) return "";
         try {

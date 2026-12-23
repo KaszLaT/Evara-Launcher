@@ -151,6 +151,21 @@ public final class WarpDeckStore {
         return removed;
     }
 
+    /** Removes every pinned world, server and instance owned by a deleted profile. */
+    public static synchronized boolean removeForProfile(Context ctx, String profileKey) {
+        if (ctx == null || profileKey == null || profileKey.isEmpty()) return false;
+        List<JSONObject> pins = list(ctx);
+        boolean removed = false;
+        for (int i = pins.size() - 1; i >= 0; i--) {
+            if (profileKey.equals(pins.get(i).optString("profileKey", ""))) {
+                pins.remove(i);
+                removed = true;
+            }
+        }
+        if (removed) save(ctx, pins);
+        return removed;
+    }
+
     /** Move a pin by -1 (up/left) or +1 (down/right). */
     public static synchronized boolean move(Context ctx, String id, int delta) {
         if (ctx == null || id == null || delta == 0) return false;
