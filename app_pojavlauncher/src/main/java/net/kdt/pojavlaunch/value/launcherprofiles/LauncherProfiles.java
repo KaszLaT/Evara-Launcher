@@ -94,7 +94,10 @@ public class LauncherProfiles {
             return;
         }
 
-        if (mainProfileJson.profiles.size() == 0)
+        // First launch only (or after a corrupt file was removed): seed one starter
+        // profile. An existing file with an empty map means the user deleted every
+        // instance and must stay empty.
+        if (mainProfileJson.profiles.isEmpty() && !launcherProfilesFile.exists())
             mainProfileJson.profiles.put(UUID.randomUUID().toString(), MinecraftProfile.getDefaultProfile());
 
         // One-time storage migration: custom_instances/<x> → instances/<x>.

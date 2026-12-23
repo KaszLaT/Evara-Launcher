@@ -970,6 +970,7 @@ public class LauncherActivity extends BaseActivity {
 
         IconCacheJanitor.runJanitor();
         bindDockNavigation();
+        CsSoundPlayer.preloadClick(this);
 
         // Remote Config retired (item-5/feedback): the loading video is bundled
         // in-APK now. No warm fetch, no periodic refresh loop — zero background

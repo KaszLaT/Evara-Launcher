@@ -82,9 +82,11 @@ public class mcVersionSpinner extends ExtendedTextView {
 
     public void setProfileSelection(int position){
         setSelection(position);
+        Object item = mProfileAdapter.getItem(position);
+        if (item == null) return;
         LauncherPreferences.DEFAULT_PREF.edit()
                 .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,
-                        mProfileAdapter.getItem(position).toString())
+                        item.toString())
                 .apply();
     }
 

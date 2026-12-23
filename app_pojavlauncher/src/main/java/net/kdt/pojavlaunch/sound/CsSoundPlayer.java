@@ -27,7 +27,7 @@ public final class CsSoundPlayer {
     /** Raw resource name the welcome popup plays. Drop the file at res/raw/cs_plus_welcome.* */
     private static final String WELCOME_SOUND_NAME = "cs_plus_welcome";
     private static final long CLICK_MIN_INTERVAL_MS = 80L;
-    private static final float CLICK_VOLUME = 0.9f;
+    private static final float CLICK_VOLUME = 1f;
 
     private static SoundPool sPool;
     private static Integer sWelcomeId;
@@ -53,6 +53,22 @@ public final class CsSoundPlayer {
         }
     }
 
+    /** Warm the click sample before the first tap so feedback is instant. */
+    public static void preloadClick(Context ctx) {
+        if (ctx == null) return;
+        try {
+            Context app = ctx.getApplicationContext();
+            if (app == null) app = ctx;
+            synchronized (CsSoundPlayer.class) {
+                SoundPool pool = pool();
+                if (pool == null) return;
+                ensureClickLoadedLocked(app, pool);
+            }
+        } catch (Throwable t) {
+            Log.i(TAG, "click preload unavailable (" + t.getClass().getSimpleName() + ")");
+        }
+    }
+
     /**
      * Play the main-menu click cue. Only wire this to actual button/option
      * click callbacks; never to rendering, loading, popups, dialogs or lists.
@@ -70,16 +86,8 @@ public final class CsSoundPlayer {
                 SoundPool pool = pool();
                 if (pool == null) return;
 
-                if (sClickSampleId == null) {
-                    try {
-                        sClickSampleId = pool.load(app, R.raw.clickbutton, 1);
-                    } catch (Throwable t) {
-                        sClickSampleId = 0;
-                        Log.i(TAG, "click sound unavailable (" + t.getClass().getSimpleName() + ")");
-                        return;
-                    }
-                }
-                if (sClickSampleId <= 0) return;
+                ensureClickLoadedLocked(app, pool);
+                if (sClickSampleId == null || sClickSampleId <= 0) return;
 
                 if (sClickReady) {
                     playClickSampleLocked();
@@ -90,6 +98,18 @@ public final class CsSoundPlayer {
                 }
             }
         } catch (Throwable t) {
+            Log.i(TAG, "click sound unavailable (" + t.getClass().getSimpleName() + ")");
+        }
+    }
+
+    private static void ensureClickLoadedLocked(Context app, SoundPool pool) {
+        if (sClickSampleId != null) return;
+        try {
+            sClickPending = false;
+            sClickReady = false;
+            sClickSampleId = pool.load(app, R.raw.clickbutton, 1);
+        } catch (Throwable t) {
+            sClickSampleId = 0;
             Log.i(TAG, "click sound unavailable (" + t.getClass().getSimpleName() + ")");
         }
     }
@@ -141,11 +161,14 @@ public final class CsSoundPlayer {
         if (sPool != null) return sPool;
         try {
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    // USAGE_GAME routes to the media stream, so the click is audible
+                    // whenever launcher BGM/video audio is audible (system/touch volume
+                    // can be muted independently on many phones).
+                    .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             SoundPool created = new SoundPool.Builder()
-                    .setMaxStreams(2)
+                    .setMaxStreams(4)
                     .setAudioAttributes(attrs)
                     .build();
             created.setOnLoadCompleteListener((soundPool, sampleId, status) -> {

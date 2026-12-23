@@ -64,7 +64,6 @@ public final class ProfileDeletion {
         final Context ctx = context.getApplicationContext();
         final MinecraftProfile removed;
         String nextKey = null;
-        String createdDefaultKey = null;
         String oldCurrent = "";
         String selectedKey = null;
 
@@ -99,24 +98,23 @@ public final class ProfileDeletion {
                 }
             } catch (Throwable ignored) {}
 
-            if (nextKey == null) {
-                // The launcher always keeps one usable profile (load() does the same).
-                // Persist the default right away so the current-profile preference can
-                // never point at a deleted or empty key.
-                MinecraftProfile fresh = MinecraftProfile.getDefaultProfile();
-                nextKey = LauncherProfiles.getFreeProfileKey();
-                LauncherProfiles.mainProfileJson.profiles.put(nextKey, fresh);
-                createdDefaultKey = nextKey;
-            }
-
+            // Deleting the last instance is allowed: leave the profile map empty so
+            // the Versions/Home empty states show instead of recreating a ghost default.
             String current = oldCurrent;
-            boolean needsRepair = current == null || current.isEmpty()
+            boolean needsRepair = nextKey == null
+                    || current == null || current.isEmpty()
                     || profileKey.equals(current)
                     || !LauncherProfiles.mainProfileJson.profiles.containsKey(current);
             if (needsRepair) {
-                LauncherPreferences.DEFAULT_PREF.edit()
-                        .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, nextKey)
-                        .apply();
+                if (nextKey == null) {
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .remove(LauncherPreferences.PREF_KEY_CURRENT_PROFILE)
+                            .apply();
+                } else {
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, nextKey)
+                            .apply();
+                }
                 selectedKey = nextKey;
             } else {
                 // Deleting a non-selected instance must never switch the active profile.
@@ -127,14 +125,16 @@ public final class ProfileDeletion {
                 LauncherProfiles.write();
             } catch (Throwable t) {
                 Log.e(TAG, "Could not persist profile deletion; rolling back", t);
-                if (createdDefaultKey != null) {
-                    LauncherProfiles.mainProfileJson.profiles.remove(createdDefaultKey);
-                }
                 LauncherProfiles.mainProfileJson.profiles.put(profileKey, removed);
-                LauncherPreferences.DEFAULT_PREF.edit()
-                        .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,
-                                oldCurrent == null ? "" : oldCurrent)
-                        .apply();
+                if (oldCurrent == null || oldCurrent.isEmpty()) {
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .remove(LauncherPreferences.PREF_KEY_CURRENT_PROFILE)
+                            .apply();
+                } else {
+                    LauncherPreferences.DEFAULT_PREF.edit()
+                            .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, oldCurrent)
+                            .apply();
+                }
                 return Result.failed();
             }
         }

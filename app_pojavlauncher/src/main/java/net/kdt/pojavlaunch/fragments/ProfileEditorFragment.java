@@ -763,9 +763,11 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             if (jvmIdx == -1) jvmIdx = runtimes.size() - 1;
             final int finalJvmIndex = jvmIdx;
 
-            // Directory listings for mods / resourcepacks / shaderpacks
+            // Directory listings for mods / resourcepacks / shaderpacks.
+            // Opening the Studio is read-only: never scaffold/create the game
+            // directory here, or a background load could resurrect an instance
+            // folder that was just deleted.
             File gameDir = Tools.getGameDirPath(mTempProfile);
-            Tools.prepareInstanceDir(gameDir);
             final File modsDir = new File(gameDir, "mods");
             final File resourcePacksDir = new File(gameDir, "resourcepacks");
             final File shaderPacksDir = new File(gameDir, "shaderpacks");
