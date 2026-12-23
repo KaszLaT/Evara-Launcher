@@ -846,9 +846,19 @@ public class LauncherActivity extends BaseActivity {
     }
 
     // ── V4 top bar / backdrop state ─────────────────────────────────────────
+    // Playback order: Record...~7 (second), Record...~6 (third), backgroundfirstbest (first).
+    private static final int[] BG_VIDEO_RES = {
+            R.raw.evara_bg_v4_1,
+            R.raw.evara_bg_v4_3,
+            R.raw.evara_bg_v4_2
+    };
+
     private TextureView mBgVideo;
     private MediaPlayer mBgPlayer;
     private Surface mBgSurface;
+    private SurfaceTexture mBgTexture;
+    private int mBgVideoIndex = 0;
+    private int mBgErrorStreak = 0;
     private boolean mBgPrepared = false;
     private boolean mBgSurfaceReady = false;
     private boolean mBgActive = false;
@@ -1667,14 +1677,15 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
-    // ── V4 looping background film (raw/evara_bg_v4.mp4) ───────────────────
+    // ── V4 looping background film rotation (raw/evara_bg_v4_1..3) ─────────
 
     private final TextureView.SurfaceTextureListener mBgSurfaceListener =
             new TextureView.SurfaceTextureListener() {
         @Override
         public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
             mBgSurfaceReady = true;
-            openBackgroundPlayer(surface);
+            mBgTexture = surface;
+            openBackgroundPlayer();
         }
 
         @Override
@@ -1685,6 +1696,7 @@ public class LauncherActivity extends BaseActivity {
         @Override
         public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
             mBgSurfaceReady = false;
+            mBgTexture = null;
             releaseBackgroundPlayer();
             return true;
         }
@@ -1694,28 +1706,43 @@ public class LauncherActivity extends BaseActivity {
         }
     };
 
-    private void openBackgroundPlayer(@NonNull SurfaceTexture texture) {
+    private void openBackgroundPlayer() {
         releaseBackgroundPlayer();
+        SurfaceTexture texture = mBgTexture;
+        if (texture == null) return;
         AssetFileDescriptor afd = null;
         try {
-            afd = getResources().openRawResourceFd(R.raw.evara_bg_v4);
+            int resId = BG_VIDEO_RES[mBgVideoIndex % BG_VIDEO_RES.length];
+            afd = getResources().openRawResourceFd(resId);
             if (afd == null) return;
             MediaPlayer mp = new MediaPlayer();
             mp.setVolume(0f, 0f);
-            mp.setLooping(true);
+            mp.setLooping(false);
             mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             mBgSurface = new Surface(texture);
             mp.setSurface(mBgSurface);
             mp.setOnPreparedListener(p -> {
                 if (p != mBgPlayer) return;
                 mBgPrepared = true;
+                mBgErrorStreak = 0;
                 mBgVideoWidth = p.getVideoWidth();
                 mBgVideoHeight = p.getVideoHeight();
                 applyBackgroundMatrix();
                 if (mBgActive && !mBgUserPaused) startBackgroundPlayer();
             });
+            mp.setOnCompletionListener(p -> {
+                if (p != mBgPlayer) return;
+                advanceBackgroundVideo();
+            });
             mp.setOnErrorListener((p, what, extra) -> {
-                releaseBackgroundPlayer();
+                if (p != mBgPlayer) return true;
+                mBgErrorStreak++;
+                if (mBgErrorStreak < BG_VIDEO_RES.length && mBgTexture != null) {
+                    mBgVideoIndex = (mBgVideoIndex + 1) % BG_VIDEO_RES.length;
+                    openBackgroundPlayer();
+                } else {
+                    releaseBackgroundPlayer();
+                }
                 return true;
             });
             mBgPlayer = mp;
@@ -1727,6 +1754,12 @@ public class LauncherActivity extends BaseActivity {
                 try { afd.close(); } catch (Throwable ignored) {}
             }
         }
+    }
+
+    private void advanceBackgroundVideo() {
+        if (mBgTexture == null) return;
+        mBgVideoIndex = (mBgVideoIndex + 1) % BG_VIDEO_RES.length;
+        openBackgroundPlayer();
     }
 
     private void startBackgroundPlayer() {
@@ -1751,6 +1784,7 @@ public class LauncherActivity extends BaseActivity {
         mBgPrepared = false;
         if (mp != null) {
             try { mp.setOnPreparedListener(null); } catch (Throwable ignored) {}
+            try { mp.setOnCompletionListener(null); } catch (Throwable ignored) {}
             try { mp.setOnErrorListener(null); } catch (Throwable ignored) {}
             try { mp.setSurface(null); } catch (Throwable ignored) {}
             try { mp.stop(); } catch (Throwable ignored) {}

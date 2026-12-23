@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Looping background film (raw/evara_bg_v4.mp4) -->
+        <!-- Looping background film rotation (raw/evara_bg_v4_1..3) -->
         <FrameLayout
             android:id="@+id/v3_window_bg"
             android:layout_width="match_parent"
