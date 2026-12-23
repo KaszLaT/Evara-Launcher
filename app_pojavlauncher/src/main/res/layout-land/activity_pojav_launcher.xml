@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Looping monochrome background film (merged background1 + background2) -->
+        <!-- Looping background film (raw/evara_bg_v4.mp4) -->
         <FrameLayout
             android:id="@+id/v3_window_bg"
             android:layout_width="match_parent"
