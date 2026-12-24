@@ -53,8 +53,6 @@ experience in a clean white-and-silver interface.
 
 ---
 
-## What's new in 2.0.1
-
 ### Instances and mods
 
 Every new profile now lives in:
@@ -81,7 +79,7 @@ Android 13+ this also avoids the system file manager blocking `Android/data`.
 
 ### No third-party admin panel
 
-Evara 2.0.1 has its own application ID (`com.evara.launcher`) and no longer
+Evara  has its own application ID (`com.evara.launcher`) and no longer
 connects to a remote control backend, push-notification admin service or
 third-party update server. Update checks go directly to the official GitHub
 release page.
@@ -96,7 +94,6 @@ release page.
 4. Open Evara, add an account (a local account is enough for singleplayer) and
    press **PLAY**.
 
-### Upgrading from an older CS Launcher build
 
 Evara 2.0.1 uses the new package name `com.evara.launcher`, so it installs
 alongside the old app instead of replacing it. Android keeps app data inside
