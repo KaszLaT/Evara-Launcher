@@ -1,0 +1,515 @@
+package net.kdt.pojavlaunch.recorder;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.media.MediaCodec;
+import android.media.MediaCodecInfo;
+import android.media.MediaFormat;
+import android.media.MediaMuxer;
+import android.opengl.EGL14;
+import android.opengl.EGLConfig;
+import android.opengl.EGLContext;
+import android.opengl.EGLDisplay;
+import android.opengl.EGLExt;
+import android.opengl.EGLSurface;
+import android.opengl.GLES20;
+import android.opengl.GLUtils;
+import android.util.Log;
+import android.view.Surface;
+
+import androidx.annotation.Nullable;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Hardware H.264 encoder fed by an EGL input surface.
+ *
+ * <p>The capture side drops clean game bitmaps into {@link #mFrames}; this
+ * single background thread uploads each bitmap to a texture, draws it into the
+ * encoder's input surface, drains encoded samples into a {@link MediaMuxer},
+ * and recycles the bitmap. No full-frame CPU YUV conversion is done: the GPU
+ * handles scaling/format conversion and the hardware encoder does the rest,
+ * which is what keeps the recording light on the game's frame rate.
+ */
+final class RecorderEncoder implements Runnable {
+    private static final String TAG = "EvaraRecorder";
+    private static final String MIME_TYPE = "video/avc";
+    private static final int I_FRAME_INTERVAL_SECONDS = 2;
+    private static final long DEQUEUE_TIMEOUT_US = 10_000L;
+    private static final int MAX_EOS_RETRIES = 750; // ~7.5s safety cap
+
+    static final class Frame {
+        final Bitmap bitmap;
+        final long presentationTimeNanos;
+
+        Frame(Bitmap bitmap, long presentationTimeNanos) {
+            this.bitmap = bitmap;
+            this.presentationTimeNanos = presentationTimeNanos;
+        }
+    }
+
+    interface Callback {
+        void onEncoderReady();
+        void onEncoderFinished(@Nullable String savedLocation, @Nullable String error);
+    }
+
+    private static final String VERTEX_SHADER =
+            "attribute vec4 aPosition;\n" +
+            "attribute vec2 aTexCoord;\n" +
+            "varying vec2 vTexCoord;\n" +
+            "void main() {\n" +
+            "  gl_Position = aPosition;\n" +
+            "  vTexCoord = aTexCoord;\n" +
+            "}\n";
+
+    private static final String FRAGMENT_SHADER =
+            "precision mediump float;\n" +
+            "uniform sampler2D uTexture;\n" +
+            "varying vec2 vTexCoord;\n" +
+            "void main() {\n" +
+            "  gl_FragColor = texture2D(uTexture, vTexCoord);\n" +
+            "}\n";
+
+    /** Triangle strip: bottom-left, bottom-right, top-left, top-right (flips bitmap Y). */
+    private static final float[] QUAD = {
+            -1f, -1f, 0f, 1f,
+            1f, -1f, 1f, 1f,
+            -1f, 1f, 0f, 0f,
+            1f, 1f, 1f, 0f
+    };
+
+    private final int mWidth;
+    private final int mHeight;
+    private final int mFps;
+    private final int mBitrate;
+    private final File mTempFile;
+    private final Context mAppContext;
+    private final ArrayBlockingQueue<Frame> mFrames;
+    private final ArrayBlockingQueue<Bitmap> mFreeBitmaps;
+    private final Callback mCallback;
+
+    private volatile boolean mStopRequested;
+    private Thread mThread;
+
+    // Worker-thread-only state.
+    private MediaCodec mCodec;
+    private Surface mInputSurface;
+    private MediaMuxer mMuxer;
+    private int mTrackIndex = -1;
+    private boolean mMuxerStarted;
+    private final MediaCodec.BufferInfo mBufferInfo = new MediaCodec.BufferInfo();
+    private int mRenderedFrames;
+    private int mSamplesWritten;
+    private long mFirstPtsNanos = -1L;
+    private long mLastPtsNanos = -1L;
+    private int mEosRetries;
+
+    private EGLDisplay mEglDisplay = EGL14.EGL_NO_DISPLAY;
+    private EGLContext mEglContext = EGL14.EGL_NO_CONTEXT;
+    private EGLSurface mEglSurface = EGL14.EGL_NO_SURFACE;
+    private int mProgram;
+    private int mTextureId;
+    private int mTextureLoc;
+    private int mPosLoc;
+    private int mTexLoc;
+    private boolean mTextureUploaded;
+    private FloatBuffer mQuadBuffer;
+
+    RecorderEncoder(int width, int height, int fps, int bitrate, File tempFile,
+                    Context appContext, ArrayBlockingQueue<Frame> frames,
+                    ArrayBlockingQueue<Bitmap> freeBitmaps, Callback callback) {
+        mWidth = width;
+        mHeight = height;
+        mFps = fps;
+        mBitrate = bitrate;
+        mTempFile = tempFile;
+        mAppContext = appContext;
+        mFrames = frames;
+        mFreeBitmaps = freeBitmaps;
+        mCallback = callback;
+    }
+
+    void start() {
+        mThread = new Thread(this, "EvaraGameRecorder");
+        mThread.start();
+    }
+
+    void requestStop() {
+        mStopRequested = true;
+    }
+
+    void awaitFinished(long timeoutMs) {
+        Thread t = mThread;
+        if (t == null || t == Thread.currentThread()) return;
+        try {
+            t.join(timeoutMs);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    @Override
+    public void run() {
+        // Stay below the game's render/input threads; the encoder itself is
+        // asynchronous hardware, so this thread mostly waits on buffers.
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+        String location = null;
+        String error = null;
+        try {
+            prepare();
+            mCallback.onEncoderReady();
+            encodeLoop();
+            if (mRenderedFrames > 0) {
+                if (mMuxer != null) {
+                    try {
+                        mMuxer.stop();
+                    } catch (Throwable t) {
+                        throw new IOException("Could not finish the MP4", t);
+                    } finally {
+                        try {
+                            mMuxer.release();
+                        } catch (Throwable ignored) {
+                        }
+                        mMuxer = null;
+                        mMuxerStarted = false;
+                    }
+                }
+                if (mSamplesWritten > 0) {
+                    location = RecorderOutput.publish(mAppContext, mTempFile);
+                } else {
+                    error = "The encoder produced no frames";
+                }
+            } else {
+                error = "Recording stopped before the game drew a frame";
+            }
+        } catch (Throwable t) {
+            error = describeError(t);
+            Log.w(TAG, "recording failed", t);
+        } finally {
+            cleanupCodecAndEgl();
+            if (mTempFile.exists()) {
+                try {
+                    mTempFile.delete();
+                } catch (Throwable ignored) {
+                }
+            }
+            mCallback.onEncoderFinished(location, error);
+        }
+    }
+
+    private static String describeError(Throwable t) {
+        String msg = t.getMessage();
+        if (msg == null || msg.trim().isEmpty()) msg = t.getClass().getSimpleName();
+        return "Recorder error: " + msg;
+    }
+
+    private void prepare() throws IOException {
+        mCodec = MediaCodec.createEncoderByType(MIME_TYPE);
+        MediaFormat format = MediaFormat.createVideoFormat(MIME_TYPE, mWidth, mHeight);
+        format.setInteger(MediaFormat.KEY_COLOR_FORMAT,
+                MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+        format.setInteger(MediaFormat.KEY_BIT_RATE, mBitrate);
+        format.setInteger(MediaFormat.KEY_FRAME_RATE, mFps);
+        format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL_SECONDS);
+        mCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+        mInputSurface = mCodec.createInputSurface();
+        mCodec.start();
+        setupEgl(mInputSurface);
+    }
+
+    private void encodeLoop() throws IOException {
+        boolean inputDone = false;
+        while (true) {
+            if (!inputDone) {
+                Frame frame;
+                try {
+                    frame = mFrames.poll(10L, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    mStopRequested = true;
+                    frame = null;
+                }
+                if (frame != null) {
+                    drainEncoder(false);
+                    renderFrame(frame.bitmap, frame.presentationTimeNanos);
+                    mRenderedFrames++;
+                    if (mFirstPtsNanos < 0) mFirstPtsNanos = frame.presentationTimeNanos;
+                    mLastPtsNanos = frame.presentationTimeNanos;
+                    mFreeBitmaps.offer(frame.bitmap);
+                    drainEncoder(false);
+                } else {
+                    drainEncoder(false);
+                    if (mStopRequested && mFrames.isEmpty()) {
+                        if (mRenderedFrames > 0) {
+                            try {
+                                mCodec.signalEndOfInputStream();
+                            } catch (Throwable t) {
+                                throw new IOException("Could not finish encoder input", t);
+                            }
+                            inputDone = true;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            } else {
+                drainEncoder(true);
+                break;
+            }
+        }
+    }
+
+    private boolean drainEncoder(boolean endOfStream) throws IOException {
+        while (true) {
+            int status;
+            try {
+                status = mCodec.dequeueOutputBuffer(mBufferInfo, endOfStream ? DEQUEUE_TIMEOUT_US : 0L);
+            } catch (IllegalStateException e) {
+                if (endOfStream) return true;
+                throw e;
+            }
+            if (status == MediaCodec.INFO_TRY_AGAIN_LATER) {
+                if (!endOfStream) return false;
+                if (++mEosRetries > MAX_EOS_RETRIES) return true;
+                continue;
+            } else if (status == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                if (mMuxerStarted) throw new IOException("Encoder format changed twice");
+                MediaFormat newFormat = mCodec.getOutputFormat();
+                mMuxer = new MediaMuxer(mTempFile.getAbsolutePath(),
+                        MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                mTrackIndex = mMuxer.addTrack(newFormat);
+                mMuxer.start();
+                mMuxerStarted = true;
+            } else if (status == MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED) {
+                // Deprecated on API 21+; nothing to do.
+            } else if (status >= 0) {
+                ByteBuffer encoded = mCodec.getOutputBuffer(status);
+                if (encoded != null && mBufferInfo.size > 0 && mMuxerStarted) {
+                    if ((mBufferInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) {
+                        mBufferInfo.size = 0;
+                    }
+                    if (mBufferInfo.size > 0) {
+                        encoded.position(mBufferInfo.offset);
+                        encoded.limit(mBufferInfo.offset + mBufferInfo.size);
+                        mMuxer.writeSampleData(mTrackIndex, encoded, mBufferInfo);
+                        mSamplesWritten++;
+                    }
+                }
+                boolean eos = (mBufferInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                mCodec.releaseOutputBuffer(status, false);
+                if (eos) return true;
+                // Keep draining while buffers are available; timeout 0 makes the next call non-blocking.
+            } else {
+                return endOfStream;
+            }
+        }
+    }
+
+    private void renderFrame(Bitmap bitmap, long presentationTimeNanos) throws IOException {
+        GLES20.glViewport(0, 0, mWidth, mHeight);
+        GLES20.glUseProgram(mProgram);
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTextureId);
+        GLES20.glUniform1i(mTextureLoc, 0);
+        if (!mTextureUploaded) {
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
+            mTextureUploaded = true;
+        } else {
+            GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bitmap);
+        }
+        GLES20.glEnableVertexAttribArray(mPosLoc);
+        GLES20.glEnableVertexAttribArray(mTexLoc);
+        mQuadBuffer.position(0);
+        GLES20.glVertexAttribPointer(mPosLoc, 2, GLES20.GL_FLOAT, false, 16, mQuadBuffer);
+        mQuadBuffer.position(2);
+        GLES20.glVertexAttribPointer(mTexLoc, 2, GLES20.GL_FLOAT, false, 16, mQuadBuffer);
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+        GLES20.glDisableVertexAttribArray(mPosLoc);
+        GLES20.glDisableVertexAttribArray(mTexLoc);
+        int glError = GLES20.glGetError();
+        if (glError != GLES20.GL_NO_ERROR) {
+            throw new IOException("OpenGL draw failed: 0x" + Integer.toHexString(glError));
+        }
+        EGLExt.eglPresentationTimeANDROID(mEglDisplay, mEglSurface, presentationTimeNanos);
+        if (!EGL14.eglSwapBuffers(mEglDisplay, mEglSurface)) {
+            int eglError = EGL14.eglGetError();
+            // EGL_BAD_SURFACE / EGL_CONTEXT_LOST mean the encoder surface is gone.
+            throw new IOException("Could not queue frame to encoder: 0x" + Integer.toHexString(eglError));
+        }
+    }
+
+    private void setupEgl(Surface inputSurface) {
+        mEglDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+        if (mEglDisplay == EGL14.EGL_NO_DISPLAY) {
+            throw new RuntimeException("eglGetDisplay failed");
+        }
+        int[] version = new int[2];
+        if (!EGL14.eglInitialize(mEglDisplay, version, 0, version, 1)) {
+            mEglDisplay = EGL14.EGL_NO_DISPLAY;
+            throw new RuntimeException("eglInitialize failed");
+        }
+        int[] configAttribs = {
+                EGL14.EGL_RED_SIZE, 8,
+                EGL14.EGL_GREEN_SIZE, 8,
+                EGL14.EGL_BLUE_SIZE, 8,
+                EGL14.EGL_ALPHA_SIZE, 8,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+                EGLExt.EGL_RECORDABLE_ANDROID, 1,
+                EGL14.EGL_NONE
+        };
+        EGLConfig[] configs = new EGLConfig[1];
+        int[] numConfigs = new int[1];
+        if (!EGL14.eglChooseConfig(mEglDisplay, configAttribs, 0, configs, 0, 1, numConfigs, 0)
+                || numConfigs[0] <= 0) {
+            throw new RuntimeException("No recordable EGL config");
+        }
+        int[] contextAttribs = {EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE};
+        mEglContext = EGL14.eglCreateContext(mEglDisplay, configs[0], EGL14.EGL_NO_CONTEXT,
+                contextAttribs, 0);
+        if (mEglContext == EGL14.EGL_NO_CONTEXT) {
+            throw new RuntimeException("eglCreateContext failed");
+        }
+        int[] surfaceAttribs = {EGL14.EGL_NONE};
+        mEglSurface = EGL14.eglCreateWindowSurface(mEglDisplay, configs[0], inputSurface,
+                surfaceAttribs, 0);
+        if (mEglSurface == EGL14.EGL_NO_SURFACE) {
+            throw new RuntimeException("eglCreateWindowSurface failed");
+        }
+        if (!EGL14.eglMakeCurrent(mEglDisplay, mEglSurface, mEglSurface, mEglContext)) {
+            throw new RuntimeException("eglMakeCurrent failed");
+        }
+        setupGl();
+    }
+
+    private void setupGl() {
+        int vertexShader = loadShader(GLES20.GL_VERTEX_SHADER, VERTEX_SHADER);
+        int fragmentShader = loadShader(GLES20.GL_FRAGMENT_SHADER, FRAGMENT_SHADER);
+        int program = GLES20.glCreateProgram();
+        if (program == 0) throw new RuntimeException("Could not create GL program");
+        GLES20.glAttachShader(program, vertexShader);
+        GLES20.glAttachShader(program, fragmentShader);
+        GLES20.glBindAttribLocation(program, 0, "aPosition");
+        GLES20.glBindAttribLocation(program, 1, "aTexCoord");
+        GLES20.glLinkProgram(program);
+        int[] linked = new int[1];
+        GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, linked, 0);
+        GLES20.glDeleteShader(vertexShader);
+        GLES20.glDeleteShader(fragmentShader);
+        if (linked[0] == 0) {
+            String log = GLES20.glGetProgramInfoLog(program);
+            GLES20.glDeleteProgram(program);
+            throw new RuntimeException("GL program link failed: " + log);
+        }
+        mProgram = program;
+        mPosLoc = 0;
+        mTexLoc = 1;
+        mTextureLoc = GLES20.glGetUniformLocation(program, "uTexture");
+        int[] textures = new int[1];
+        GLES20.glGenTextures(1, textures, 0);
+        mTextureId = textures[0];
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTextureId);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST);
+        GLES20.glDisable(GLES20.GL_BLEND);
+        GLES20.glDisable(GLES20.GL_CULL_FACE);
+        mQuadBuffer = ByteBuffer.allocateDirect(QUAD.length * 4)
+                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+        mQuadBuffer.put(QUAD);
+        mQuadBuffer.position(0);
+    }
+
+    private static int loadShader(int type, String source) {
+        int shader = GLES20.glCreateShader(type);
+        if (shader == 0) throw new RuntimeException("Could not create GL shader");
+        GLES20.glShaderSource(shader, source);
+        GLES20.glCompileShader(shader);
+        int[] compiled = new int[1];
+        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0);
+        if (compiled[0] == 0) {
+            String log = GLES20.glGetShaderInfoLog(shader);
+            GLES20.glDeleteShader(shader);
+            throw new RuntimeException("GL shader compile failed: " + log);
+        }
+        return shader;
+    }
+
+    private void cleanupCodecAndEgl() {
+        releaseEgl();
+        if (mCodec != null) {
+            try {
+                mCodec.stop();
+            } catch (Throwable ignored) {
+            }
+            try {
+                mCodec.release();
+            } catch (Throwable ignored) {
+            }
+            mCodec = null;
+        }
+        if (mInputSurface != null) {
+            try {
+                mInputSurface.release();
+            } catch (Throwable ignored) {
+            }
+            mInputSurface = null;
+        }
+        if (mMuxer != null) {
+            try {
+                if (mMuxerStarted) mMuxer.stop();
+            } catch (Throwable ignored) {
+            }
+            try {
+                mMuxer.release();
+            } catch (Throwable ignored) {
+            }
+            mMuxer = null;
+            mMuxerStarted = false;
+        }
+    }
+
+    private void releaseEgl() {
+        if (mEglDisplay != EGL14.EGL_NO_DISPLAY) {
+            // Delete GL objects while their context is still current; the context
+            // teardown below releases anything left behind anyway.
+            if (mEglContext != EGL14.EGL_NO_CONTEXT) {
+                try {
+                    if (mProgram != 0) {
+                        GLES20.glDeleteProgram(mProgram);
+                        mProgram = 0;
+                    }
+                    if (mTextureId != 0) {
+                        GLES20.glDeleteTextures(1, new int[]{mTextureId}, 0);
+                        mTextureId = 0;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            EGL14.eglMakeCurrent(mEglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE,
+                    EGL14.EGL_NO_CONTEXT);
+            if (mEglSurface != EGL14.EGL_NO_SURFACE) {
+                EGL14.eglDestroySurface(mEglDisplay, mEglSurface);
+                mEglSurface = EGL14.EGL_NO_SURFACE;
+            }
+            if (mEglContext != EGL14.EGL_NO_CONTEXT) {
+                EGL14.eglDestroyContext(mEglDisplay, mEglContext);
+                mEglContext = EGL14.EGL_NO_CONTEXT;
+            }
+            EGL14.eglReleaseThread();
+            EGL14.eglTerminate(mEglDisplay);
+            mEglDisplay = EGL14.EGL_NO_DISPLAY;
+        } else {
+            mProgram = 0;
+            mTextureId = 0;
+        }
+    }
+}

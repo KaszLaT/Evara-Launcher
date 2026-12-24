@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
@@ -94,6 +95,8 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     /* Surface ready listener, used by the activity to launch minecraft */
     SurfaceReadyListener mSurfaceReadyListener = null;
     final Object mSurfaceReadyListenerLock = new Object();
+    /* Notified when the rendering surface goes away (used to finalize a recording). */
+    private Runnable mSurfaceLostListener = null;
     /* View holding the surface, either a SurfaceView or a TextureView */
     View mSurface;
     Surface mNativeSurface;
@@ -186,6 +189,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                 public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
                     clearSurfaceFrameRate(holder.getSurface());
                     net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(false);
+                    notifySurfaceLost();
                     /*
                     Surface recreation in SurfaceView happens very often. When tabbing back in from
                     out, when minimizing floating window, when turning into floating window, etc.
@@ -229,6 +233,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
                     clearSurfaceFrameRate(mNativeSurface);
                     net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setSurfaceAttached(false);
                     net.kdt.pojavlaunch.customcontrols.mouse.CustomCursorRenderer.setCursorVisible(false);
+                    notifySurfaceLost();
                     /*
                     Surface recreation in TextureView can only really happen once, when turning
                     into a floating window. Subsequent turns to floating window no longer trigger
@@ -626,6 +631,19 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     /** A small interface called when the listener is ready for the first time */
     public interface SurfaceReadyListener {
         void isReady();
+    }
+
+    public void setSurfaceLostListener(@Nullable Runnable listener) {
+        mSurfaceLostListener = listener;
+    }
+
+    private void notifySurfaceLost() {
+        Runnable listener = mSurfaceLostListener;
+        if (listener != null) {
+            try {
+                listener.run();
+            } catch (Throwable ignored) {}
+        }
     }
 
     public void setSurfaceReadyListener(SurfaceReadyListener listener){

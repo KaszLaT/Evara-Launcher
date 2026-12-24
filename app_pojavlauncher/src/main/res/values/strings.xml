@@ -129,6 +129,7 @@
     <string name="control_mouse">Mouse</string>
     <string name="control_mouseoff">Mouse: off</string>
     <string name="control_mouseon">Mouse: on </string>
+    <string name="control_clean_recorder">Clean recorder</string>
 
     <!-- MainActivity: Menu advanced controls -->
     <string name="control_forceclose">Force close</string>
@@ -656,6 +657,8 @@ Third-party components (GL4ES, MobileGlues, ANGLE, Zink/Mesa, LWJGL, OpenJDK, SD
     <string name="quick_setting_load_controls">Load controls</string>
     <string name="quick_setting_load_controls_summary">Reload a controls JSON from controlmap</string>
     <string name="quick_setting_load_controls_loaded">Loaded %1$s</string>
+    <string name="quick_setting_recorder">Clean game recorder</string>
+    <string name="quick_setting_recorder_summary">Clean game only · no buttons or overlays</string>
     <string name="create_bta_profile">Create \"Better than Adventure!\" profile</string>
     <string name="select_bta_version">Select \"Better than Adventure!\" version</string>
     <string name="bta_installer_available_versions">Supported BTA versions</string>

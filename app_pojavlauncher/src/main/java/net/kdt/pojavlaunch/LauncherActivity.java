@@ -846,11 +846,11 @@ public class LauncherActivity extends BaseActivity {
     }
 
     // ── V4 top bar / backdrop state ─────────────────────────────────────────
-    // Playback order: Record...~7 (second), Record...~6 (third), backgroundfirstbest (first).
+    // Playback order: backgroundfirstbest (first) -> Record...~6 (second) -> Record...~7 (third).
     private static final int[] BG_VIDEO_RES = {
-            R.raw.evara_bg_v4_1,
+            R.raw.evara_bg_v4_2,
             R.raw.evara_bg_v4_3,
-            R.raw.evara_bg_v4_2
+            R.raw.evara_bg_v4_1
     };
 
     private TextureView mBgVideo;

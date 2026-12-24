@@ -66,6 +66,9 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import android.content.SharedPreferences;
 import android.widget.TextView;
 import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
+import net.kdt.pojavlaunch.prefs.SharedSettings;
+import net.kdt.pojavlaunch.recorder.GameViewRecorder;
+import net.kdt.pojavlaunch.recorder.RecorderConfig;
 import net.kdt.pojavlaunch.services.GameService;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
@@ -120,7 +123,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private QuickSettingSideDialog mQuickSettingSideDialog;
     private net.kdt.pojavlaunch.performance.AndroidGameStateController mGameStateController;
     private boolean mFirstGameFramePresented;
-    private final Runnable mFirstFrameWatcher=new Runnable(){@Override public void run(){if(isFinishing()||isDestroyed()||mFirstGameFramePresented)return;long frames=net.kdt.pojavlaunch.utils.FpsCounter.getTotalPresents();if(frames>0){mFirstGameFramePresented=true;if(mGameStateController!=null)mGameStateController.playing();if(mBootLog!=null)mBootLog.onGameVisible();return;}Tools.MAIN_HANDLER.postDelayed(this,250L);}};
+    private GameViewRecorder mGameRecorder;
+    private GameViewRecorder.State mLastRecorderState = GameViewRecorder.State.IDLE;
+    private final Runnable mFirstFrameWatcher=new Runnable(){@Override public void run(){if(isFinishing()||isDestroyed()||mFirstGameFramePresented)return;long frames=net.kdt.pojavlaunch.utils.FpsCounter.getTotalPresents();if(frames>0){mFirstGameFramePresented=true;if(mGameStateController!=null)mGameStateController.playing();if(mBootLog!=null)mBootLog.onGameVisible();maybeStartArmedRecording();return;}Tools.MAIN_HANDLER.postDelayed(this,250L);}};
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -132,6 +137,18 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionCreate(this);
+        mGameRecorder = new GameViewRecorder(getApplicationContext(), new GameViewRecorder.Listener() {
+            @Override
+            public void onStateChanged() {
+                onGameRecorderStateChanged();
+            }
+
+            @Override
+            public void onFinished(@androidx.annotation.Nullable String savedLocation,
+                                   @androidx.annotation.Nullable String error) {
+                onGameRecorderFinished(savedLocation, error);
+            }
+        });
         Tools.MAIN_HANDLER.post(mFirstFrameWatcher);
         if (LauncherPreferences.PREF_GAMEPAD_SDL_PASSTHRU) {
             // TODO: Use lower level HID capture that needs a dialogue box from the user for the
@@ -190,6 +207,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
         initLayout(R.layout.activity_basemain);
+        if (minecraftGLView != null) minecraftGLView.setSurfaceLostListener(this::onGameSurfaceLost);
         CallbackBridge.addGrabListener(touchpad);
         CallbackBridge.addGrabListener(minecraftGLView);
 
@@ -332,11 +350,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             "Type a key the on-screen pad lacks",
                             "Resolution, gyro, mouse, gestures",
                             "Edit / move / resize on-screen controls",
-                            "Resource packs & shaders without leaving"
+                            "Resource packs & shaders without leaving",
+                            "Record only the clean game picture, no buttons or overlays"
                     },
                     new int[]{
                             R.drawable.ic_igm_power, R.drawable.ic_igm_terminal, R.drawable.ic_igm_keyboard,
-                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs
+                            R.drawable.ic_igm_sliders, R.drawable.ic_igm_controls, R.drawable.ic_igm_packs,
+                            R.drawable.ic_setting_cat_recorder
                     }, 0);
             setupInGameDrawerChrome();
             gameActionClickListener = (parent, view, position, id) -> {
@@ -349,6 +369,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
                     case 5: openResourceBrowser(); break; // user req: packs/shaders without leaving the game
+                    case 6: toggleGameRecording(); break; // built-in clean game-view recorder
                 }
                 drawerLayout.closeDrawers();
             };
@@ -470,6 +491,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        // Finalize any active clean recording when the game leaves the foreground.
+        stopGameRecording();
         // Never let a macro sequence keep injecting keys once the game loses
         // foreground focus or the activity is torn down.
         MacroExecutor.cancelAll();
@@ -510,6 +533,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
+        if (mGameRecorder != null) mGameRecorder.release();
         MacroExecutor.cancelAll();
         super.onDestroy();
         DiscordPresenceManager.get(this).setBrowsing();
@@ -1142,9 +1166,187 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     mControlLayout.openLoadDialog(() ->
                             mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE));
                 }
+
+                @Override
+                public void onRecorderToggleRequested() {
+                    toggleGameRecording();
+                }
+
+                @Override
+                public String getRecorderPillText() {
+                    GameViewRecorder.State state = mGameRecorder != null
+                            ? mGameRecorder.getState() : GameViewRecorder.State.IDLE;
+                    switch (state) {
+                        case STARTING: return "\u2026";
+                        case RECORDING: return "STOP";
+                        case STOPPING: return "SAVE\u2026";
+                        default: return canStartGameRecording() ? "START" : "WAIT";
+                    }
+                }
+
+                @Override
+                public String getRecorderSummaryText() {
+                    if (mGameRecorder == null) return getString(R.string.quick_setting_recorder_summary);
+                    try {
+                        RecorderConfig config = RecorderConfig.fromPreferences(
+                                LauncherPreferences.DEFAULT_PREF);
+                        switch (mGameRecorder.getState()) {
+                            case STARTING:
+                                return "Starting clean recording\u2026";
+                            case RECORDING:
+                                return "Clean game only \u00b7 " + config.label();
+                            case STOPPING:
+                                return "Finishing clip\u2026";
+                            default: {
+                                String err = mGameRecorder.getLastError();
+                                if (err != null && !err.trim().isEmpty()) return err;
+                                String saved = mGameRecorder.getLastSavedLocation();
+                                if (saved != null && !saved.trim().isEmpty()) {
+                                    return "Saved \u00b7 " + saved;
+                                }
+                                return "Clean game only \u00b7 " + config.label() + " \u00b7 no overlays";
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                        return getString(R.string.quick_setting_recorder_summary);
+                    }
+                }
+
+                @Override
+                public boolean isRecorderToggleEnabled() {
+                    if (mGameRecorder == null) return false;
+                    GameViewRecorder.State state = mGameRecorder.getState();
+                    if (state == GameViewRecorder.State.RECORDING) return true;
+                    if (state != GameViewRecorder.State.IDLE) return false;
+                    return canStartGameRecording();
+                }
             };
         }
         mQuickSettingSideDialog.appear(true);
+        mQuickSettingSideDialog.refreshRecorderUi();
+    }
+
+    /** True when the game owns a capture-capable rendering surface right now. */
+    private boolean canStartGameRecording() {
+        if (minecraftGLView == null) return false;
+        View target = minecraftGLView.getSurfaceView();
+        if (target == null) return false;
+        if (target instanceof android.view.SurfaceView) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false;
+            android.view.SurfaceHolder holder = ((android.view.SurfaceView) target).getHolder();
+            android.view.Surface surface = holder != null ? holder.getSurface() : null;
+            return surface != null && surface.isValid();
+        }
+        if (target instanceof android.view.TextureView) {
+            return ((android.view.TextureView) target).isAvailable();
+        }
+        return false;
+    }
+
+    /**
+     * Starts the built-in clean recorder on the game's own rendering surface.
+     * Only that surface is captured, so on-screen controls, touch indicators,
+     * HUD chips, the drawer and settings never appear in the video.
+     */
+    private void startGameRecording() {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            runOnUiThread(this::startGameRecording);
+            return;
+        }
+        if (isFinishing() || isDestroyed()) return;
+        if (mGameRecorder == null || minecraftGLView == null) return;
+        if (mGameRecorder.isActive()) return;
+
+        View target = minecraftGLView.getSurfaceView();
+        if (target == null) {
+            Toast.makeText(this, "The game view is not ready yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            SharedSettings.syncIntoPreferences(getApplicationContext());
+        } catch (Throwable ignored) {}
+        RecorderConfig config = RecorderConfig.fromPreferences(LauncherPreferences.DEFAULT_PREF);
+        int width = CallbackBridge.windowWidth;
+        int height = CallbackBridge.windowHeight;
+        if (width <= 0 || height <= 0) {
+            width = target.getWidth();
+            height = target.getHeight();
+        }
+        if (!mGameRecorder.start(target, width, height, config)) {
+            String error = mGameRecorder.getLastError();
+            Toast.makeText(this, error != null ? error : "Could not start the recorder",
+                    Toast.LENGTH_LONG).show();
+        }
+        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+    }
+
+    /** Stops an active clean recording; the MP4 is finalized asynchronously. */
+    private void stopGameRecording() {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            runOnUiThread(this::stopGameRecording);
+            return;
+        }
+        if (mGameRecorder != null && mGameRecorder.isActive() && !mGameRecorder.isStopping()) {
+            mGameRecorder.stop();
+        }
+        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+    }
+
+    private void toggleGameRecording() {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            runOnUiThread(this::toggleGameRecording);
+            return;
+        }
+        if (mGameRecorder == null) return;
+        GameViewRecorder.State state = mGameRecorder.getState();
+        if (state == GameViewRecorder.State.IDLE) {
+            startGameRecording();
+        } else if (state == GameViewRecorder.State.RECORDING
+                || state == GameViewRecorder.State.STARTING) {
+            stopGameRecording();
+        }
+    }
+
+    /** One-shot auto-start: armed in Settings for this launch, cleared as soon as it runs. */
+    private void maybeStartArmedRecording() {
+        if (isFinishing() || isDestroyed() || mGameRecorder == null) return;
+        try {
+            SharedSettings.syncIntoPreferences(getApplicationContext());
+        } catch (Throwable ignored) {}
+        boolean armed = LauncherPreferences.DEFAULT_PREF != null
+                && LauncherPreferences.DEFAULT_PREF.getBoolean(RecorderConfig.PREF_ARM, false);
+        if (!armed) return;
+        SharedSettings.putBoolean(getApplicationContext(), RecorderConfig.PREF_ARM, false);
+        startGameRecording();
+    }
+
+    private void onGameRecorderStateChanged() {
+        GameViewRecorder.State state = mGameRecorder != null
+                ? mGameRecorder.getState() : GameViewRecorder.State.IDLE;
+        if (state == GameViewRecorder.State.RECORDING
+                && mLastRecorderState != GameViewRecorder.State.RECORDING) {
+            Toast.makeText(this, "Recording clean game view", Toast.LENGTH_SHORT).show();
+        }
+        mLastRecorderState = state;
+        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+    }
+
+    private void onGameRecorderFinished(@androidx.annotation.Nullable String savedLocation,
+                                        @androidx.annotation.Nullable String error) {
+        mLastRecorderState = GameViewRecorder.State.IDLE;
+        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+        if (isFinishing() || isDestroyed()) return;
+        if (savedLocation != null) {
+            Toast.makeText(this, "Saved to " + savedLocation, Toast.LENGTH_LONG).show();
+        } else if (error != null) {
+            Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, "Recording cancelled", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void onGameSurfaceLost() {
+        if (mGameRecorder != null && mGameRecorder.isActive()) stopGameRecording();
     }
 
     public static void toggleMouse(Context ctx) {

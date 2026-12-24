@@ -75,6 +75,10 @@ public final class SharedSettings {
             "control_style_toggled_color",
             "control_style_toggled_alpha",
             "control_style_toggle_dot",
+            // built-in clean game recorder (launcher Settings + in-game quick settings)
+            "recorder_quality",
+            "recorder_fps",
+            "recorder_arm",
     };
 
     private SharedSettings() {}

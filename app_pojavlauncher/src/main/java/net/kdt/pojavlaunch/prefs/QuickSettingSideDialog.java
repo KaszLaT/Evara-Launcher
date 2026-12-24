@@ -34,6 +34,8 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private Switch mGyroSwitch, mGyroXSwitch, mGyroYSwitch, mGestureSwitch, mMouseGrabSwitch;
     private Switch mOsdMemSwitch; // CS On-Screen Display (user req)
+    private View mRecorderRow;
+    private TextView mRecorderSummary, mRecorderPill;
     private CustomSeekbar mGyroSensitivityBar, mMouseSpeedBar, mGestureDelayBar, mResolutionBar;
     private TextView mGyroSensitivityText, mGyroSensitivityDisplayText, mMouseSpeedText, mGestureDelayText, mGestureDelayDisplayText, mResolutionText;
 
@@ -64,6 +66,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         Tools.runOnUiThread(() -> {
             this.setupListeners();
             this.updateGyroCompatibility();
+            this.refreshRecorderUi();
         });
     }
 
@@ -105,6 +108,18 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mGestureDelayText = mDialogContent.findViewById(R.id.editGestureDelay_textView_percent);
         mGestureDelayDisplayText = mDialogContent.findViewById(R.id.editGestureDelay_textView);
         mResolutionText = mDialogContent.findViewById(R.id.editResolution_textView_percent);
+
+        // Built-in clean game recorder (captures only the game surface).
+        mRecorderRow = mDialogContent.findViewById(R.id.qs_recorder_toggle);
+        mRecorderSummary = mDialogContent.findViewById(R.id.qs_recorder_summary);
+        mRecorderPill = mDialogContent.findViewById(R.id.qs_recorder_pill);
+        if (mRecorderRow != null) {
+            mRecorderRow.setOnClickListener(v -> {
+                if (!isRecorderToggleEnabled()) return;
+                onRecorderToggleRequested();
+                refreshRecorderUi();
+            });
+        }
 
         View loadControls = mDialogContent.findViewById(R.id.qs_load_controls);
         if (loadControls != null) {
@@ -286,6 +301,19 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mMouseSpeedBar.setOnSeekBarChangeListener(null);
         mGestureDelayBar.setOnSeekBarChangeListener(null);
         mResolutionBar.setOnSeekBarChangeListener(null);
+        if (mRecorderRow != null) mRecorderRow.setOnClickListener(null);
+    }
+
+    /** Refreshes the recorder row from the game activity's live state. */
+    public void refreshRecorderUi() {
+        if (mRecorderRow == null) return;
+        try {
+            boolean enabled = isRecorderToggleEnabled();
+            mRecorderRow.setEnabled(enabled);
+            mRecorderRow.setAlpha(enabled ? 1f : 0.72f);
+            if (mRecorderPill != null) mRecorderPill.setText(getRecorderPillText());
+            if (mRecorderSummary != null) mRecorderSummary.setText(getRecorderSummaryText());
+        } catch (Throwable ignored) {}
     }
 
     private void setupCancelButton() {
@@ -319,6 +347,18 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     /** Called when the user asks for the Custom Controls load picker from quick settings. */
     public abstract void onLoadControlsRequested();
+
+    /** Called when the user taps the built-in clean recorder row. */
+    public abstract void onRecorderToggleRequested();
+
+    /** Pill text for the recorder row (START / STOP / SAVE…). */
+    public abstract String getRecorderPillText();
+
+    /** One-line live status/config summary for the recorder row. */
+    public abstract String getRecorderSummaryText();
+
+    /** Whether tapping the recorder row should do something right now. */
+    public abstract boolean isRecorderToggleEnabled();
 
     /** Called when the resolution is changed. Use {@link LauncherPreferences#PREF_SCALE_FACTOR} */
     public abstract void onResolutionChanged();

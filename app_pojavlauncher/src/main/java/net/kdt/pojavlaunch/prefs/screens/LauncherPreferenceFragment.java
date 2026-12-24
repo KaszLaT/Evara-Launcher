@@ -91,7 +91,8 @@ public class LauncherPreferenceFragment extends Fragment {
     private final java.util.Set<String> mAnimatedSettingIcons = new java.util.HashSet<>();
     private static final String[] ALL_CATEGORIES = {
             "Launcher Customisation", "Launcher Settings", "Video & Graphics", "All Controls", "Java Runtime",
-            "Audio", "Account", "Experimental", "Maintenance", "Miscellaneous", "Sponsors", "Performance"};
+            "Audio", "Account", "Experimental", "Maintenance", "Miscellaneous", "Sponsors", "Performance",
+            "Recorder"};
 
     // ── Settings v6 · PLAIN SETTINGS ──────────────────────────────────────
     // Four short pages (General / Game / Display / Controls) hold ONLY the
@@ -396,6 +397,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Miscellaneous": return R.drawable.ic_settings_misc;
             case "Sponsors": return R.drawable.ic_infrawire_mark_white;
             case "Performance": return R.drawable.ic_settings_performance;
+            case "Recorder": return R.drawable.ic_setting_cat_recorder;
             default: return R.drawable.ic_menu_settings;
         }
     }
@@ -579,6 +581,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 return "Official partners who keep EVARA fast, free, and professionally backed.";
             case "Performance":
                 return "Live FPS, memory telemetry and low-pause runtime tuning for steadier gameplay.";
+            case "Recorder":
+                return "Clean game capture — quality, frame rate, launch arming and live status.";
             default:
                 return "Premium launcher settings tailored for a mobile Minecraft experience.";
         }
@@ -603,6 +607,7 @@ public class LauncherPreferenceFragment extends Fragment {
             case "Miscellaneous": return "EXTRA";
             case "Sponsors": return "PARTNER";
             case "Performance": return "LIVE";
+            case "Recorder": return "REC";
             default: return "PAGE";
         }
     }
@@ -620,6 +625,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 "Display", "Resolution, VSync, FSR", "Display"));
         rootItems.add(new SettingItem("cat_controls", SettingItem.TYPE_CATEGORY_LINK,
                 "Controls", "Buttons, mouse, gyro, gamepad", "Controls"));
+        rootItems.add(new SettingItem("cat_recorder", SettingItem.TYPE_CATEGORY_LINK,
+                "Recorder", "Clean game capture · no controls or overlays", "Recorder"));
         rootItems.add(new SettingItem("cat_advanced", SettingItem.TYPE_CATEGORY_LINK,
                 "Advanced", "Everything else", "Advanced"));
         return rootItems;
@@ -629,7 +636,33 @@ public class LauncherPreferenceFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (mAdapter != null) {
-            mAdapter.notifyDataSetChanged();
+            if ("Recorder".equals(mCategoryName)) {
+                // Pull fresh cross-process values first (the game consumes the one-shot
+                // "record next launch" switch and may have changed quality/fps), then
+                // rebuild the page so the rows and live status all agree.
+                try {
+                    net.kdt.pojavlaunch.prefs.SharedSettings.syncIntoPreferences(requireContext());
+                    SharedPreferences mainPrefs = requireContext().getSharedPreferences(
+                            "cslauncher_settings", Context.MODE_PRIVATE);
+                    java.util.Map<String, ?> mainValues = mainPrefs.getAll();
+                    SharedPreferences.Editor draftEd = mDraftPrefs.edit();
+                    for (String key : new String[]{
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_QUALITY,
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_FPS,
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_ARM}) {
+                        Object value = mainValues.get(key);
+                        if (value instanceof Boolean) draftEd.putBoolean(key, (Boolean) value);
+                        else if (value instanceof String) draftEd.putString(key, (String) value);
+                        else draftEd.remove(key);
+                    }
+                    draftEd.apply();
+                    mAdapter.replaceCategories(buildCurrentCategories());
+                } catch (Throwable ignored) {
+                    mAdapter.notifyDataSetChanged();
+                }
+            } else {
+                mAdapter.notifyDataSetChanged();
+            }
         }
         updateSaveBar();
     }
@@ -1217,6 +1250,63 @@ public class LauncherPreferenceFragment extends Fragment {
                                     net.kdt.pojavlaunch.sponsor.InfrawirePartner.URL_SUPPORT)));
                     categories.add(new SettingCategory("Official Sponsors", sponsorItems));
                     break;
+
+                case "Recorder": {
+                    List<SettingItem> recorderItems = new ArrayList<>();
+                    String recorderStatus;
+                    try {
+                        recorderStatus = net.kdt.pojavlaunch.recorder.GameViewRecorder
+                                .describeStatus(getContext());
+                    } catch (Throwable t) {
+                        recorderStatus = "Idle · clips save to Movies/Evara";
+                    }
+                    recorderItems.add(new SettingItem("recorder_status",
+                            SettingItem.TYPE_INFO,
+                            "Recorder status",
+                            recorderStatus,
+                            null));
+                    recorderItems.add(new SettingItem(
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_QUALITY,
+                            SettingItem.TYPE_DROPDOWN,
+                            "Recording quality",
+                            "Resolution of the saved clip. It never upscales past the game's own resolution.",
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.DEFAULT_QUALITY)
+                            .setDropdownOptions(
+                                    net.kdt.pojavlaunch.recorder.RecorderConfig.QUALITY_LABELS,
+                                    net.kdt.pojavlaunch.recorder.RecorderConfig.QUALITY_VALUES));
+                    recorderItems.add(new SettingItem(
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_FPS,
+                            SettingItem.TYPE_DROPDOWN,
+                            "Recording frame rate",
+                            "30 fps keeps the game lightest; 60 fps captures smoother motion.",
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.DEFAULT_FPS)
+                            .setDropdownOptions(
+                                    net.kdt.pojavlaunch.recorder.RecorderConfig.FPS_LABELS,
+                                    net.kdt.pojavlaunch.recorder.RecorderConfig.FPS_VALUES));
+                    recorderItems.add(new SettingItem(
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_ARM,
+                            SettingItem.TYPE_SWITCH,
+                            "Record next launch",
+                            "Start clean recording automatically when the next game picture appears. Clears itself once started; recording stops when you leave the game.",
+                            false));
+                    recorderItems.add(new SettingItem("recorder_how_it_works",
+                            SettingItem.TYPE_INFO,
+                            "Clean game picture only",
+                            "Records only the game's own surface; buttons, HUD, drawer and Settings never appear.",
+                            null));
+                    recorderItems.add(new SettingItem("recorder_where_clips_go",
+                            SettingItem.TYPE_INFO,
+                            "Where clips go",
+                            "MP4 files save to Movies/Evara. Start or stop while playing from Quick settings.",
+                            null));
+                    recorderItems.add(new SettingItem("recorder_compatibility",
+                            SettingItem.TYPE_INFO,
+                            "Compatibility",
+                            "SurfaceView capture needs Android 7.0+. On Android 5–6, turn off Alternate Surface.",
+                            null));
+                    categories.add(new SettingCategory("Recorder", recorderItems));
+                    break;
+                }
             }
     }
 
