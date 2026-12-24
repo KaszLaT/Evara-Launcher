@@ -37,7 +37,7 @@ public final class CsClientCatalog {
 
     public static List<VersionEntry> fetchLatestByMinecraft() {
         List<VersionEntry> out=new ArrayList<>();
-        out.add(bundled("1.21.11","1.8.0+1.21.11","0.19.3","evara-1.8.0+1.21.11.jar","41941deda977d8ec2bf74c2811c2a91a031e26abaa6e183bbad52d4878b9f799"));
+        out.add(bundled("1.21.11","2.0.0","0.19.3","evara-1.8.0+1.21.11.jar","830a0b58e6cd8aa33ebf29cdf32009333bc3197addb5cb350b59048f36ca7995"));
         return out;
     }
     private static VersionEntry bundled(String mc,String build,String loader,String file,String sha){VersionEntry e=new VersionEntry();e.minecraft=mc;e.versionId="evara-client-"+build;e.build=build;e.name="Evara Client";e.fileName=file;e.assetPath="components/cs_client/"+file;e.sha256=sha;e.minimumLoader=loader;return e;}

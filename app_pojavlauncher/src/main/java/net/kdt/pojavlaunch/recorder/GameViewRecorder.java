@@ -1,7 +1,10 @@
 package net.kdt.pojavlaunch.recorder;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.media.projection.MediaProjection;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -16,8 +19,10 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import net.kdt.pojavlaunch.prefs.CrossProcessState;
+import net.kdt.pojavlaunch.services.RecorderProjectionService;
 
 import org.json.JSONObject;
 
@@ -63,6 +68,12 @@ public final class GameViewRecorder {
     public interface Listener {
         /** State transition on the main thread. */
         void onStateChanged();
+
+        /**
+         * User-facing notice about optional audio capture (e.g. audio capture
+         * is unavailable and the clip is being recorded video-only). Main thread.
+         */
+        void onAudioNotice(@NonNull String message);
 
         /**
          * Final result on the main thread. {@code savedLocation} is non-null
@@ -121,17 +132,30 @@ public final class GameViewRecorder {
         return mLastSavedLocation;
     }
 
+    /** True while the active recording is actually capturing game audio. */
+    public boolean isActiveAudio() {
+        Session session = mSession;
+        return session != null && session.audioActive && session.audioWarning == null;
+    }
+
+    @Nullable
+    public String getActiveAudioWarning() {
+        Session session = mSession;
+        return session != null ? session.audioWarning : null;
+    }
+
     /**
      * Starts a recording session. Must be called on the main thread.
      *
      * @param sourceView  the game's own surface view (not the control layout)
      * @param sourceWidth  game surface width in pixels
      * @param sourceHeight game surface height in pixels
-     * @param config       chosen quality/fps
+     * @param config       chosen quality/fps/audio options
+     * @param projection   user-consented MediaProjection when config.audio is true
      * @return true if the session was created and the encoder is starting
      */
     public boolean start(@NonNull View sourceView, int sourceWidth, int sourceHeight,
-                         @NonNull RecorderConfig config) {
+                         @NonNull RecorderConfig config, @Nullable MediaProjection projection) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             throw new IllegalStateException("GameViewRecorder.start must run on the main thread");
         }
@@ -140,6 +164,23 @@ public final class GameViewRecorder {
             return false;
         }
         mLastError = null;
+
+        if (config.audio) {
+            if (!RecorderAudio.isSupported()) {
+                mLastError = "Game audio recording needs Android 10+. "
+                        + "Turn off Record game audio in Recorder settings for video only.";
+                return false;
+            }
+            if (projection == null) {
+                mLastError = "Screen capture permission is required to record game audio";
+                return false;
+            }
+            if (ContextCompat.checkSelfPermission(mAppContext, Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                mLastError = "Microphone permission is required to record game audio";
+                return false;
+            }
+        }
 
         final boolean surfaceView = sourceView instanceof SurfaceView;
         if (surfaceView) {
@@ -191,7 +232,7 @@ public final class GameViewRecorder {
                 "evara_recording_" + System.currentTimeMillis() + "_" + (++mSessionCounter) + ".mp4");
 
         Session session = new Session(sourceView, surfaceView, targetWidth, targetHeight,
-                config.fps, bitrate, tempFile);
+                config.fps, bitrate, tempFile, config.audio, projection);
         try {
             session.initialize();
         } catch (Throwable t) {
@@ -229,19 +270,36 @@ public final class GameViewRecorder {
         mListener = null;
     }
 
-    private void handleEncoderReady(Session session) {
+    private void handleEncoderReady(Session session, boolean audioActive,
+                                    @Nullable String audioWarning) {
         if (mSession != session) return;
         if (mState != State.STARTING) return; // stop requested while starting
         mState = State.RECORDING;
+        session.audioActive = audioActive && audioWarning == null;
+        session.audioWarning = audioWarning;
         session.startTicks();
         writeStatus("recording", session.describeActive());
         notifyStateChanged();
+        if (audioWarning != null && !audioWarning.trim().isEmpty()) {
+            notifyAudioNotice(audioWarning);
+        }
+    }
+
+    private void handleAudioWarning(Session session, @NonNull String warning) {
+        if (mSession != session) return;
+        if (mState != State.RECORDING) return;
+        session.audioActive = false;
+        session.audioWarning = warning;
+        writeStatus("recording", session.describeActive());
+        notifyStateChanged();
+        notifyAudioNotice(warning);
     }
 
     private void handleEncoderFinished(Session session, @Nullable String savedLocation,
                                        @Nullable String error) {
         if (mSession != session) return;
         session.shutdownCapture();
+        session.releaseProjection();
         mSession = null;
         mState = State.IDLE;
         mLastSavedLocation = savedLocation;
@@ -281,6 +339,11 @@ public final class GameViewRecorder {
     private void notifyStateChanged() {
         Listener listener = mListener;
         if (listener != null) listener.onStateChanged();
+    }
+
+    private void notifyAudioNotice(@NonNull String message) {
+        Listener listener = mListener;
+        if (listener != null) listener.onAudioNotice(message);
     }
 
     private void writeStatus(String state, String message) {
@@ -331,6 +394,11 @@ public final class GameViewRecorder {
         final int bitrate;
         final File tempFile;
         final long frameIntervalMs;
+        final boolean audioRequested;
+        @Nullable MediaProjection projection;
+        boolean projectionReleased;
+        volatile boolean audioActive;
+        @Nullable volatile String audioWarning;
 
         final ArrayBlockingQueue<RecorderEncoder.Frame> frames =
                 new ArrayBlockingQueue<>(ENCODER_QUEUE_CAPACITY);
@@ -368,7 +436,8 @@ public final class GameViewRecorder {
         };
 
         Session(View sourceView, boolean isSurfaceView, int width, int height, int fps,
-                int bitrate, File tempFile) {
+                int bitrate, File tempFile, boolean audioRequested,
+                @Nullable MediaProjection projection) {
             this.sourceView = sourceView;
             this.isSurfaceView = isSurfaceView;
             this.width = width;
@@ -377,6 +446,8 @@ public final class GameViewRecorder {
             this.bitrate = bitrate;
             this.tempFile = tempFile;
             this.frameIntervalMs = Math.max(1L, 1000L / Math.max(1, fps));
+            this.audioRequested = audioRequested;
+            this.projection = projection;
         }
 
         void initialize() throws Exception {
@@ -392,13 +463,24 @@ public final class GameViewRecorder {
             captureHandler = new Handler(captureThread.getLooper());
 
             encoder = new RecorderEncoder(width, height, fps, bitrate, tempFile, mAppContext,
-                    frames, bitmapPool, new RecorderEncoder.Callback() {
+                    frames, bitmapPool, audioRequested, projection, new RecorderEncoder.Callback() {
                 @Override
-                public void onEncoderReady() {
+                public void onEncoderReady(final boolean audioActive,
+                                           @Nullable final String audioWarning) {
                     mMainHandler.post(new Runnable() {
                         @Override
                         public void run() {
-                            handleEncoderReady(Session.this);
+                            handleEncoderReady(Session.this, audioActive, audioWarning);
+                        }
+                    });
+                }
+
+                @Override
+                public void onAudioWarning(@NonNull final String warning) {
+                    mMainHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            handleAudioWarning(Session.this, warning);
                         }
                     });
                 }
@@ -437,7 +519,26 @@ public final class GameViewRecorder {
         }
 
         String describeActive() {
-            return "Recording clean game view · " + width + "×" + height + " · " + fps + " fps";
+            String audio = (audioRequested && audioActive && audioWarning == null)
+                    ? "with audio" : "video only";
+            return "Recording clean game view · " + width + "×" + height + " · " + fps
+                    + " fps · " + audio;
+        }
+
+        void releaseProjection() {
+            if (projectionReleased) return;
+            projectionReleased = true;
+            MediaProjection p = projection;
+            projection = null;
+            if (p == null) return;
+            try {
+                p.stop();
+            } catch (Throwable ignored) {
+            }
+            try {
+                RecorderProjectionService.stop(mAppContext);
+            } catch (Throwable ignored) {
+            }
         }
 
         void startTicks() {

@@ -282,6 +282,8 @@
     <string name="cs_notif_complete_title">Download complete</string>
     <string name="cs_notif_complete_text">%s finished successfully</string>
     <string name="cs_notif_game_title">Minecraft is running</string>
+    <string name="cs_notif_recorder_title">Recording game audio</string>
+    <string name="cs_notif_recorder_text">Evara clean recorder is capturing this game\'s sound</string>
     <string name="cs_notif_game_text">Session active — tap to return</string>
     <string name="cs_notif_game_big">Your session keeps running while the launcher is in the background.\nTap OPEN to jump straight back into the game, or TERMINATE to close it immediately.</string>
     <string name="cs_notif_open_launcher">Open launcher</string>

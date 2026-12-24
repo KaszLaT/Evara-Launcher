@@ -19,7 +19,7 @@ public final class CsLinks {
     /** Official Evara source, releases and issue tracker. */
     public static final String GITHUB = "https://github.com/KaszLaT/Evara-Launcher";
     /** Official Evara community Discord invite. */
-    public static final String DISCORD = "https://discord.gg/UXEFQeFhp";
+    public static final String DISCORD = "https://discord.gg/Uts98GthTh";
 
     private CsLinks() {}
 

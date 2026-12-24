@@ -13,10 +13,12 @@ import androidx.annotation.Nullable;
 public final class RecorderConfig {
     public static final String PREF_QUALITY = "recorder_quality";
     public static final String PREF_FPS = "recorder_fps";
+    public static final String PREF_AUDIO = "recorder_audio";
     public static final String PREF_ARM = "recorder_arm";
 
     public static final String DEFAULT_QUALITY = "720p";
     public static final String DEFAULT_FPS = "30";
+    public static final boolean DEFAULT_AUDIO = false;
 
     public static final String[] QUALITY_VALUES = {"540p", "720p", "1080p"};
     public static final String[] QUALITY_LABELS = {
@@ -34,21 +36,30 @@ public final class RecorderConfig {
     public final int fps;
     public final String qualityValue;
     public final String fpsValue;
+    public final boolean audio;
 
-    private RecorderConfig(int qualityHeight, int fps, String qualityValue, String fpsValue) {
+    private RecorderConfig(int qualityHeight, int fps, String qualityValue, String fpsValue,
+                           boolean audio) {
         this.qualityHeight = qualityHeight;
         this.fps = fps;
         this.qualityValue = qualityValue;
         this.fpsValue = fpsValue;
+        this.audio = audio;
     }
 
     public static RecorderConfig fromPreferences(@Nullable SharedPreferences prefs) {
         String quality = prefs != null ? prefs.getString(PREF_QUALITY, DEFAULT_QUALITY) : DEFAULT_QUALITY;
         String fps = prefs != null ? prefs.getString(PREF_FPS, DEFAULT_FPS) : DEFAULT_FPS;
-        return parse(quality, fps);
+        boolean audio = prefs != null && prefs.getBoolean(PREF_AUDIO, DEFAULT_AUDIO);
+        return parse(quality, fps, audio);
     }
 
     public static RecorderConfig parse(@Nullable String quality, @Nullable String fpsValue) {
+        return parse(quality, fpsValue, DEFAULT_AUDIO);
+    }
+
+    public static RecorderConfig parse(@Nullable String quality, @Nullable String fpsValue,
+                                       boolean audio) {
         String q = quality;
         if (!"540p".equals(q) && !"720p".equals(q) && !"1080p".equals(q)) q = DEFAULT_QUALITY;
         int height;
@@ -58,11 +69,20 @@ public final class RecorderConfig {
 
         String f = "60".equals(fpsValue) ? "60" : DEFAULT_FPS;
         int framesPerSecond = "60".equals(f) ? 60 : 30;
-        return new RecorderConfig(height, framesPerSecond, q, f);
+        return new RecorderConfig(height, framesPerSecond, q, f, audio);
+    }
+
+    public RecorderConfig withAudio(boolean audio) {
+        return new RecorderConfig(qualityHeight, fps, qualityValue, fpsValue, audio);
     }
 
     public String label() {
         return qualityValue + " · " + fps + " fps";
+    }
+
+    /** Short audio wording used in recorder summaries. */
+    public String audioLabel() {
+        return audio ? "with audio" : "video only";
     }
 
     /**
@@ -97,6 +117,6 @@ public final class RecorderConfig {
     @NonNull
     @Override
     public String toString() {
-        return "RecorderConfig{" + label() + "}";
+        return "RecorderConfig{" + label() + " · " + audioLabel() + "}";
     }
 }

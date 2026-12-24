@@ -11,6 +11,7 @@ import static org.lwjgl.glfw.CallbackBridge.sendKeyPress;
 import static org.lwjgl.glfw.CallbackBridge.windowHeight;
 import static org.lwjgl.glfw.CallbackBridge.windowWidth;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -19,12 +20,18 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.os.IBinder;
@@ -38,8 +45,11 @@ import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -70,6 +80,7 @@ import net.kdt.pojavlaunch.prefs.SharedSettings;
 import net.kdt.pojavlaunch.recorder.GameViewRecorder;
 import net.kdt.pojavlaunch.recorder.RecorderConfig;
 import net.kdt.pojavlaunch.services.GameService;
+import net.kdt.pojavlaunch.services.RecorderProjectionService;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
 import net.kdt.pojavlaunch.utils.TouchControllerUtils;
@@ -125,6 +136,27 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private boolean mFirstGameFramePresented;
     private GameViewRecorder mGameRecorder;
     private GameViewRecorder.State mLastRecorderState = GameViewRecorder.State.IDLE;
+    private ActivityResultLauncher<String> mRecorderAudioPermissionLauncher;
+    private ActivityResultLauncher<Intent> mRecorderProjectionLauncher;
+    private MediaProjection mRecorderProjection;
+    private MediaProjection.Callback mRecorderProjectionCallback;
+    private boolean mRecorderStartPending;
+    private boolean mRecorderAwaitingProjectionService;
+    @Nullable private RecorderConfig mPendingRecorderConfig;
+    private int mPendingProjectionResultCode = Activity.RESULT_CANCELED;
+    @Nullable private Intent mPendingProjectionData;
+    private final Runnable mRecorderServiceStartTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!mRecorderAwaitingProjectionService) return;
+            mRecorderAwaitingProjectionService = false;
+            resetRecorderStartFlow(true);
+            showRecorderAudioDialog("Audio recording unavailable",
+                    "Android did not allow the audio capture service to start. Recording was cancelled. "
+                            + "Turn off Record game audio in Recorder settings to record video only.",
+                    false);
+        }
+    };
     private final Runnable mFirstFrameWatcher=new Runnable(){@Override public void run(){if(isFinishing()||isDestroyed()||mFirstGameFramePresented)return;long frames=net.kdt.pojavlaunch.utils.FpsCounter.getTotalPresents();if(frames>0){mFirstGameFramePresented=true;if(mGameStateController!=null)mGameStateController.playing();if(mBootLog!=null)mBootLog.onGameVisible();maybeStartArmedRecording();return;}Tools.MAIN_HANDLER.postDelayed(this,250L);}};
 
     @Override
@@ -137,10 +169,22 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         net.kdt.pojavlaunch.performance.GameSessionState.markActive(this);
         mGameStateController=new net.kdt.pojavlaunch.performance.AndroidGameStateController(this);mGameStateController.loading();
         net.kdt.pojavlaunch.performance.PerformanceEngine.onSessionCreate(this);
+        mRecorderAudioPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                this::onRecorderAudioPermissionResult);
+        mRecorderProjectionLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> onRecorderProjectionResult(result.getResultCode(), result.getData()));
         mGameRecorder = new GameViewRecorder(getApplicationContext(), new GameViewRecorder.Listener() {
             @Override
             public void onStateChanged() {
                 onGameRecorderStateChanged();
+            }
+
+            @Override
+            public void onAudioNotice(@NonNull String message) {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
             }
 
             @Override
@@ -533,7 +577,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
-        if (mGameRecorder != null) mGameRecorder.release();
+        Tools.MAIN_HANDLER.removeCallbacks(mRecorderServiceStartTimeout);
+        mRecorderStartPending = false;
+        mRecorderAwaitingProjectionService = false;
+        mPendingRecorderConfig = null;
+        mPendingProjectionData = null;
+        boolean recorderActive = mGameRecorder != null && mGameRecorder.isActive();
+        if (recorderActive) {
+            // The recorder finalizes asynchronously and releases the projection/service itself.
+            detachRecorderProjectionCallback();
+            mGameRecorder.release();
+        } else {
+            if (mGameRecorder != null) mGameRecorder.release();
+            if (mRecorderProjection != null) releaseRecorderProjection(mRecorderProjection);
+            else RecorderProjectionService.stop(getApplicationContext());
+        }
         MacroExecutor.cancelAll();
         super.onDestroy();
         DiscordPresenceManager.get(this).setBrowsing();
@@ -1174,6 +1232,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
                 @Override
                 public String getRecorderPillText() {
+                    if (mRecorderStartPending) return "\u2026";
                     GameViewRecorder.State state = mGameRecorder != null
                             ? mGameRecorder.getState() : GameViewRecorder.State.IDLE;
                     switch (state) {
@@ -1190,11 +1249,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     try {
                         RecorderConfig config = RecorderConfig.fromPreferences(
                                 LauncherPreferences.DEFAULT_PREF);
+                        if (mRecorderStartPending) {
+                            return "Waiting for audio permission\u2026";
+                        }
                         switch (mGameRecorder.getState()) {
                             case STARTING:
-                                return "Starting clean recording\u2026";
+                                return config.audio
+                                        ? "Starting clean recording with audio\u2026"
+                                        : "Starting clean recording\u2026";
                             case RECORDING:
-                                return "Clean game only \u00b7 " + config.label();
+                                return "Clean game only \u00b7 " + config.label() + " \u00b7 "
+                                        + (mGameRecorder.isActiveAudio() ? "with audio" : "video only");
                             case STOPPING:
                                 return "Finishing clip\u2026";
                             default: {
@@ -1204,7 +1269,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                                 if (saved != null && !saved.trim().isEmpty()) {
                                     return "Saved \u00b7 " + saved;
                                 }
-                                return "Clean game only \u00b7 " + config.label() + " \u00b7 no overlays";
+                                return "Clean game only \u00b7 " + config.label() + " \u00b7 "
+                                        + config.audioLabel() + " \u00b7 no overlays";
                             }
                         }
                     } catch (Throwable ignored) {
@@ -1215,6 +1281,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 @Override
                 public boolean isRecorderToggleEnabled() {
                     if (mGameRecorder == null) return false;
+                    if (mRecorderStartPending) return false;
                     GameViewRecorder.State state = mGameRecorder.getState();
                     if (state == GameViewRecorder.State.RECORDING) return true;
                     if (state != GameViewRecorder.State.IDLE) return false;
@@ -1247,15 +1314,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
      * Starts the built-in clean recorder on the game's own rendering surface.
      * Only that surface is captured, so on-screen controls, touch indicators,
      * HUD chips, the drawer and settings never appear in the video.
+     *
+     * <p>When game audio is enabled, this first asks for microphone permission
+     * (if needed) and then for Android's screen-capture consent, starts the
+     * mediaProjection foreground service, creates the projection and finally
+     * starts the recorder with both tracks. Video-only recordings skip all of
+     * that and need no permissions.
      */
     private void startGameRecording() {
-        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
             runOnUiThread(this::startGameRecording);
             return;
         }
         if (isFinishing() || isDestroyed()) return;
         if (mGameRecorder == null || minecraftGLView == null) return;
-        if (mGameRecorder.isActive()) return;
+        if (mGameRecorder.isActive() || mRecorderStartPending) return;
 
         View target = minecraftGLView.getSurfaceView();
         if (target == null) {
@@ -1266,34 +1339,347 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             SharedSettings.syncIntoPreferences(getApplicationContext());
         } catch (Throwable ignored) {}
         RecorderConfig config = RecorderConfig.fromPreferences(LauncherPreferences.DEFAULT_PREF);
+        if (config.audio) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                Toast.makeText(this, "Game audio needs Android 10+ — recording video only",
+                        Toast.LENGTH_LONG).show();
+                beginGameRecording(target, config.withAudio(false), null);
+                return;
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                mRecorderStartPending = true;
+                mPendingRecorderConfig = config;
+                refreshRecorderUi();
+                try {
+                    mRecorderAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+                } catch (Throwable t) {
+                    resetRecorderStartFlow(false);
+                    showRecorderAudioDialog("Microphone permission needed",
+                            "Game audio recording needs microphone permission. "
+                                    + "Turn off Record game audio in Recorder settings to record video only.",
+                            true);
+                }
+                return;
+            }
+            requestRecorderProjectionConsent(config);
+            return;
+        }
+        beginGameRecording(target, config, null);
+    }
+
+    private void requestRecorderProjectionConsent(@NonNull RecorderConfig config) {
+        if (isFinishing() || isDestroyed()) {
+            resetRecorderStartFlow(false);
+            return;
+        }
+        mPendingRecorderConfig = config;
+        mRecorderStartPending = true;
+        refreshRecorderUi();
+        try {
+            MediaProjectionManager manager =
+                    (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            if (manager == null) throw new IllegalStateException("MediaProjection service unavailable");
+            mRecorderProjectionLauncher.launch(manager.createScreenCaptureIntent());
+        } catch (Throwable t) {
+            resetRecorderStartFlow(false);
+            showRecorderAudioDialog("Audio recording unavailable",
+                    "Could not open the screen-capture permission dialog: " + safeErrorMessage(t)
+                            + ". Turn off Record game audio in Recorder settings to record video only.",
+                    false);
+        }
+    }
+
+    private void onRecorderAudioPermissionResult(boolean granted) {
+        if (!mRecorderStartPending) return;
+        if (!granted) {
+            resetRecorderStartFlow(false);
+            showRecorderAudioDialog("Microphone permission needed",
+                    "Game audio recording needs microphone permission, so nothing was recorded. "
+                            + "Turn off Record game audio in Recorder settings to record video only.",
+                    true);
+            return;
+        }
+        RecorderConfig config = mPendingRecorderConfig;
+        if (config == null || !config.audio) {
+            try {
+                SharedSettings.syncIntoPreferences(getApplicationContext());
+            } catch (Throwable ignored) {}
+            config = RecorderConfig.fromPreferences(LauncherPreferences.DEFAULT_PREF).withAudio(true);
+        }
+        requestRecorderProjectionConsent(config);
+    }
+
+    private void onRecorderProjectionResult(int resultCode, @Nullable Intent data) {
+        if (!mRecorderStartPending) return;
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            resetRecorderStartFlow(false);
+            showRecorderAudioDialog("Screen-capture permission needed",
+                    "Android uses screen-capture consent to let Evara record this game's sound. "
+                            + "Recording was cancelled. Turn off Record game audio in Recorder settings "
+                            + "to record video without sound.",
+                    false);
+            return;
+        }
+        mPendingProjectionResultCode = resultCode;
+        mPendingProjectionData = data;
+        mRecorderAwaitingProjectionService = true;
+        refreshRecorderUi();
+        boolean started = RecorderProjectionService.start(getApplicationContext(),
+                new RecorderProjectionService.StartCallback() {
+                    @Override
+                    public void onStarted(boolean success) {
+                        mRecorderAwaitingProjectionService = false;
+                        Tools.MAIN_HANDLER.removeCallbacks(mRecorderServiceStartTimeout);
+                        handleRecorderProjectionServiceStarted(success);
+                    }
+                });
+        if (!started) {
+            mRecorderAwaitingProjectionService = false;
+            handleRecorderProjectionServiceStarted(false);
+        } else {
+            Tools.MAIN_HANDLER.postDelayed(mRecorderServiceStartTimeout, 4000L);
+        }
+    }
+
+    private void handleRecorderProjectionServiceStarted(boolean success) {
+        if (!mRecorderStartPending) {
+            // A stale callback after cancellation/destruction: make sure nothing lingers.
+            if (mGameRecorder == null || !mGameRecorder.isActive()) {
+                RecorderProjectionService.stop(getApplicationContext());
+            }
+            return;
+        }
+        if (!success) {
+            resetRecorderStartFlow(true);
+            showRecorderAudioDialog("Audio recording unavailable",
+                    "Android could not start the audio capture service, so recording was cancelled. "
+                            + "Turn off Record game audio in Recorder settings to record video only.",
+                    false);
+            return;
+        }
+        if (isFinishing() || isDestroyed()) {
+            resetRecorderStartFlow(true);
+            return;
+        }
+        MediaProjection projection;
+        try {
+            MediaProjectionManager manager =
+                    (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            if (manager == null) throw new IllegalStateException("MediaProjection service unavailable");
+            projection = manager.getMediaProjection(mPendingProjectionResultCode,
+                    mPendingProjectionData);
+            if (projection == null) {
+                throw new IllegalStateException("Screen capture permission was not granted");
+            }
+        } catch (Throwable t) {
+            RecorderProjectionService.stop(getApplicationContext());
+            resetRecorderStartFlow(false);
+            showRecorderAudioDialog("Audio recording unavailable",
+                    "Could not start audio capture: " + safeErrorMessage(t)
+                            + ". Turn off Record game audio in Recorder settings to record video only.",
+                    false);
+            return;
+        }
+        mPendingProjectionData = null;
+        attachRecorderProjection(projection);
+
+        RecorderConfig config = mPendingRecorderConfig;
+        if (config == null || !config.audio) {
+            try {
+                SharedSettings.syncIntoPreferences(getApplicationContext());
+            } catch (Throwable ignored) {}
+            config = RecorderConfig.fromPreferences(LauncherPreferences.DEFAULT_PREF).withAudio(true);
+        }
+        View target = minecraftGLView != null ? minecraftGLView.getSurfaceView() : null;
+        if (target == null || !canStartGameRecording()) {
+            releaseRecorderProjection(projection);
+            resetRecorderStartFlow(false);
+            Toast.makeText(this, "The game view is not ready yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        mRecorderStartPending = false;
+        mPendingRecorderConfig = null;
+        refreshRecorderUi();
+        beginGameRecording(target, config, projection);
+    }
+
+    private void attachRecorderProjection(@NonNull final MediaProjection projection) {
+        MediaProjection.Callback callback = new MediaProjection.Callback() {
+            @Override
+            public void onStop() {
+                handleRecorderProjectionStopped(projection);
+            }
+        };
+        try {
+            projection.registerCallback(callback, Tools.MAIN_HANDLER);
+        } catch (Throwable t) {
+            Log.w(TAG, "could not register projection callback", t);
+        }
+        mRecorderProjection = projection;
+        mRecorderProjectionCallback = callback;
+    }
+
+    private void handleRecorderProjectionStopped(@NonNull MediaProjection projection) {
+        if (mRecorderProjection != projection) return;
+        mRecorderProjection = null;
+        MediaProjection.Callback callback = mRecorderProjectionCallback;
+        mRecorderProjectionCallback = null;
+        if (callback != null) {
+            try {
+                projection.unregisterCallback(callback);
+            } catch (Throwable ignored) {
+            }
+        }
+        RecorderProjectionService.stop(getApplicationContext());
+        if (mGameRecorder != null && mGameRecorder.isActive() && !mGameRecorder.isStopping()) {
+            Toast.makeText(this, "Screen capture stopped — finishing clip", Toast.LENGTH_LONG).show();
+            stopGameRecording();
+        }
+        refreshRecorderUi();
+    }
+
+    private void detachRecorderProjectionCallback() {
+        MediaProjection projection = mRecorderProjection;
+        MediaProjection.Callback callback = mRecorderProjectionCallback;
+        mRecorderProjection = null;
+        mRecorderProjectionCallback = null;
+        if (projection != null && callback != null) {
+            try {
+                projection.unregisterCallback(callback);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** Stops and clears a projection that was not handed to the recorder. */
+    private void releaseRecorderProjection(@Nullable MediaProjection projection) {
+        MediaProjection current = mRecorderProjection;
+        MediaProjection.Callback callback = mRecorderProjectionCallback;
+        if (projection == null || current == projection) {
+            mRecorderProjection = null;
+            mRecorderProjectionCallback = null;
+            if (current != null && callback != null) {
+                try {
+                    current.unregisterCallback(callback);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        if (projection != null) {
+            try {
+                projection.stop();
+            } catch (Throwable ignored) {
+            }
+        }
+        try {
+            RecorderProjectionService.stop(getApplicationContext());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void cleanupRecorderProjectionAfterFinish() {
+        detachRecorderProjectionCallback();
+        try {
+            RecorderProjectionService.stop(getApplicationContext());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void resetRecorderStartFlow(boolean stopService) {
+        Tools.MAIN_HANDLER.removeCallbacks(mRecorderServiceStartTimeout);
+        mRecorderStartPending = false;
+        mRecorderAwaitingProjectionService = false;
+        mPendingRecorderConfig = null;
+        mPendingProjectionData = null;
+        mPendingProjectionResultCode = Activity.RESULT_CANCELED;
+        if (stopService) {
+            try {
+                RecorderProjectionService.stop(getApplicationContext());
+            } catch (Throwable ignored) {
+            }
+        }
+        refreshRecorderUi();
+    }
+
+    private void refreshRecorderUi() {
+        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+    }
+
+    private void showRecorderAudioDialog(String title, String message, boolean offerAppSettings) {
+        if (isFinishing() || isDestroyed()) return;
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton(android.R.string.ok, null);
+        if (offerAppSettings) {
+            builder.setPositiveButton("App settings", (dialog, which) -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", getPackageName(), null));
+                    startActivity(intent);
+                } catch (Throwable ignored) {
+                }
+            });
+        }
+        try {
+            builder.show();
+        } catch (Throwable ignored) {
+            Toast.makeText(this, title + ": " + message, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static String safeErrorMessage(Throwable t) {
+        String msg = t.getMessage();
+        if (msg == null || msg.trim().isEmpty()) msg = t.getClass().getSimpleName();
+        return msg;
+    }
+
+    private boolean beginGameRecording(@NonNull View target, @NonNull RecorderConfig config,
+                                       @Nullable MediaProjection projection) {
+        if (isFinishing() || isDestroyed()) {
+            if (projection != null) releaseRecorderProjection(projection);
+            return false;
+        }
         int width = CallbackBridge.windowWidth;
         int height = CallbackBridge.windowHeight;
         if (width <= 0 || height <= 0) {
             width = target.getWidth();
             height = target.getHeight();
         }
-        if (!mGameRecorder.start(target, width, height, config)) {
+        boolean started;
+        try {
+            started = mGameRecorder.start(target, width, height, config, projection);
+        } catch (Throwable t) {
+            Log.w(TAG, "recorder start failed", t);
+            started = false;
+        }
+        if (!started) {
             String error = mGameRecorder.getLastError();
+            if (projection != null) releaseRecorderProjection(projection);
             Toast.makeText(this, error != null ? error : "Could not start the recorder",
                     Toast.LENGTH_LONG).show();
+            refreshRecorderUi();
+            return false;
         }
-        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+        refreshRecorderUi();
+        return true;
     }
 
     /** Stops an active clean recording; the MP4 is finalized asynchronously. */
     private void stopGameRecording() {
-        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
             runOnUiThread(this::stopGameRecording);
             return;
         }
         if (mGameRecorder != null && mGameRecorder.isActive() && !mGameRecorder.isStopping()) {
             mGameRecorder.stop();
         }
-        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+        refreshRecorderUi();
     }
 
     private void toggleGameRecording() {
-        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
             runOnUiThread(this::toggleGameRecording);
             return;
         }
@@ -1325,16 +1711,22 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 ? mGameRecorder.getState() : GameViewRecorder.State.IDLE;
         if (state == GameViewRecorder.State.RECORDING
                 && mLastRecorderState != GameViewRecorder.State.RECORDING) {
-            Toast.makeText(this, "Recording clean game view", Toast.LENGTH_SHORT).show();
+            if (mGameRecorder.isActiveAudio()) {
+                Toast.makeText(this, "Recording clean game view with audio", Toast.LENGTH_SHORT).show();
+            } else if (mGameRecorder.getActiveAudioWarning() == null) {
+                Toast.makeText(this, "Recording clean game view", Toast.LENGTH_SHORT).show();
+            }
+            // When a warning is present, onAudioNotice shows the detailed message instead.
         }
         mLastRecorderState = state;
-        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+        refreshRecorderUi();
     }
 
     private void onGameRecorderFinished(@androidx.annotation.Nullable String savedLocation,
                                         @androidx.annotation.Nullable String error) {
         mLastRecorderState = GameViewRecorder.State.IDLE;
-        if (mQuickSettingSideDialog != null) mQuickSettingSideDialog.refreshRecorderUi();
+        cleanupRecorderProjectionAfterFinish();
+        refreshRecorderUi();
         if (isFinishing() || isDestroyed()) return;
         if (savedLocation != null) {
             Toast.makeText(this, "Saved to " + savedLocation, Toast.LENGTH_LONG).show();

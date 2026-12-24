@@ -5,11 +5,11 @@
   "versions": [
     {
       "minecraft": "1.21.11",
-      "clientVersion": "1.8.0+1.21.11",
+      "clientVersion": "2.0.0",
       "fabricLoaderMin": "0.19.3",
       "file": "evara-1.8.0+1.21.11.jar",
-      "size": 986643,
-      "sha256": "41941deda977d8ec2bf74c2811c2a91a031e26abaa6e183bbad52d4878b9f799",
+      "size": 1630618,
+      "sha256": "830a0b58e6cd8aa33ebf29cdf32009333bc3197addb5cb350b59048f36ca7995",
       "required": [],
       "optional": []
     }
