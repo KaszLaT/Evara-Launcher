@@ -189,21 +189,32 @@ public class ControlDrawer extends ControlButton {
 
     @Override
     public void cloneButton() {
+        ControlLayout layout = getControlLayoutParent();
+        if(layout == null) layout = parentLayout;
+        if(layout == null) return;
         ControlDrawerData cloneData = new ControlDrawerData(getDrawerData());
         cloneData.properties.dynamicX = "0.5 * ${screen_width}";
         cloneData.properties.dynamicY = "0.5 * ${screen_height}";
-        ((ControlLayout) getParent()).addDrawer(cloneData);
+        layout.addDrawer(cloneData);
     }
 
     @Override
     public void removeButton() {
         ControlLayout layout = getControlLayoutParent();
+        if(layout == null) layout = parentLayout;
+        if(layout == null) return;
         for(ControlSubButton subButton : buttons){
-            layout.removeView(subButton);
+            if(subButton.getParent() instanceof ViewGroup){
+                ((ViewGroup) subButton.getParent()).removeView(subButton);
+            }
         }
 
-        layout.getLayout().mDrawerDataList.remove(getDrawerData());
-        layout.removeView(this);
+        if(layout.getLayout() != null && layout.getLayout().mDrawerDataList != null){
+            layout.getLayout().mDrawerDataList.remove(getDrawerData());
+        }
+        if(getParent() instanceof ViewGroup){
+            ((ViewGroup) getParent()).removeView(this);
+        }
     }
 
 }

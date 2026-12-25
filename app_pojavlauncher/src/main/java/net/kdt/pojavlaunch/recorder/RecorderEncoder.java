@@ -133,6 +133,7 @@ final class RecorderEncoder implements Runnable {
     // Optional audio state (worker thread only).
     @Nullable private RecorderAudio.Capture mAudio;
     private boolean mAudioStarted;
+    private boolean mAudioStartedOnce;
     private boolean mAudioWarningReported;
     @Nullable private String mAudioInitialWarning;
 
@@ -196,6 +197,7 @@ final class RecorderEncoder implements Runnable {
             encodeLoop();
             if (mMuxer != null) {
                 mMuxer.finish();
+                reportMissingAudioIfNeeded();
             }
             if (mRenderedFrames > 0) {
                 if (mMuxer != null && mMuxer.videoSamplesWritten() > 0) {
@@ -243,11 +245,36 @@ final class RecorderEncoder implements Runnable {
 
     private void prepare() throws IOException {
         mCodec = MediaCodec.createEncoderByType(MIME_TYPE);
+        int frameRateHint = mFps;
+        int bitrateHint = mBitrate;
+        try {
+            MediaCodecInfo.CodecCapabilities caps =
+                    mCodec.getCodecInfo().getCapabilitiesForType(MIME_TYPE);
+            MediaCodecInfo.VideoCapabilities videoCaps =
+                    caps != null ? caps.getVideoCapabilities() : null;
+            if (videoCaps != null) {
+                // Some encoders cap the frame rate or bitrate they accept at a given size.
+                // Clamp only the encoder hints: capture timestamps still carry the full rate.
+                try {
+                    android.util.Range<Double> rates =
+                            videoCaps.getSupportedFrameRatesFor(mWidth, mHeight);
+                    if (rates != null) {
+                        double clamped = rates.clamp((double) frameRateHint);
+                        if (clamped >= 1.0) frameRateHint = (int) Math.round(clamped);
+                    }
+                } catch (Throwable ignored) {
+                }
+                android.util.Range<Integer> bitrates = videoCaps.getBitrateRange();
+                if (bitrates != null) bitrateHint = bitrates.clamp(bitrateHint);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "could not read encoder capabilities; using requested fps/bitrate", t);
+        }
         MediaFormat format = MediaFormat.createVideoFormat(MIME_TYPE, mWidth, mHeight);
         format.setInteger(MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
-        format.setInteger(MediaFormat.KEY_BIT_RATE, mBitrate);
-        format.setInteger(MediaFormat.KEY_FRAME_RATE, mFps);
+        format.setInteger(MediaFormat.KEY_BIT_RATE, bitrateHint);
+        format.setInteger(MediaFormat.KEY_FRAME_RATE, frameRateHint);
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL_SECONDS);
         mCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
         mInputSurface = mCodec.createInputSurface();
@@ -345,6 +372,7 @@ final class RecorderEncoder implements Runnable {
         try {
             audio.start(ptsOffsetUs);
             mAudioStarted = true;
+            mAudioStartedOnce = true;
         } catch (Throwable t) {
             handleAudioFailure("Audio capture could not start — recording video only", t);
         }
@@ -397,16 +425,31 @@ final class RecorderEncoder implements Runnable {
         } catch (Throwable t) {
             Log.w(TAG, "audio finish failed", t);
             RecorderMuxer muxer = mMuxer;
+            boolean hadAudio = muxer != null && muxer.audioSamplesWritten() > 0;
             if (muxer != null) {
                 try {
                     muxer.disableAudio();
                 } catch (Throwable ignored) {
                 }
             }
+            if (!mAudioWarningReported) {
+                mAudioWarningReported = true;
+                mCallback.onAudioWarning(hadAudio
+                        ? "Audio ended early — the end of the clip may be silent"
+                        : "No game audio data was captured — saved video only");
+            }
         } finally {
             mAudioStarted = false;
             mAudio = null;
         }
+    }
+
+    /** Never let a clip that requested audio silently ship without any sound. */
+    private void reportMissingAudioIfNeeded() {
+        if (!mAudioStartedOnce || mAudioWarningReported || mMuxer == null) return;
+        if (mMuxer.audioSamplesWritten() > 0) return;
+        mAudioWarningReported = true;
+        mCallback.onAudioWarning("No game audio data was captured — saved video only");
     }
 
     private void releaseAudioInternal() {
@@ -423,6 +466,8 @@ final class RecorderEncoder implements Runnable {
 
     private boolean drainEncoder(boolean endOfStream) throws IOException {
         while (true) {
+            // Keep capturing game audio while the video encoder drains its tail.
+            if (endOfStream) pumpAudioSafely();
             int status;
             try {
                 status = mCodec.dequeueOutputBuffer(mBufferInfo, endOfStream ? DEQUEUE_TIMEOUT_US : 0L);

@@ -724,9 +724,18 @@ public class ControlLayout extends FrameLayout {
     @Override
     public void onViewRemoved(View child) {
         super.onViewRemoved(child);
-        if(child instanceof ControlInterface && mControlDialog != null){
-			mControlDialog.disappearColor();
-            mControlDialog.disappear(false);
+        if(child instanceof ControlInterface){
+            // Deleting/undoing/rebuilding a control detaches its view. Clear every
+            // editor reference right away: a detached view no longer receives
+            // pre-draw callbacks, so a stale ActionRow could otherwise stay on
+            // screen and its Delete button would act on an already-removed control.
+            if(mActionRow != null) mActionRow.setFollowedButton(null);
+            if(mHandleView != null) mHandleView.hideImmediately();
+            if(mControlDialog != null){
+                mControlDialog.setCurrentlyEditedButton(null);
+                mControlDialog.disappearColor();
+                mControlDialog.disappear(false);
+            }
         }
     }
 

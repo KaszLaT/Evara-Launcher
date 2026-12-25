@@ -78,6 +78,7 @@ public final class SharedSettings {
             // built-in clean game recorder (launcher Settings + in-game quick settings)
             "recorder_quality",
             "recorder_fps",
+            "recorder_audio",
             "recorder_arm",
     };
 

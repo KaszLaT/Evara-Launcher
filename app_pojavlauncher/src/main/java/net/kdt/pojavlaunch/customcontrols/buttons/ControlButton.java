@@ -23,6 +23,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import net.kdt.pojavlaunch.EfficientAndroidLWJGLKeycode;
@@ -32,6 +33,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.customcontrols.CustomControls;
 import net.kdt.pojavlaunch.customcontrols.ControlStyle;
 import net.kdt.pojavlaunch.customcontrols.commands.ChatCommandEngine;
 import net.kdt.pojavlaunch.customcontrols.handleview.EditControlSideDialog;
@@ -418,8 +420,20 @@ public class ControlButton extends TextView implements ControlInterface {
 
     /** Remove any trace of this button from the layout */
     public void removeButton() {
-        getControlLayoutParent().getLayout().mControlDataList.remove(getProperties());
-        getControlLayoutParent().removeView(this);
+        // Be idempotent: a stale editor action row can call this a second time
+        // after the view has already been detached, in which case getParent()
+        // is null. Use the layout captured at construction as a safe fallback.
+        ControlLayout layout = getControlLayoutParent();
+        if(layout == null) layout = mControlLayout;
+        if(layout != null){
+            CustomControls controls = layout.getLayout();
+            if(controls != null && controls.mControlDataList != null){
+                controls.mControlDataList.remove(getProperties());
+            }
+        }
+        if(getParent() instanceof ViewGroup){
+            ((ViewGroup) getParent()).removeView(this);
+        }
     }
 
 

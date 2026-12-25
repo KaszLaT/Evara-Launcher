@@ -649,6 +649,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     for (String key : new String[]{
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_QUALITY,
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_FPS,
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_AUDIO,
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_ARM}) {
                         Object value = mainValues.get(key);
                         if (value instanceof Boolean) draftEd.putBoolean(key, (Boolean) value);
@@ -1278,11 +1279,17 @@ public class LauncherPreferenceFragment extends Fragment {
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_FPS,
                             SettingItem.TYPE_DROPDOWN,
                             "Recording frame rate",
-                            "30 fps keeps the game lightest; 60 fps captures smoother motion.",
+                            "30 fps keeps the game lightest; 60 fps is smoother; 120 fps is for high-refresh displays and is the heaviest.",
                             net.kdt.pojavlaunch.recorder.RecorderConfig.DEFAULT_FPS)
                             .setDropdownOptions(
                                     net.kdt.pojavlaunch.recorder.RecorderConfig.FPS_LABELS,
                                     net.kdt.pojavlaunch.recorder.RecorderConfig.FPS_VALUES));
+                    recorderItems.add(new SettingItem(
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_AUDIO,
+                            SettingItem.TYPE_SWITCH,
+                            "Record game audio",
+                            "Include this game's sound in the clip (Android 10+). Asks for microphone and screen-capture permission when recording starts. Turn off for lighter video-only clips.",
+                            net.kdt.pojavlaunch.recorder.RecorderConfig.DEFAULT_AUDIO));
                     recorderItems.add(new SettingItem(
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_ARM,
                             SettingItem.TYPE_SWITCH,
@@ -1292,7 +1299,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     recorderItems.add(new SettingItem("recorder_how_it_works",
                             SettingItem.TYPE_INFO,
                             "Clean game picture only",
-                            "Records only the game's own surface; buttons, HUD, drawer and Settings never appear.",
+                            "Records only the game's own surface; buttons, HUD, drawer and Settings never appear. Optional game audio is captured from the same game, never from other apps.",
                             null));
                     recorderItems.add(new SettingItem("recorder_where_clips_go",
                             SettingItem.TYPE_INFO,
@@ -1302,7 +1309,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     recorderItems.add(new SettingItem("recorder_compatibility",
                             SettingItem.TYPE_INFO,
                             "Compatibility",
-                            "SurfaceView capture needs Android 7.0+. On Android 5–6, turn off Alternate Surface.",
+                            "SurfaceView capture needs Android 7.0+. On Android 5–6, turn off Alternate Surface. Game audio needs Android 10+.",
                             null));
                     categories.add(new SettingCategory("Recorder", recorderItems));
                     break;

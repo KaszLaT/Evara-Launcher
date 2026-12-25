@@ -13,6 +13,7 @@ import static net.kdt.pojavlaunch.customcontrols.gamepad.GamepadJoystick.DIRECTI
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.view.View;
+import android.view.ViewGroup;
 
 import net.kdt.pojavlaunch.LwjglGlfwKeycode;
 import net.kdt.pojavlaunch.Tools;
@@ -37,10 +38,12 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
     private final int[] mDirectionBackward = new int[]{LwjglGlfwKeycode.GLFW_KEY_S};
     private final int[] mDirectionLeft = new int[]{LwjglGlfwKeycode.GLFW_KEY_A};
     private ControlJoystickData mControlData;
+    private final ControlLayout mControlLayout;
     private int mLastDirectionInt = GamepadJoystick.DIRECTION_NONE;
     private int mCurrentDirectionInt = GamepadJoystick.DIRECTION_NONE;
     public ControlJoystick(ControlLayout parent, ControlJoystickData data) {
         super(parent.getContext());
+        mControlLayout = parent;
         init(data, parent);
     }
 
@@ -101,14 +104,24 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
 
     @Override
     public void removeButton() {
-        getControlLayoutParent().getLayout().mJoystickDataList.remove(getProperties());
-        getControlLayoutParent().removeView(this);
+        ControlLayout layout = getControlLayoutParent();
+        if(layout == null) layout = mControlLayout;
+        if(layout != null && layout.getLayout() != null
+                && layout.getLayout().mJoystickDataList != null){
+            layout.getLayout().mJoystickDataList.remove(getProperties());
+        }
+        if(getParent() instanceof ViewGroup){
+            ((ViewGroup) getParent()).removeView(this);
+        }
     }
 
     @Override
     public void cloneButton() {
+        ControlLayout layout = getControlLayoutParent();
+        if(layout == null) layout = mControlLayout;
+        if(layout == null) return;
         ControlJoystickData data = new ControlJoystickData(mControlData);
-        getControlLayoutParent().addJoystickButton(data);
+        layout.addJoystickButton(data);
     }
 
 

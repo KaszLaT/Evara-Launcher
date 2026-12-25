@@ -18,7 +18,7 @@ public final class RecorderConfig {
 
     public static final String DEFAULT_QUALITY = "720p";
     public static final String DEFAULT_FPS = "30";
-    public static final boolean DEFAULT_AUDIO = false;
+    public static final boolean DEFAULT_AUDIO = true;
 
     public static final String[] QUALITY_VALUES = {"540p", "720p", "1080p"};
     public static final String[] QUALITY_LABELS = {
@@ -26,10 +26,11 @@ public final class RecorderConfig {
             "720p — balanced (recommended)",
             "1080p — sharpest"
     };
-    public static final String[] FPS_VALUES = {"30", "60"};
+    public static final String[] FPS_VALUES = {"30", "60", "120"};
     public static final String[] FPS_LABELS = {
-            "30 fps — smoother performance",
-            "60 fps — high frame rate"
+            "30 fps — lightest, smoothest performance",
+            "60 fps — high frame rate",
+            "120 fps — extreme frame rate (heaviest)"
     };
 
     public final int qualityHeight;
@@ -67,8 +68,15 @@ public final class RecorderConfig {
         else if ("1080p".equals(q)) height = 1080;
         else height = 720;
 
-        String f = "60".equals(fpsValue) ? "60" : DEFAULT_FPS;
-        int framesPerSecond = "60".equals(f) ? 60 : 30;
+        String f = DEFAULT_FPS;
+        int framesPerSecond = 30;
+        if ("60".equals(fpsValue)) {
+            f = "60";
+            framesPerSecond = 60;
+        } else if ("120".equals(fpsValue)) {
+            f = "120";
+            framesPerSecond = 120;
+        }
         return new RecorderConfig(height, framesPerSecond, q, f, audio);
     }
 
@@ -109,7 +117,7 @@ public final class RecorderConfig {
 
     /** Bitrate budget: enough to stay crisp, capped so old phones stay cool and responsive. */
     public static int computeBitrate(int width, int height, int fps) {
-        double bitsPerPixel = fps >= 50 ? 0.15 : 0.17;
+        double bitsPerPixel = fps >= 100 ? 0.13 : (fps >= 50 ? 0.15 : 0.17);
         long raw = Math.round((double) width * (double) height * fps * bitsPerPixel);
         return (int) Math.max(2_000_000L, Math.min(28_000_000L, raw));
     }

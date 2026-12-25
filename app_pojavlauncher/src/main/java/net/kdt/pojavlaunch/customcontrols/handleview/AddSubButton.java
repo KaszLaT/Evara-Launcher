@@ -3,12 +3,14 @@ package net.kdt.pojavlaunch.customcontrols.handleview;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.Button;
 
 import androidx.annotation.Nullable;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
+import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlDrawer;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 
@@ -37,12 +39,15 @@ public class AddSubButton extends Button implements ActionButtonInterface {
 
     @Override
     public void onClick() {
-        if(mCurrentlySelectedButton instanceof ControlDrawer){
-            ((ControlDrawer)mCurrentlySelectedButton).getControlLayoutParent().addSubButton(
-                    (ControlDrawer)mCurrentlySelectedButton,
-                    new ControlData()
-            );
+        ControlInterface target = mCurrentlySelectedButton;
+        if(!(target instanceof ControlDrawer)) return;
+        View targetView = target.getControlView();
+        ControlLayout layout = target.getControlLayoutParent();
+        if(targetView == null || layout == null || !(targetView.getParent() instanceof ControlLayout)){
+            if(getParent() instanceof ActionRow) ((ActionRow) getParent()).hide();
+            return;
         }
+        layout.addSubButton((ControlDrawer) target, new ControlData());
     }
 
 

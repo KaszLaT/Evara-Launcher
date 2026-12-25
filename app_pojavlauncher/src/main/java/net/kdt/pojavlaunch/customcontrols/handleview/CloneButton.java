@@ -3,11 +3,13 @@ package net.kdt.pojavlaunch.customcontrols.handleview;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.Button;
 
 import androidx.annotation.Nullable;
 
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 
 @SuppressLint("AppCompatCustomView")
@@ -36,9 +38,15 @@ public class CloneButton extends Button implements ActionButtonInterface {
 
     @Override
     public void onClick() {
-        if(mCurrentlySelectedButton == null) return;
-
-        mCurrentlySelectedButton.cloneButton();
-        mCurrentlySelectedButton.getControlLayoutParent().removeEditWindow();
+        ControlInterface target = mCurrentlySelectedButton;
+        if(target == null) return;
+        View targetView = target.getControlView();
+        ControlLayout layout = target.getControlLayoutParent();
+        if(targetView == null || layout == null || !(targetView.getParent() instanceof ControlLayout)){
+            if(getParent() instanceof ActionRow) ((ActionRow) getParent()).hide();
+            return;
+        }
+        target.cloneButton();
+        layout.removeEditWindow();
     }
 }

@@ -172,6 +172,11 @@ public class ActionRow extends LinearLayout {
         if(mFollowedView != null)
             mFollowedView.getViewTreeObserver().removeOnPreDrawListener(mFollowedViewListener);
         mFollowedView = null;
+        for(ActionButtonInterface buttonInterface : actionButtons){
+            if(buttonInterface == null) continue;
+            buttonInterface.setFollowedView(null);
+            ((View) buttonInterface).setVisibility(GONE);
+        }
         if (getVisibility() != VISIBLE) return;
         animate().cancel();
         animate().alpha(0f).setDuration(140).withEndAction(() -> { setVisibility(GONE); setAlpha(1f); }).start();

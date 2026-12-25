@@ -90,8 +90,13 @@ final class RecorderAudioCaptureQ implements RecorderAudio.Capture {
         AudioRecord record = null;
         MediaCodec codec = null;
         try {
+            int minBuffer = AudioRecord.getMinBufferSize(REQUESTED_SAMPLE_RATE,
+                    AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+            int captureBufferBytes = Math.max(32 * 1024,
+                    minBuffer > 0 ? minBuffer * 2 : 0);
             record = new AudioRecord.Builder()
                     .setAudioFormat(pcmFormat)
+                    .setBufferSizeInBytes(captureBufferBytes)
                     .setAudioPlaybackCaptureConfig(captureConfig)
                     .build();
             if (record.getState() != AudioRecord.STATE_INITIALIZED) {
@@ -162,14 +167,16 @@ final class RecorderAudioCaptureQ implements RecorderAudio.Capture {
         drainEncoder(false);
     }
 
-    private void readAvailablePcm() {
+    /** Reads whatever PCM is ready without blocking; returns the number of bytes read. */
+    private int readAvailablePcm() {
+        int totalRead = 0;
         for (int i = 0; i < MAX_READS_PER_PUMP; i++) {
             int free = ACCUM_CAPACITY_BYTES - mAccumLen;
-            if (free < mBytesPerFrame) return;
+            if (free < mBytesPerFrame) return totalRead;
             mReadBuffer.clear();
             int want = Math.min(mReadBuffer.capacity(), free);
             want = (want / mBytesPerFrame) * mBytesPerFrame;
-            if (want <= 0) return;
+            if (want <= 0) return totalRead;
             int read;
             try {
                 read = mRecord.read(mReadBuffer, want, AudioRecord.READ_NON_BLOCKING);
@@ -181,12 +188,14 @@ final class RecorderAudioCaptureQ implements RecorderAudio.Capture {
                 mReadBuffer.limit(read);
                 mReadBuffer.get(mAccum, mAccumLen, read);
                 mAccumLen += read;
+                totalRead += read;
             } else if (read == 0) {
-                return;
+                return totalRead;
             } else {
                 throw new IllegalStateException("AudioRecord returned error " + read);
             }
         }
+        return totalRead;
     }
 
     /**
@@ -304,14 +313,40 @@ final class RecorderAudioCaptureQ implements RecorderAudio.Capture {
             return;
         }
         try {
-            // Pick up PCM the AudioRecord may still hold before stopping it.
-            readAvailablePcm();
+            long deadline = SystemClock.uptimeMillis() + FINISH_TIMEOUT_MS;
+            // Drain everything AudioRecord still holds while keeping the AAC encoder fed.
+            int idleRounds = 0;
+            while (SystemClock.uptimeMillis() < deadline) {
+                int read;
+                try {
+                    read = readAvailablePcm();
+                } catch (Throwable t) {
+                    Log.w(TAG, "audio read failed while finishing", t);
+                    break;
+                }
+                int accumBefore = mAccumLen;
+                try {
+                    feedEncoder(false);
+                    drainEncoder(false);
+                } catch (Throwable t) {
+                    Log.w(TAG, "audio encode failed while finishing", t);
+                    break;
+                }
+                if (read > 0 || mAccumLen < accumBefore) {
+                    idleRounds = 0;
+                } else if (mAccumLen < mChunkBytes) {
+                    break; // no PCM left and no full AAC frame waiting
+                } else if (++idleRounds >= 8) {
+                    break; // encoder input is not freeing up; flush what we have
+                } else {
+                    SystemClock.sleep(2L);
+                }
+            }
             try {
                 mRecord.stop();
             } catch (Throwable ignored) {
             }
             mAccumLen = (mAccumLen / mBytesPerFrame) * mBytesPerFrame;
-            long deadline = SystemClock.uptimeMillis() + FINISH_TIMEOUT_MS;
             while (!mOutputDone && SystemClock.uptimeMillis() < deadline) {
                 feedEncoder(true);
                 drainEncoder(true);
