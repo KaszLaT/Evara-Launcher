@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import net.kdt.pojavlaunch.CsLinks;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -142,6 +143,15 @@ public class LauncherHomeFragment extends Fragment {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 CsSoundPlayer.playClick(v.getContext());
                 navigateTo(CsClientVersionsFragment.class, CsClientVersionsFragment.TAG, null);
+            });
+        }
+
+        View communityLink = view.findViewById(R.id.lh_community_link);
+        if (communityLink != null) {
+            communityLink.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(v.getContext());
+                CsLinks.open(v.getContext(), CsLinks.DISCORD);
             });
         }
 

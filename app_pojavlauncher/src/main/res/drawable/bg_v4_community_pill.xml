@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- V4 home community pill: dark glass capsule behind the small Discord link. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="23px" />
+            <gradient
+                android:angle="270"
+                android:startColor="#D9242529"
+                android:endColor="#E616171B" />
+            <stroke android:width="1.5px" android:color="#FF3D3E42" />
+        </shape>
+    </item>
+</ripple>

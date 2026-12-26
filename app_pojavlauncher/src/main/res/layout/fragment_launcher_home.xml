@@ -63,6 +63,44 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Small community link: Discord glyph + compact help/community label -->
+    <LinearLayout
+        android:id="@+id/lh_community_link"
+        android:layout_width="wrap_content"
+        android:layout_height="46px"
+        android:layout_marginStart="72px"
+        android:layout_marginTop="788px"
+        android:background="@drawable/bg_v4_community_pill"
+        android:clickable="true"
+        android:contentDescription="Join the Evara Discord community"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16px"
+        android:paddingEnd="20px"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="30px"
+            android:layout_height="23px"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_brand_discord"
+            app:tint="#FF7F8BFF" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12px"
+            android:fontFamily="@font/inter_medium"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Need help? Join our Discord community"
+            android:textColor="#FFE7E8EB"
+            android:textSize="21px" />
+    </LinearLayout>
+
     <!-- ═══ Evara Client glass card · right ═══ -->
     <FrameLayout
         android:id="@+id/lh_v4_client_card"
