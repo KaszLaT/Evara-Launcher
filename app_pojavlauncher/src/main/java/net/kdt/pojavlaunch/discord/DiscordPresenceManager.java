@@ -211,7 +211,7 @@ public final class DiscordPresenceManager {
                     DiscordSdkBridge.DISPLAY_NAME,
                     null, null,                  // largeUrl, detailsUrl
                     "Join our discord", net.kdt.pojavlaunch.CsLinks.DISCORD, // button 1: official Evara community invite
-                    null, null);                 // button 2
+                    "Explore our website", net.kdt.pojavlaunch.CsLinks.WEBSITE); // button 2: official Evara website
         } catch (Throwable ignored) {
             // Presence is cosmetic; never let it affect the launcher.
         }
