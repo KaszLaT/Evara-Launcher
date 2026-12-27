@@ -1288,7 +1288,7 @@ public class LauncherPreferenceFragment extends Fragment {
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_AUDIO,
                             SettingItem.TYPE_SWITCH,
                             "Record game audio",
-                            "Include this game's sound in the clip (Android 10+). Asks for microphone and screen-capture permission when recording starts. Turn off for lighter video-only clips.",
+                            "Include this game's own sound in the clip, captured directly from the game's audio output. Needs no microphone permission and no screen-capture consent. Turn off for lighter video-only clips.",
                             net.kdt.pojavlaunch.recorder.RecorderConfig.DEFAULT_AUDIO));
                     recorderItems.add(new SettingItem(
                             net.kdt.pojavlaunch.recorder.RecorderConfig.PREF_ARM,
@@ -1309,7 +1309,7 @@ public class LauncherPreferenceFragment extends Fragment {
                     recorderItems.add(new SettingItem("recorder_compatibility",
                             SettingItem.TYPE_INFO,
                             "Compatibility",
-                            "SurfaceView capture needs Android 7.0+. On Android 5–6, turn off Alternate Surface. Game audio needs Android 10+.",
+                            "SurfaceView capture needs Android 7.0+. On Android 5–6, turn off Alternate Surface. Game audio comes from the game's own output and needs no extra permission.",
                             null));
                     categories.add(new SettingCategory("Recorder", recorderItems));
                     break;

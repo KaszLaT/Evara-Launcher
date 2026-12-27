@@ -6,11 +6,18 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.MetricAffectingSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.res.ResourcesCompat;
+
+import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.customcontrols.ControlData;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.utils.FpsCounter;
@@ -60,6 +67,7 @@ public class ControlFps extends ControlButton {
     private final Paint mPulsePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private int mPulseAlpha = 0;
     private ValueAnimator mPulseAnimator;
+    @Nullable private Typeface mUnitTypeface;
 
     private final Runnable mTicker = new Runnable() {
         @Override
@@ -76,9 +84,17 @@ public class ControlFps extends ControlButton {
         setSingleLine(true);
         setIncludeFontPadding(false);
         setTextColor(0xFFF7F4EE);
-        // A counter changes width every tick; monospace digits keep the chip from
-        // breathing left and right.
-        setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        // Use the bundled Mojangles bold face for the read-out; its digits share
+        // one advance width, so the counter keeps steady as the value ticks. The
+        // quiet unit keeps the regular Mojangles face.
+        Typeface bold = ResourcesCompat.getFont(getContext(), R.font.mojangles_bold);
+        if (bold != null) {
+            setTypeface(bold);
+            mUnitTypeface = ResourcesCompat.getFont(getContext(), R.font.mojangles_regular);
+        } else {
+            setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+            mUnitTypeface = null;
+        }
         mPulsePaint.setColor(0xFFFFFFFF);
         render();
     }
@@ -194,9 +210,38 @@ public class ControlFps extends ControlButton {
                 : 0x9AF2F3F5;
         out.setSpan(new ForegroundColorSpan(unitColor), unitStart, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        out.setSpan(new StyleSpan(Typeface.NORMAL), unitStart, text.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        Typeface unitTypeface = mUnitTypeface;
+        if (unitTypeface != null) {
+            out.setSpan(new TypefaceSpanCompat(unitTypeface), unitStart, text.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else {
+            out.setSpan(new StyleSpan(Typeface.NORMAL), unitStart, text.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         setText(out);
+    }
+
+    /** Applies an already-resolved typeface to a span on every supported API level. */
+    private static final class TypefaceSpanCompat extends MetricAffectingSpan {
+        @NonNull private final Typeface mTypeface;
+
+        TypefaceSpanCompat(@NonNull Typeface typeface) {
+            mTypeface = typeface;
+        }
+
+        @Override
+        public void updateMeasureState(@NonNull TextPaint paint) {
+            apply(paint);
+        }
+
+        @Override
+        public void updateDrawState(TextPaint paint) {
+            apply(paint);
+        }
+
+        private void apply(@NonNull TextPaint paint) {
+            paint.setTypeface(mTypeface);
+        }
     }
 
     /**

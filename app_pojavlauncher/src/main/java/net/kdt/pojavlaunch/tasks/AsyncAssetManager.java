@@ -138,6 +138,21 @@ public class AsyncAssetManager {
                 }
             }
 
+            // The bundled OpenAL library carries Evara's in-game audio tap. The lwjgl3
+            // version marker is generated from the LWJGL jars, so a marker match alone
+            // does not prove the extracted libopenal.so is the current patched one
+            // (for example after upgrading from an older Evara build). Compare the
+            // installed library with the APK asset before every game launch and
+            // re-extract when it differs.
+            if (!shouldUpdate) {
+                File openalTarget = new File(rootDir, pathToLwjglNatives + "/libopenal.so");
+                if (!openalTarget.isFile() || !assetFileMatches(ctx,
+                        "components/" + pathToLwjglNatives + "/libopenal.so", openalTarget)) {
+                    Log.i("UnpackLwjgl", lwjglVer + " libopenal.so is stale or missing, forcing re-extraction...");
+                    shouldUpdate = true;
+                }
+            }
+
             if (shouldUpdate) {
                 Log.i("UnpackLwjgl", lwjglVer + " was installed manually, or does not exist, unpacking new...");
                 String[] fileList = am.list("components/" + pathToLwjglNatives);
@@ -155,6 +170,37 @@ public class AsyncAssetManager {
                 Log.i("UnpackLwjgl", lwjglVer + " is up-to-date with the launcher, continuing...");
             }
         }
+    }
+
+    /** Byte-for-byte comparison of an APK asset with a file on disk; false on any error. */
+    private static boolean assetFileMatches(Context ctx, String assetPath, File file) {
+        try (InputStream asset = ctx.getAssets().open(assetPath);
+             InputStream disk = new FileInputStream(file)) {
+            byte[] assetBuf = new byte[16384];
+            byte[] diskBuf = new byte[16384];
+            while (true) {
+                int assetRead = readChunk(asset, assetBuf);
+                int diskRead = readChunk(disk, diskBuf);
+                if (assetRead != diskRead) return false;
+                if (assetRead < 0) return true;
+                for (int i = 0; i < assetRead; i++) {
+                    if (assetBuf[i] != diskBuf[i]) return false;
+                }
+            }
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** Reads until the buffer is full or EOF; returns the byte count, or -1 at EOF. */
+    private static int readChunk(InputStream input, byte[] buffer) throws IOException {
+        int total = 0;
+        while (total < buffer.length) {
+            int read = input.read(buffer, total, buffer.length - total);
+            if (read < 0) break;
+            total += read;
+        }
+        return total == 0 ? -1 : total;
     }
 
     private static void unpackComponent(Context ctx, String component, boolean privateDirectory) throws IOException {

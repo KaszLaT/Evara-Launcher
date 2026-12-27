@@ -155,6 +155,15 @@ public class LauncherHomeFragment extends Fragment {
             });
         }
 
+        View websiteLink = view.findViewById(R.id.lh_website_link);
+        if (websiteLink != null) {
+            websiteLink.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                CsSoundPlayer.playClick(v.getContext());
+                CsLinks.open(v.getContext(), CsLinks.WEBSITE);
+            });
+        }
+
         View versionRow = view.findViewById(R.id.lh_version_row);
         if (versionRow != null) {
             versionRow.setOnClickListener(v -> {

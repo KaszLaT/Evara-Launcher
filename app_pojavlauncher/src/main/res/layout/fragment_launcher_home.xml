@@ -101,6 +101,44 @@
             android:textSize="21px" />
     </LinearLayout>
 
+    <!-- Small website link: globe glyph + website label, matching the community pill -->
+    <LinearLayout
+        android:id="@+id/lh_website_link"
+        android:layout_width="wrap_content"
+        android:layout_height="46px"
+        android:layout_marginStart="14px"
+        android:background="@drawable/bg_v4_community_pill"
+        android:clickable="true"
+        android:contentDescription="Explore the Evara website"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16px"
+        android:paddingEnd="20px"
+        app:layout_constraintBottom_toBottomOf="@id/lh_community_link"
+        app:layout_constraintStart_toEndOf="@id/lh_community_link"
+        app:layout_constraintTop_toTopOf="@id/lh_community_link">
+
+        <ImageView
+            android:layout_width="24px"
+            android:layout_height="24px"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_globe"
+            app:tint="#FF7F8BFF" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12px"
+            android:fontFamily="@font/inter_medium"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="Explore our website"
+            android:textColor="#FFE7E8EB"
+            android:textSize="21px" />
+    </LinearLayout>
+
     <!-- ═══ Evara Client glass card · right ═══ -->
     <FrameLayout
         android:id="@+id/lh_v4_client_card"

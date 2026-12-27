@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
-import android.media.projection.MediaProjection;
 import android.opengl.EGL14;
 import android.opengl.EGLConfig;
 import android.opengl.EGLContext;
@@ -30,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Hardware H.264 encoder fed by an EGL input surface, with optional
- * synchronized AAC audio from Android 10+ playback capture.
+ * synchronized AAC audio from the game's own OpenAL Soft output.
  *
  * <p>The capture side drops clean game bitmaps into {@link #mFrames}; this
  * single background thread uploads each bitmap to a texture, draws it into the
@@ -40,10 +39,11 @@ import java.util.concurrent.TimeUnit;
  * which is what keeps the recording light on the game's frame rate.
  *
  * <p>When the user enables game audio, the same worker thread also pumps the
- * non-blocking {@link RecorderAudio.Capture} (AudioRecord + AAC encoder). A
- * second thread is deliberately avoided so both tracks share one timeline and
- * the single-threaded {@link RecorderMuxer}. Any audio failure degrades to a
- * video-only recording with a user-facing warning instead of losing the clip.
+ * non-blocking {@link RecorderAudio.Capture} (in-process game audio tap + AAC
+ * encoder). A second thread is deliberately avoided so both tracks share one
+ * timeline and the single-threaded {@link RecorderMuxer}. Any audio failure
+ * degrades to a video-only recording with a user-facing warning instead of
+ * losing the clip.
  */
 final class RecorderEncoder implements Runnable {
     private static final String TAG = "EvaraRecorder";
@@ -52,6 +52,7 @@ final class RecorderEncoder implements Runnable {
     private static final long DEQUEUE_TIMEOUT_US = 10_000L;
     private static final int MAX_EOS_RETRIES = 750; // ~7.5s safety cap
     private static final long AUDIO_START_TIMEOUT_NANOS = 6_000_000_000L;
+    private static final long AUDIO_START_RETRY_WINDOW_NANOS = 3_000_000_000L;
 
     static final class Frame {
         final Bitmap bitmap;
@@ -113,7 +114,6 @@ final class RecorderEncoder implements Runnable {
     private final ArrayBlockingQueue<Frame> mFrames;
     private final ArrayBlockingQueue<Bitmap> mFreeBitmaps;
     private final boolean mAudioRequested;
-    private final MediaProjection mProjection;
     private final Callback mCallback;
 
     private volatile boolean mStopRequested;
@@ -135,6 +135,7 @@ final class RecorderEncoder implements Runnable {
     private boolean mAudioStarted;
     private boolean mAudioStartedOnce;
     private boolean mAudioWarningReported;
+    private long mAudioStartDeadlineNanos = -1L;
     @Nullable private String mAudioInitialWarning;
 
     private EGLDisplay mEglDisplay = EGL14.EGL_NO_DISPLAY;
@@ -151,7 +152,7 @@ final class RecorderEncoder implements Runnable {
     RecorderEncoder(int width, int height, int fps, int bitrate, File tempFile,
                     Context appContext, ArrayBlockingQueue<Frame> frames,
                     ArrayBlockingQueue<Bitmap> freeBitmaps, boolean audioRequested,
-                    @Nullable MediaProjection projection, Callback callback) {
+                    Callback callback) {
         mWidth = width;
         mHeight = height;
         mFps = fps;
@@ -161,7 +162,6 @@ final class RecorderEncoder implements Runnable {
         mFrames = frames;
         mFreeBitmaps = freeBitmaps;
         mAudioRequested = audioRequested;
-        mProjection = projection;
         mCallback = callback;
     }
 
@@ -282,33 +282,28 @@ final class RecorderEncoder implements Runnable {
         setupEgl(mInputSurface);
 
         if (mAudioRequested) {
-            if (mProjection == null || !RecorderAudio.isSupported()) {
-                mAudioInitialWarning =
-                        "Game audio needs Android 10+ and screen capture permission — recording video only";
-            } else {
-                try {
-                    mAudio = RecorderAudio.create(mProjection, new RecorderAudio.Sink() {
-                        @Override
-                        public void onAudioFormat(@NonNull MediaFormat audioFormat)
-                                throws IOException {
-                            RecorderMuxer muxer = mMuxer;
-                            if (muxer != null) muxer.setAudioFormat(audioFormat);
-                        }
+            try {
+                mAudio = RecorderAudio.create(new RecorderAudio.Sink() {
+                    @Override
+                    public void onAudioFormat(@NonNull MediaFormat audioFormat)
+                            throws IOException {
+                        RecorderMuxer muxer = mMuxer;
+                        if (muxer != null) muxer.setAudioFormat(audioFormat);
+                    }
 
-                        @Override
-                        public void onAudioSample(@NonNull ByteBuffer encoded,
-                                                  @NonNull MediaCodec.BufferInfo info)
-                                throws IOException {
-                            RecorderMuxer muxer = mMuxer;
-                            if (muxer != null) muxer.writeAudio(encoded, info);
-                        }
-                    });
-                } catch (Throwable t) {
-                    mAudio = null;
-                    mAudioInitialWarning = "Audio capture unavailable — recording video only ("
-                            + safeMessage(t) + ")";
-                    Log.w(TAG, "audio capture setup failed", t);
-                }
+                    @Override
+                    public void onAudioSample(@NonNull ByteBuffer encoded,
+                                              @NonNull MediaCodec.BufferInfo info)
+                            throws IOException {
+                        RecorderMuxer muxer = mMuxer;
+                        if (muxer != null) muxer.writeAudio(encoded, info);
+                    }
+                });
+            } catch (Throwable t) {
+                mAudio = null;
+                mAudioInitialWarning = "Game audio unavailable — recording video only ("
+                        + safeMessage(t) + ")";
+                Log.w(TAG, "audio capture setup failed", t);
             }
         }
         mMuxer = new RecorderMuxer(mTempFile.getAbsolutePath(), mAudio != null);
@@ -328,7 +323,7 @@ final class RecorderEncoder implements Runnable {
                 }
                 if (frame != null) {
                     if (mAudio != null && !mAudioStarted) {
-                        startAudioForFirstFrame(frame.presentationTimeNanos / 1000L);
+                        startAudioForFrame(frame.presentationTimeNanos / 1000L);
                     }
                     drainEncoder(false);
                     pumpAudioSafely();
@@ -366,14 +361,29 @@ final class RecorderEncoder implements Runnable {
         finishAudioSafely();
     }
 
-    private void startAudioForFirstFrame(long ptsOffsetUs) {
+    private void startAudioForFrame(long ptsOffsetUs) {
         RecorderAudio.Capture audio = mAudio;
         if (audio == null) return;
+        long now = System.nanoTime();
+        boolean firstAttempt = mAudioStartDeadlineNanos < 0;
+        if (firstAttempt) {
+            // OpenAL may not have rendered its first buffer yet (for example while
+            // the game is still loading). Keep recording video and retry briefly
+            // instead of giving up on audio at the very first frame.
+            mAudioStartDeadlineNanos = now + AUDIO_START_RETRY_WINDOW_NANOS;
+        }
         try {
             audio.start(ptsOffsetUs);
             mAudioStarted = true;
             mAudioStartedOnce = true;
         } catch (Throwable t) {
+            if (now < mAudioStartDeadlineNanos) {
+                if (firstAttempt) {
+                    Log.i(TAG, "game audio output is not ready yet; retrying briefly: "
+                            + safeMessage(t));
+                }
+                return;
+            }
             handleAudioFailure("Audio capture could not start — recording video only", t);
         }
     }
@@ -446,10 +456,13 @@ final class RecorderEncoder implements Runnable {
 
     /** Never let a clip that requested audio silently ship without any sound. */
     private void reportMissingAudioIfNeeded() {
-        if (!mAudioStartedOnce || mAudioWarningReported || mMuxer == null) return;
-        if (mMuxer.audioSamplesWritten() > 0) return;
+        if (mAudioWarningReported || mAudioInitialWarning != null || mMuxer == null) return;
+        if (!mAudioRequested || mMuxer.audioSamplesWritten() > 0) return;
+        if (!mAudioStartedOnce && mAudioStartDeadlineNanos < 0) return;
         mAudioWarningReported = true;
-        mCallback.onAudioWarning("No game audio data was captured — saved video only");
+        mCallback.onAudioWarning(mAudioStartedOnce
+                ? "No game audio data was captured — saved video only"
+                : "Audio capture could not start — recording video only");
     }
 
     private void releaseAudioInternal() {

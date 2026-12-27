@@ -2,8 +2,6 @@ package net.kdt.pojavlaunch.recorder;
 
 import android.media.MediaCodec;
 import android.media.MediaFormat;
-import android.media.projection.MediaProjection;
-import android.os.Build;
 
 import androidx.annotation.NonNull;
 
@@ -11,12 +9,14 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 
 /**
- * Version-neutral entry point for optional in-game audio playback capture.
+ * Version-neutral entry point for optional in-game audio capture.
  *
- * <p>Playback capture is only available on Android 10 (API 29) and newer, and
- * needs a user-consented {@link MediaProjection}. The actual implementation
- * lives in {@link RecorderAudioCaptureQ} so older releases never touch API 29
- * classes; when audio is not requested this class does no work at all.
+ * <p>Audio comes from the game's own OpenAL Soft output captured in-process by
+ * the native tap built into the bundled {@code libopenal.so}. It only ever
+ * contains this game's sound, never the microphone and never other apps'
+ * audio, and it needs no runtime permission or screen-capture consent. When
+ * the tap cannot be used the recorder simply continues video-only with a
+ * notice. When audio is not requested this class does no work at all.
  */
 final class RecorderAudio {
     interface Sink {
@@ -36,22 +36,18 @@ final class RecorderAudio {
         /** Stops capture, flushes remaining PCM and drains the AAC encoder to EOS. */
         void finish() throws IOException;
 
-        /** Releases the AudioRecord (and its audio policy) and the AAC encoder. */
+        /** Releases the native tap (if still active) and the AAC encoder. */
         void release();
     }
 
     private RecorderAudio() {}
 
-    static boolean isSupported() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
-    }
-
     @NonNull
-    static Capture create(@NonNull MediaProjection projection, @NonNull Sink sink)
-            throws Exception {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            throw new UnsupportedOperationException("Game audio capture needs Android 10+");
+    static Capture create(@NonNull Sink sink) throws Exception {
+        if (!RecorderAudioTap.ensureLoaded()) {
+            throw new IOException("Game audio output tap unavailable ("
+                    + RecorderAudioTap.loadError() + ")");
         }
-        return new RecorderAudioCaptureQ(projection, sink);
+        return new RecorderAudioTapCapture(sink);
     }
 }
