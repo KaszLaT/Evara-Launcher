@@ -53,38 +53,40 @@ experience in a clean white-and-silver interface.
 
 ---
 
-## What's new in 2.0.1
+## What's new in 4.5
 
-### Instances and mods
+### Minecraft Java font on buttons
 
-Every new profile now lives in:
+All Evara custom-control buttons now use the original **Minecraft Java Edition
+Mojangles** typeface, in both regular and bold weights, including the FPS
+counter's unit text. Button sizes, positions, borders, rotations and behavior
+are unchanged — only the font was updated.
 
-```text
-Android/data/com.evara.launcher/files/instances/<profile name>/
-```
+### In-game recorder audio fixed
 
-Inside each instance Evara creates:
+Clean game recording now captures **only the game's own audio** and mixes it
+into the MP4. No microphone permission and no screen-capture consent are needed.
+The **“Audio capture could not start — recording video only”** issue on upgraded
+installs is fixed: the launcher verifies the extracted OpenAL library against
+the bundled copy and re-extracts it when stale, and briefly retries if game
+audio starts a moment after the first video frame.
 
-```text
-mods/  config/  resourcepacks/  shaderpacks/  saves/  screenshots/  logs/
-```
+### Discord Rich Presence and links updated
 
-Older `custom_instances/` folders are migrated into `instances/` automatically.
-The default shared profile still uses `.minecraft`, and `.minecraft/mods/` is
-created for it too.
+- Discord Rich Presence now shows two buttons: **Join our discord** with the
+  new working invite (`https://discord.gg/ufQ8uysRBU`) and
+  **Explore our website** linking to `https://official.evaralauncher.workers.dev/`.
+- The home screen Discord pill uses the same new invite.
+- A matching **Explore our website** pill button now sits next to it on the
+  home screen.
 
-### Open the right folder instantly
+### Also included
 
-Use **⋮ → Open Folder** on any instance card, or **Profile Studio → Mods → Open
-Mods Folder**, to jump straight to the folder where the game expects files. On
-Android 13+ this also avoids the system file manager blocking `Android/data`.
-
-### No third-party admin panel
-
-Evara 2.0.1 has its own application ID (`com.evara.launcher`) and no longer
-connects to a remote control backend, push-notification admin service or
-third-party update server. Update checks go directly to the official GitHub
-release page.
+- Instance profiles keep their own `mods/`, `config/`, `resourcepacks/`,
+  `shaderpacks/`, `saves/`, `screenshots/` and `logs/` folders (see
+  [Where to put mods](#where-to-put-mods)).
+- Evara uses its own `com.evara.launcher` package, with update checks going
+  directly to the official GitHub release page.
 
 ---
 
@@ -98,8 +100,8 @@ release page.
 
 ### Upgrading from an older CS Launcher build
 
-Evara 2.0.1 uses the new package name `com.evara.launcher`, so it installs
-alongside the old app instead of replacing it. Android keeps app data inside
+Evara uses its own `com.evara.launcher` package name, so it installs alongside
+the old CS Launcher app instead of replacing it. Android keeps app data inside
 each package's private folder, so worlds and instances from the old package are
 **not copied automatically**. Before uninstalling the old launcher, export the
 worlds you want to keep (or copy them with a file manager that can access
